@@ -53,7 +53,7 @@ const ageOptions = [
   { label: "13–18 ani", min: 156, max: 216 },
 ];
 
-export default function ActivityDirectory({ compact = false }: { compact?: boolean }) {
+export default function ActivityDirectory({ compact = false, freeOnly = false }: { compact?: boolean; freeOnly?: boolean }) {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,7 +74,7 @@ export default function ActivityDirectory({ compact = false }: { compact?: boole
   }, []);
 
   useEffect(() => {
-    if (!compact && entryMode === "filtered") {
+    if (!freeOnly && !compact && entryMode === "filtered") {
       const frame = requestAnimationFrame(() => document.getElementById("activity-filters")?.scrollIntoView({ block: "start" }));
       return () => cancelAnimationFrame(frame);
     }
@@ -121,9 +121,10 @@ export default function ActivityDirectory({ compact = false }: { compact?: boole
     const term = normalizeSearch(search);
     const matchesSearch = !term || [a.title, a.description, a.provider_name, a.category?.name, a.location?.name].some(v => normalizeSearch(v).includes(term));
     const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
-    const matchesPrice = !maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice));
+    const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
+    const matchesPrice = (!freeOnly || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
     return matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category) && matchesAge && matchesPrice;
-  }), [activities, search, locality, category, age, maxPrice]);
+  }), [activities, search, locality, category, age, maxPrice, freeOnly]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
@@ -166,7 +167,7 @@ export default function ActivityDirectory({ compact = false }: { compact?: boole
         {compact && <Link className="text-link" href="/activitati">Vezi toate activitățile <ArrowRight size={16}/></Link>}
       </div>
 
-      {!compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
+      {!freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:"clamp(10px,2vw,20px)"}}>
           {[
             {name:"Sport și mișcare",detail:"Fotbal, înot, tenis, gimnastică",slug:"sport-miscare",q:"",image:"joaca",emoji:"⚽"},
@@ -190,7 +191,7 @@ export default function ActivityDirectory({ compact = false }: { compact?: boole
         <label><span>Localitate</span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
         <label><span>Categorie</span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>
         <label><span>Vârsta copilului</span><select value={age} onChange={e => setAge(e.target.value)}><option value="">Orice vârstă</option>{ageOptions.map(v => <option key={v.label}>{v.label}</option>)}</select></label>
-        <label><span>Buget maxim</span><select value={maxPrice} onChange={e => setMaxPrice(e.target.value)}><option value="">Orice buget</option><option value="50">Până la 50 lei</option><option value="100">Până la 100 lei</option><option value="150">Până la 150 lei</option><option value="250">Până la 250 lei</option><option value="350">Până la 350 lei</option><option value="400">Până la 400 lei</option></select></label>
+        {!freeOnly && <label><span>Buget maxim</span><select value={maxPrice} onChange={e => setMaxPrice(e.target.value)}><option value="">Orice buget</option><option value="50">Până la 50 lei</option><option value="100">Până la 100 lei</option><option value="150">Până la 150 lei</option><option value="250">Până la 250 lei</option><option value="350">Până la 350 lei</option><option value="400">Până la 400 lei</option></select></label>}
         <button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
       </div>
 
