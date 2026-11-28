@@ -1,0 +1,9 @@
+export const places=[
+{"name":"Zoo Reșița","town":"Reșița","country":"România","type":"Grădini zoologice","description":"Animale și activități educative. Confirmă accesul în toate zonele înainte de vizită, deoarece au fost anunțate lucrări.","url":"https://www.zooresita.ro/","booking":""},
+{"name":"Zoo Palić","town":"Palić","country":"Serbia","type":"Grădini zoologice","description":"Grădină zoologică lângă lacul Palić, cu parc botanic și tarif de familie.","url":"https://zoopalic.com/en/tickets/","booking":""},
+{"name":"Napfényfürdő Aquapolis","town":"Szeged","country":"Ungaria","type":"Parcuri acvatice","description":"Complex acvatic cu bilete de familie și achiziție online.","url":"https://tickets.hunguesthotels.hu/ro/napfenyfurdo","booking":""},
+{"name":"Gyula AquaPalace","town":"Gyula","country":"Ungaria","type":"Parcuri acvatice","description":"Complex acvatic al Băilor Castelului Gyula. Verifică piscinele disponibile în sezon.","url":"https://varfurdo.hu/ro/Gyulai_Varfurdo_Uzemrend_valtozasok_medence_nyitvatartasok-m299","booking":""},
+{name:"Autós Safari Park – Capibara",town:"Pusztaottlaka",country:"Ungaria",type:"Safari și animale",description:"Safari auto, cafenea cu capibara și veverițe, alpaca și echitație. Rezervarea este obligatorie.",url:"https://safaripark-pusztaottlaka.hu/",booking:"https://foglalas.safaripark-pusztaottlaka.hu/"},
+{name:"Zoo Szeged",town:"Szeged",country:"Ungaria",type:"Grădini zoologice",description:"Grădină zoologică în cadru forestier, cu program sezonier.",url:"https://zooszeged.hu/en/jegyarak_en/",booking:""},
+{name:"Körösvölgyi Állatpark",town:"Szarvas",country:"Ungaria",type:"Safari și animale",description:"Animale din bazinul carpatic, traseu educativ, loc de joacă și expoziție interactivă.",url:"https://kmnp.hu/hu/korosvolgyi-allatpark",booking:""}
+];
