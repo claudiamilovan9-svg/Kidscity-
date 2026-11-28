@@ -1,9 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import GlobalNavigation from "@/components/global-navigation";
 
+export const viewport: Viewport = { themeColor: "#7257d8" };
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "KidsCity", statusBarStyle: "default" },
+  icons: { icon: "/pwa-icon/192", apple: "/pwa-icon/192" },
   title: "KidsCity – Descoperă activități pentru copilul tău",
   description: "Grădinițe, sport, artă, cursuri și experiențe pentru copii în Timișoara și împrejurimi."
 };
