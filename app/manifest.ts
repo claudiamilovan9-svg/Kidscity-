@@ -1,0 +1,2 @@
+import type { MetadataRoute } from "next";
+export default function manifest(): MetadataRoute.Manifest {return {name:"KidsCity – Creștem împreună",short_name:"KidsCity",description:"Activități și evenimente pentru copii în Timișoara și împrejurimi",lang:"ro",start_url:"/",scope:"/",display:"standalone",background_color:"#fffaf4",theme_color:"#7257d8",icons:[{src:"/pwa-icon/192",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/pwa-icon/512",sizes:"512x512",type:"image/png",purpose:"any"}]};}
