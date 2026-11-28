@@ -46,11 +46,11 @@ const fallbackCategories = [
 ];
 
 const ageOptions = [
-  { label: "0–2 ani", min: 0, max: 24 },
-  { label: "3–5 ani", min: 36, max: 71 },
-  { label: "6–8 ani", min: 72, max: 107 },
-  { label: "9–12 ani", min: 108, max: 155 },
-  { label: "13–18 ani", min: 156, max: 216 },
+  { label: "0–3 ani", min: 0, max: 47 },
+  { label: "4–6 ani", min: 48, max: 83 },
+  { label: "7–10 ani", min: 84, max: 131 },
+  { label: "11–14 ani", min: 132, max: 179 },
+  { label: "15–18 ani", min: 180, max: 227 },
 ];
 
 export default function ActivityDirectory({ compact = false, freeOnly = false, partyOnly = false }: { compact?: boolean; freeOnly?: boolean; partyOnly?: boolean }) {
@@ -69,7 +69,10 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     setSearch(params.get("q") ?? "");
     setLocality(params.get("locality") ?? "");
     setCategory(params.get("category") ?? "");
-    const direct = Boolean(params.get("category") || params.get("q") || params.get("locality"));
+    const requestedAge = params.get("age") ?? "";
+    const validAge = ageOptions.some(o => o.label === requestedAge) ? requestedAge : "";
+    setAge(validAge);
+    const direct = Boolean(params.get("category") || params.get("q") || params.get("locality") || validAge);
     setEntryMode(direct ? "filtered" : "browse");
   }, []);
 
@@ -120,7 +123,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const filtered = useMemo(() => activities.filter(a => {
     const term = normalizeSearch(search);
     const matchesSearch = !term || [a.title, a.description, a.provider_name, a.category?.name, a.location?.name].some(v => normalizeSearch(v).includes(term));
-    const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
+    const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && !(a.min_age_months === 0 && a.max_age_months === 216) && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!freeOnly || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
     return (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category) && matchesAge && matchesPrice;
