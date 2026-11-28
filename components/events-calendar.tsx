@@ -147,10 +147,10 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       </div>
       {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}>＋ Propune un eveniment</a>}
       <div style={{ background: "#fbf5ff", border: "1px solid #eee4f5", borderRadius: 22, padding: 16 }}>
-        <div style={{ display: "grid", gridTemplateColumns:"44px minmax(0,1fr) 44px", gap:8, alignItems: "center", marginBottom: 12 }}>
-          <button aria-label="Luna anterioară" onClick={() => shiftMonth(-1)} className="filter-reset" style={{width:44,minWidth:0,minHeight:44,padding:0,display:"grid",placeItems:"center"}}><ArrowLeft size={18}/></button>
-          <h3 style={{ textTransform: "capitalize", margin: 0,textAlign:"center",fontSize:"clamp(16px,4vw,22px)" }}>{monthTitle(year, month)}</h3>
-          <button aria-label="Luna următoare" onClick={() => shiftMonth(1)} className="filter-reset" style={{width:44,minWidth:0,minHeight:44,padding:0,display:"grid",placeItems:"center"}}><ArrowRight size={18}/></button>
+        <div style={{ display: "grid", gridTemplateColumns:"44px minmax(0,1fr) 44px", gridTemplateRows:"auto", width:"100%", minWidth:0, gap:8, alignItems: "center", marginBottom: 12 }}>
+          <button aria-label="Luna anterioară" onClick={() => shiftMonth(-1)} style={{gridColumn:1,gridRow:1,width:44,minWidth:0,height:44,padding:0,display:"grid",placeItems:"center",border:"1px solid #e5d9f3",borderRadius:12,background:"white",color:"#7257d8",cursor:"pointer"}}><ArrowLeft size={18}/></button>
+          <h3 style={{ textTransform: "capitalize", margin: 0,gridColumn:2,gridRow:1,minWidth:0,width:"100%",textAlign:"center",overflowWrap:"anywhere",fontSize:"clamp(16px,4vw,22px)" }}>{monthTitle(year, month)}</h3>
+          <button aria-label="Luna următoare" onClick={() => shiftMonth(1)} style={{gridColumn:3,gridRow:1,width:44,minWidth:0,height:44,padding:0,display:"grid",placeItems:"center",border:"1px solid #e5d9f3",borderRadius:12,background:"white",color:"#7257d8",cursor:"pointer"}}><ArrowRight size={18}/></button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5, textAlign: "center" }}>
           {["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(d => <span key={d} style={{ fontSize: 12, color: "#7a718c" }}>{d}</span>)}
