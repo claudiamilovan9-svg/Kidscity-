@@ -45,7 +45,7 @@ function ShareEvent({event}:{event:EventItem}) {
  return <a href={"https://wa.me/?text="+encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",margin:"8px 0 0 12px",color:"#276749",fontWeight:700}}>Distribuie pe WhatsApp</a>;
 }
 
-export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean }) {
+export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean }) {
   const [today] = useState(todayKey);
   const [selected, setSelected] = useState(christmasOnly && today < `${today.slice(0,4)}-12-01` ? `${today.slice(0,4)}-12-01` : today);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -83,14 +83,14 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     return combined.filter(event => {
       if (christmasOnly && !/craciun|mos nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci/i.test(`${event.title} ${event.category}`.normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
       if (locality && event.locality !== locality) return false;
-      if (freeOnly && !/^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\b/i.test((event.price_label ?? "").trim())) return false;
+      if ((freeOnly || lockedFree) && !/^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\b/i.test((event.price_label ?? "").trim())) return false;
       if (cinemaOnly && !event.category.toLocaleLowerCase("ro-RO").includes("cinema")) return false;
       const key = `${event.title.toLocaleLowerCase("ro-RO")}|${event.starts_at.slice(0, 16)}|${event.venue ?? ""}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     }).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [events, locality, cinemaOnly, freeOnly, christmasOnly]);
+  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree]);
   const days = useMemo(() => {
     const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     return [...Array(mondayOffset(year, month)).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
@@ -121,7 +121,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         <button className="filter-reset" onClick={() => onDay(today)}>Astăzi</button>
         <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}>Mâine</button>
         <button className="filter-reset" onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
-        <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>
+        {!lockedFree && <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
         <label style={{ display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option></select></label>
       </div>
       {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}>＋ Propune un eveniment</a>}
