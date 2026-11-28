@@ -53,7 +53,27 @@ const ageOptions = [
   { label: "15–18 ani", min: 180, max: 227 },
 ];
 
-export default function ActivityDirectory({ compact = false, freeOnly = false, partyOnly = false }: { compact?: boolean; freeOnly?: boolean; partyOnly?: boolean }) {
+export default function ActivityDirectory({ compact = false, freeOnly = false, partyOnly = false, favoritesOnly = false }: { compact?: boolean; freeOnly?: boolean; partyOnly?: boolean; favoritesOnly?: boolean }) {
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesReady, setFavoritesReady] = useState(false);
+  const [favoritesError, setFavoritesError] = useState("");
+  useEffect(() => {
+    const read = () => { try { const value: unknown = JSON.parse(localStorage.getItem("kidscity-favorites-v1") ?? "[]"); setFavorites(Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []); setFavoritesError(""); } catch { setFavoritesError("Favoritele locale nu sunt disponibile în acest browser."); } finally { setFavoritesReady(true); } };
+    read();
+    window.addEventListener("storage", read);
+    window.addEventListener("kidscity-favorites-change", read);
+    return () => { window.removeEventListener("storage", read); window.removeEventListener("kidscity-favorites-change", read); };
+  }, []);
+  const toggleFavorite = (id: string) => {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem("kidscity-favorites-v1") ?? "[]");
+      const current: string[] = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [];
+      const next = current.includes(id) ? current.filter(v => v !== id) : [...current, id];
+      localStorage.setItem("kidscity-favorites-v1", JSON.stringify(next));
+      setFavorites(next); setFavoritesError("");
+      window.dispatchEvent(new Event("kidscity-favorites-change"));
+    } catch { setFavoritesError("Nu am putut salva favoritele în acest browser."); }
+  };
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,7 +97,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   }, []);
 
   useEffect(() => {
-    if (!partyOnly && !freeOnly && !compact && entryMode === "filtered") {
+    if (!favoritesOnly && !partyOnly && !freeOnly && !compact && entryMode === "filtered") {
       const frame = requestAnimationFrame(() => document.getElementById("activity-filters")?.scrollIntoView({ block: "start" }));
       return () => cancelAnimationFrame(frame);
     }
@@ -126,8 +146,8 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && !(a.min_age_months === 0 && a.max_age_months === 216) && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!freeOnly || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
-    return (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category) && matchesAge && matchesPrice;
-  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly]);
+    return (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category) && matchesAge && matchesPrice;
+  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, favoritesOnly, favorites]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
@@ -141,7 +161,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
       <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>
-      <div className="activity-card-body">
+      <div className="activity-card-body"><button type="button" disabled={!favoritesReady} aria-pressed={favorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{favorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         <span className="activity-provider">{activity.provider_name}</span>
         <h3>{activity.title}</h3>
         <p>{activity.description}</p>
@@ -199,10 +219,10 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       </div>
 
       {!compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}>Cursuri și activități regulate</strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}>Spectacole și ateliere de o zi →</Link></div>}
-      <div className="directory-results-head"><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span>Activități din surse publice · confirmare directă necesară</span></div>
+      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}<div className="directory-results-head"><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span>Activități din surse publice · confirmare directă necesară</span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
-        filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}>Resetează filtrele</button></div> :
+        favoritesOnly && !favoritesReady ? <p>Se încarcă favoritele...</p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong>Nu ai salvat încă activități.</strong><Link href="/activitati">Explorează activitățile →</Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}>Resetează filtrele</button></div> :
         compact ? <div className="directory-category-list">{grouped.map(([name, items]) => (
           <section className="directory-category" key={name}>
             <div className="directory-category-heading"><h3>{name}</h3><span>{items.length} {items.length === 1 ? "activitate" : "activități"}</span></div>
