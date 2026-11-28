@@ -85,6 +85,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const [smartFree,setSmartFree]=useState(false);
   const [maxPrice, setMaxPrice] = useState("");
   const [scrollRequest, setScrollRequest] = useState(0);
+  const [scrollTarget, setScrollTarget] = useState("activity-filters");
   const [entryMode, setEntryMode] = useState<"pending" | "browse" | "filtered">("pending");
 
   useEffect(() => {
@@ -104,10 +105,10 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   useEffect(() => {
     if (scrollRequest > 0 && !loading && entryMode === "filtered") {
-      const frame = requestAnimationFrame(() => document.getElementById("activity-results")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+      const frame = requestAnimationFrame(() => document.getElementById(scrollTarget)?.scrollIntoView({ block: "start", behavior: "smooth" }));
       return () => cancelAnimationFrame(frame);
     }
-  }, [scrollRequest, loading, entryMode]);
+  }, [scrollRequest, loading, entryMode, scrollTarget]);
 
   useEffect(() => {
     let active = true;
@@ -207,7 +208,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
             {name:"Robotică și tehnologie",detail:"Programare și STEM",slug:"educatie-stem",q:"",image:"robotica-tehnologie",emoji:"🤖"},
             {name:"Educație și dezvoltare",detail:"Învățare și descoperire",slug:"educatie-stem",q:"",image:"educatie-dezvoltare",emoji:"📚"},
             {name:"Teatru și actorie",detail:"Expresivitate și scenă",slug:"",q:"teatru",image:"teatru-actorie",emoji:"🎭"}
-          ].map(item=><button type="button" key={item.name} onClick={()=>{reset();setCategory(item.slug);setSearch(item.q);setEntryMode("filtered");setScrollRequest(n=>n+1);}} style={{display:"flex",flexDirection:"column",minWidth:0,overflow:"hidden",borderRadius:22,background:"#fff",border:"1px solid #eee5f0",boxShadow:"0 4px 12px #34294b14",color:"#211b42",padding:0,textAlign:"left",cursor:"pointer",font:"inherit"}}>
+          ].map(item=><button type="button" key={item.name} onClick={()=>{reset();setCategory(item.slug);setSearch(item.q);setEntryMode("filtered");setScrollTarget("activity-filters");setScrollRequest(n=>n+1);}} style={{display:"flex",flexDirection:"column",minWidth:0,overflow:"hidden",borderRadius:22,background:"#fff",border:"1px solid #eee5f0",boxShadow:"0 4px 12px #34294b14",color:"#211b42",padding:0,textAlign:"left",cursor:"pointer",font:"inherit"}}>
             <div style={{position:"relative",width:"100%",aspectRatio:"16 / 9",overflow:"hidden"}}><Image src={`https://nwjbqulxdzjsswrbkbsh.supabase.co/storage/v1/object/public/kidscity-images/Untitled%20folder/Untitled%20folder/${item.image}.webp`} alt="" unoptimized fill sizes="(max-width:768px) 50vw, 560px" style={{objectFit:"cover"}}/></div>
             <div style={{display:"flex",alignItems:"center",gap:8,padding:"clamp(8px,1.5vw,16px)",flex:1}}><span aria-hidden="true" style={{fontSize:22}}>{item.emoji}</span><div style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:"clamp(13px,2vw,20px)",lineHeight:1.25}}>{item.name}</strong><small style={{display:"block",color:"#62596e",marginTop:4,lineHeight:1.35}}>{item.detail}</small></div><ArrowRight size={16} style={{flexShrink:0,color:"#7139e8"}}/></div>
           </button>)}
