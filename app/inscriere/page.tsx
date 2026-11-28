@@ -14,6 +14,24 @@ export default function SignUpPage() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  async function handleGoogle() {
+    setError("");
+    setGoogleLoading(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: new URL("/auth/callback", window.location.origin).toString() },
+      });
+      if (error) throw error;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Conectarea cu Google nu a reușit.");
+      setGoogleLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -55,13 +73,15 @@ export default function SignUpPage() {
         <span className="eyebrow">BUN VENIT ÎN COMUNITATE</span>
         <h1>Creează un cont</h1>
         <p>Începe cu un cont de părinte. Profilurile de furnizor vor avea un proces separat de verificare.</p>
+        <button type="button" className="button auth-submit" onClick={handleGoogle} disabled={loading || googleLoading}>{googleLoading ? "Se deschide Google..." : "Continuă cu Google"}</button>
+        <p className="auth-switch">sau creează un cont cu email și parolă</p>
         <form onSubmit={handleSubmit} className="auth-form">
           <label>Numele tău<input required value={name} onChange={e => setName(e.target.value)} placeholder="Nume și prenume" autoComplete="name" /></label>
           <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="adresa@email.ro" autoComplete="email" /></label>
           <label>Parolă<input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimum 8 caractere" autoComplete="new-password" /></label>
           {error && <p className="form-error">{error}</p>}
           {notice && <p className="form-notice">{notice}</p>}
-          <button className="button auth-submit" disabled={loading}>{loading ? "Se creează contul..." : "Creează cont de părinte"}</button>
+          <button className="button auth-submit" disabled={loading || googleLoading}>{loading ? "Se creează contul..." : "Creează cont de părinte"}</button>
         </form>
         <p className="auth-switch">Ai deja cont? <Link href="/autentificare">Intră în cont</Link></p>
         <Link className="back-home" href="/">← Înapoi la KidsCity</Link>
