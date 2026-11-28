@@ -197,16 +197,16 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {!freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:"clamp(10px,2vw,20px)"}}>
           {[
-            {name:"Sport și mișcare",detail:"Fotbal, înot, tenis, gimnastică",slug:"sport-miscare",q:"",image:"joaca",emoji:"⚽"},
-            {name:"Dans și balet",detail:"Dans modern, balet",slug:"",q:"dans",image:"cursuri",emoji:"💃"},
-            {name:"Artă și creativitate",detail:"Pictură, desen, modelaj",slug:"arta-creativitate",q:"",image:"cursuri",emoji:"🎨"},
-            {name:"Muzică și canto",detail:"Instrumente și voce",slug:"muzica",q:"",image:"cursuri",emoji:"🎵"},
-            {name:"Limbi străine",detail:"Engleză, germană, franceză",slug:"limbi-straine",q:"",image:"gradinite",emoji:"🌍"},
-            {name:"Robotică și tehnologie",detail:"Programare și STEM",slug:"educatie-stem",q:"",image:"gradinite",emoji:"🤖"},
-            {name:"Educație și dezvoltare",detail:"Învățare și descoperire",slug:"educatie-stem",q:"",image:"gradinite",emoji:"📚"},
-            {name:"Teatru și actorie",detail:"Expresivitate și scenă",slug:"",q:"teatru",image:"evenimente",emoji:"🎭"}
+            {name:"Sport și mișcare",detail:"Fotbal, înot, tenis, gimnastică",slug:"sport-miscare",q:"",image:"sport-miscare",emoji:"⚽"},
+            {name:"Dans și balet",detail:"Dans modern, balet",slug:"",q:"dans",image:"dans-balet",emoji:"💃"},
+            {name:"Artă și creativitate",detail:"Pictură, desen, modelaj",slug:"arta-creativitate",q:"",image:"arta-creativitate",emoji:"🎨"},
+            {name:"Muzică și canto",detail:"Instrumente și voce",slug:"muzica",q:"",image:"muzica-canto",emoji:"🎵"},
+            {name:"Limbi străine",detail:"Engleză, germană, franceză",slug:"limbi-straine",q:"",image:"limbi-straine",emoji:"🌍"},
+            {name:"Robotică și tehnologie",detail:"Programare și STEM",slug:"educatie-stem",q:"",image:"robotica-tehnologie",emoji:"🤖"},
+            {name:"Educație și dezvoltare",detail:"Învățare și descoperire",slug:"educatie-stem",q:"",image:"educatie-dezvoltare",emoji:"📚"},
+            {name:"Teatru și actorie",detail:"Expresivitate și scenă",slug:"",q:"teatru",image:"teatru-actorie",emoji:"🎭"}
           ].map(item=><button type="button" key={item.name} onClick={()=>{setCategory(item.slug);setSearch(item.q);document.getElementById("activity-filters")?.scrollIntoView({behavior:"smooth",block:"center"});}} style={{display:"flex",flexDirection:"column",minWidth:0,overflow:"hidden",borderRadius:22,background:"#fff",border:"1px solid #eee5f0",boxShadow:"0 4px 12px #34294b14",color:"#211b42",padding:0,textAlign:"left",cursor:"pointer",font:"inherit"}}>
-            <div style={{position:"relative",width:"100%",aspectRatio:"2.5 / 1",overflow:"hidden"}}><Image src={`/images/${item.image}.webp`} alt="" fill sizes="(max-width:768px) 50vw, 560px" style={{objectFit:"cover"}}/></div>
+            <div style={{position:"relative",width:"100%",aspectRatio:"16 / 9",overflow:"hidden"}}><Image src={`https://nwjbqulxdzjsswrbkbsh.supabase.co/storage/v1/object/public/kidscity-images/${item.image}.webp`} alt="" fill sizes="(max-width:768px) 50vw, 560px" style={{objectFit:"cover"}}/></div>
             <div style={{display:"flex",alignItems:"center",gap:8,padding:"clamp(8px,1.5vw,16px)",flex:1}}><span aria-hidden="true" style={{fontSize:22}}>{item.emoji}</span><div style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:"clamp(13px,2vw,20px)",lineHeight:1.25}}>{item.name}</strong><small style={{display:"block",color:"#62596e",marginTop:4,lineHeight:1.35}}>{item.detail}</small></div><ArrowRight size={16} style={{flexShrink:0,color:"#7139e8"}}/></div>
           </button>)}
         </div>
