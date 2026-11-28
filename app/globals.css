@@ -102,3 +102,8 @@
 .hero-art{display:flex;align-items:center;justify-content:center;min-height:350px}
 .hero-compass-image{display:block;width:min(100%,430px);height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:4px;box-shadow:0 18px 38px rgba(45,35,65,.12)}
 @media(max-width:800px){.hero-compass-image{width:min(88%,360px)}}
+
+/* Compact homepage spacing only */
+.kc-home > .section{padding-top:16px;padding-bottom:16px;}
+.kc-home > .section:first-child{padding-top:20px;}
+@media(max-width:800px){.kc-home > .section{padding-top:10px;padding-bottom:10px;}.kc-home > .section:first-child{padding-top:12px;}.kc-home > .section h2{font-size:clamp(24px,6vw,32px);}.kc-home > .section[id]{scroll-margin-top:110px;}}
