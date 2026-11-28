@@ -10,7 +10,7 @@ const quickSections = [
   {name:"Locuri de joacă și aventură",detail:"Explorează locurile din catalog",icon:Trees,tone:"mint",href:"/activitati?category=natura-aventura"},
   {name:"Cinema",detail:"Filme și ore de proiecție",icon:Film,tone:"blue",href:"/cinema-pentru-copii"},
   {name:"Creșe și grădinițe",detail:"Educație și îngrijire",icon:Baby,tone:"peach",href:"/activitati?category=after-school-ingrijire"},
-  {name:"Aniversări și petreceri",detail:"Locuri și organizatori",icon:Cake,tone:"pink",href:"/activitati?category=petreceri-evenimente"}
+  {name:"Aniversări și petreceri",detail:"Locuri și organizatori",icon:Cake,tone:"pink",href:"/aniversari"}
 ];
 
 const categories = [
