@@ -40,6 +40,11 @@ function FilmCards({items}:{items:EventItem[]}) {
  </article>})}</div>;
 }
 
+function ShareEvent({event}:{event:EventItem}) {
+ const shareText = `${event.title}\n${new Intl.DateTimeFormat("ro-RO",{timeZone:zone,dateStyle:"medium",timeStyle:"short"}).format(new Date(event.starts_at))}\n${event.venue??""} · ${event.locality}\n${event.source_url}\nDescoperit pe https://kidscityapp.ro/evenimente`;
+ return <a href={"https://wa.me/?text="+encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",margin:"8px 0 0 12px",color:"#276749",fontWeight:700}}>Distribuie pe WhatsApp</a>;
+}
+
 export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean }) {
   const [today] = useState(todayKey);
   const [selected, setSelected] = useState(christmasOnly && today < `${today.slice(0,4)}-12-01` ? `${today.slice(0,4)}-12-01` : today);
@@ -47,6 +52,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const [month, setMonth] = useState(christmasOnly ? 11 : Number(today.slice(5, 7)) - 1);
   const [locality, setLocality] = useState("");
   const [freeOnly, setFreeOnly] = useState(false);
+  const [weekendOnly, setWeekendOnly] = useState(false);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -90,18 +96,20 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     return [...Array(mondayOffset(year, month)).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
   }, [year, month]);
   const dateOf = (day: number) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  const onDay = (key: string) => { setSelected(key); setYear(Number(key.slice(0, 4))); setMonth(Number(key.slice(5, 7)) - 1); };
+  const onDay = (key: string) => { setWeekendOnly(false); setSelected(key); setYear(Number(key.slice(0, 4))); setMonth(Number(key.slice(5, 7)) - 1); };
   const shiftMonth = (delta: number) => {
+    setWeekendOnly(false);
     const date = new Date(Date.UTC(year, month + delta, 1));
     const y = date.getUTCFullYear(), m = date.getUTCMonth();
     setYear(y); setMonth(m); setSelected(`${y}-${String(m + 1).padStart(2, "0")}-01`);
   };
   const todayDate = new Date(`${today}T12:00:00Z`);
   const weekday = todayDate.getUTCDay();
-  const saturday = new Date(todayDate.getTime() + ((6 - weekday + 7) % 7) * 86400000);
-  const selectedEvents = visible.filter(event => dayKey(new Date(event.starts_at)) === selected);
+  const saturday = new Date(todayDate.getTime() + (weekday===0 ? -1 : (6 - weekday + 7) % 7) * 86400000);
+  const sundayKey = dayKey(new Date(saturday.getTime()+86400000));
+  const selectedEvents = visible.filter(event => { const key=dayKey(new Date(event.starts_at)); return weekendOnly ? key===dayKey(saturday)||key===sundayKey : key===selected; });
   const eventsByDay = new Set(visible.map(event => dayKey(new Date(event.starts_at))));
-  const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > selected && date >= today; }).slice(0, 12);
+  const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, 12);
   return (
     <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: "32px auto", padding: "24px 18px" }}>
       <div className="section-heading">
@@ -112,10 +120,11 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       <div style={{ display: "flex", gap: 9, flexWrap: "wrap", margin: "18px 0" }}>
         <button className="filter-reset" onClick={() => onDay(today)}>Astăzi</button>
         <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}>Mâine</button>
-        <button className="filter-reset" onClick={() => onDay(dayKey(saturday))}>Weekend</button>
+        <button className="filter-reset" onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
         <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>
         <label style={{ display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option></select></label>
       </div>
+      {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}>＋ Propune un eveniment</a>}
       <div style={{ background: "#fbf5ff", border: "1px solid #eee4f5", borderRadius: 22, padding: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <button aria-label="Luna anterioară" onClick={() => shiftMonth(-1)} className="filter-reset"><ArrowLeft size={18}/></button>
@@ -124,21 +133,21 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5, textAlign: "center" }}>
           {["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(d => <span key={d} style={{ fontSize: 12, color: "#7a718c" }}>{d}</span>)}
-          {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => setSelected(dateOf(d))} aria-pressed={selected === dateOf(d)} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : "white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}>{d}{eventsByDay.has(dateOf(d)) ? " •" : ""}</button>)}
+          {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => { setWeekendOnly(false); setSelected(dateOf(d)); }} aria-pressed={selected === dateOf(d)} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : "white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}>{d}{eventsByDay.has(dateOf(d)) ? " •" : ""}</button>)}
         </div>
       </div>
       <div style={{ marginTop: 20 }}>
-        <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
+        <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
         {loading && selectedEvents.length === 0 ? <p>Se încarcă evenimentele...</p> : error && selectedEvents.length === 0 ? <p role="alert">Nu am putut încărca evenimentele: {error}</p> : selectedEvents.length === 0 ? <p>Nu avem evenimente confirmate pentru această zi și localitate. Încearcă o altă dată.</p> :
           cinemaOnly ? <FilmCards items={selectedEvents}/> : <div style={{ display: "grid", gap: 12 }}>
             {selectedEvents.map(event => <article key={event.id} style={{ background: "white", border: "1px solid #e9e3ed", borderRadius: 17, padding: 17 }}>
-              <span style={{ color: "#7557d5", fontWeight: 700 }}>{localTime(event.starts_at)} · {event.category}</span>
+              <span style={{ color: "#7557d5", fontWeight: 700 }}>{weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{localTime(event.starts_at)} · {event.category}</span>
               <h3 style={{ margin: "8px 0" }}>{event.title}</h3>
               <p>{event.organizer}</p>
               <p style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={16}/>{event.venue ? `${event.venue}, ` : ""}{event.locality}</p>
               <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>
               {event.description && <p>{event.description}</p>}
-              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7356d5", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>Verifică la organizator <ExternalLink size={15}/></a>
+              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7356d5", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>Verifică la organizator <ExternalLink size={15}/></a><ShareEvent event={event}/>
             </article>)}
           </div>}
       </div>
@@ -152,7 +161,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
               <p>{event.organizer} · {event.locality}{event.venue ? ` · ${event.venue}` : ""}</p>
               {event.description && <p>{event.description}</p>}
               {(event.age_label || event.price_label) && <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>}
-              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}>Sursa organizatorului ↗</a>
+              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}>Sursa organizatorului ↗</a><ShareEvent event={event}/>
             </article>)}
           </div>}
       </div>
