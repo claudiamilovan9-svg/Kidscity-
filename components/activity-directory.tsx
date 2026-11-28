@@ -84,6 +84,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const [exactAge,setExactAge]=useState("");
   const [smartFree,setSmartFree]=useState(false);
   const [maxPrice, setMaxPrice] = useState("");
+  const [scrollRequest, setScrollRequest] = useState(0);
   const [entryMode, setEntryMode] = useState<"pending" | "browse" | "filtered">("pending");
 
   useEffect(() => {
@@ -98,14 +99,15 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const budget=params.get("maxPrice")??"";setMaxPrice(/^\d+$/.test(budget)?budget:"");setSmartFree(params.get("free")==="1");
     const direct = Boolean(params.get("category") || params.get("q") || params.get("locality") || validAge || exact || budget || params.get("free"));
     setEntryMode(direct ? "filtered" : "browse");
+    if (direct) setScrollRequest(n => n + 1);
   }, []);
 
   useEffect(() => {
-    if (!favoritesOnly && !partyOnly && !freeOnly && !compact && entryMode === "filtered" && window.location.search) {
-      const frame = requestAnimationFrame(() => document.getElementById("activity-filters")?.scrollIntoView({ block: "start" }));
+    if (scrollRequest > 0 && !loading && entryMode === "filtered") {
+      const frame = requestAnimationFrame(() => document.getElementById("activity-results")?.scrollIntoView({ block: "start", behavior: "smooth" }));
       return () => cancelAnimationFrame(frame);
     }
-  }, [compact, entryMode]);
+  }, [scrollRequest, loading, entryMode]);
 
   useEffect(() => {
     let active = true;
@@ -205,12 +207,12 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
             {name:"Robotică și tehnologie",detail:"Programare și STEM",slug:"educatie-stem",q:"",image:"robotica-tehnologie",emoji:"🤖"},
             {name:"Educație și dezvoltare",detail:"Învățare și descoperire",slug:"educatie-stem",q:"",image:"educatie-dezvoltare",emoji:"📚"},
             {name:"Teatru și actorie",detail:"Expresivitate și scenă",slug:"",q:"teatru",image:"teatru-actorie",emoji:"🎭"}
-          ].map(item=><button type="button" key={item.name} onClick={()=>{reset();setCategory(item.slug);setSearch(item.q);setEntryMode("filtered");requestAnimationFrame(()=>document.getElementById("activity-results")?.scrollIntoView({behavior:"smooth",block:"start"}));}} style={{display:"flex",flexDirection:"column",minWidth:0,overflow:"hidden",borderRadius:22,background:"#fff",border:"1px solid #eee5f0",boxShadow:"0 4px 12px #34294b14",color:"#211b42",padding:0,textAlign:"left",cursor:"pointer",font:"inherit"}}>
+          ].map(item=><button type="button" key={item.name} onClick={()=>{reset();setCategory(item.slug);setSearch(item.q);setEntryMode("filtered");setScrollRequest(n=>n+1);}} style={{display:"flex",flexDirection:"column",minWidth:0,overflow:"hidden",borderRadius:22,background:"#fff",border:"1px solid #eee5f0",boxShadow:"0 4px 12px #34294b14",color:"#211b42",padding:0,textAlign:"left",cursor:"pointer",font:"inherit"}}>
             <div style={{position:"relative",width:"100%",aspectRatio:"16 / 9",overflow:"hidden"}}><Image src={`https://nwjbqulxdzjsswrbkbsh.supabase.co/storage/v1/object/public/kidscity-images/Untitled%20folder/Untitled%20folder/${item.image}.webp`} alt="" unoptimized fill sizes="(max-width:768px) 50vw, 560px" style={{objectFit:"cover"}}/></div>
             <div style={{display:"flex",alignItems:"center",gap:8,padding:"clamp(8px,1.5vw,16px)",flex:1}}><span aria-hidden="true" style={{fontSize:22}}>{item.emoji}</span><div style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:"clamp(13px,2vw,20px)",lineHeight:1.25}}>{item.name}</strong><small style={{display:"block",color:"#62596e",marginTop:4,lineHeight:1.35}}>{item.detail}</small></div><ArrowRight size={16} style={{flexShrink:0,color:"#7139e8"}}/></div>
           </button>)}
         </div>
-        <button type="button" className="filter-reset" style={{marginTop:16}} onClick={()=>{reset();document.getElementById("activity-filters")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Vezi toate cursurile <ArrowRight size={16}/></button>
+        <button type="button" className="filter-reset" style={{marginTop:16}} onClick={()=>{reset();setEntryMode("filtered");setScrollRequest(n=>n+1);}}>Vezi toate cursurile <ArrowRight size={16}/></button>
       </section>}
       {!compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
       <div className="directory-tools" id="activity-filters" style={{scrollMarginTop:"160px"}}>
@@ -219,11 +221,11 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         {!partyOnly && <label><span>Categorie</span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
         <label><span>Vârsta copilului</span><select value={age} onChange={e => {setAge(e.target.value);setExactAge("");}}><option value="">Orice vârstă</option>{ageOptions.map(v => <option key={v.label}>{v.label}</option>)}</select></label>
         {!freeOnly && <label><span>Buget maxim</span><select value={maxPrice} onChange={e => setMaxPrice(e.target.value)}><option value="">Orice buget</option>{maxPrice && !["50","100","150","250","350","400"].includes(maxPrice) && <option value={maxPrice}>Până la {maxPrice} lei</option>}<option value="50">Până la 50 lei</option><option value="100">Până la 100 lei</option><option value="150">Până la 150 lei</option><option value="250">Până la 250 lei</option><option value="350">Până la 350 lei</option><option value="400">Până la 400 lei</option></select></label>}
-        <button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
+        <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollRequest(n=>n+1);}}>Vezi rezultatele ↓</button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
       </div>
 
       {!compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}>Cursuri și activități regulate</strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}>Spectacole și ateliere de o zi →</Link></div>}
-      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}>Elimină filtrele Busola</button></p>}<div className="directory-results-head" id="activity-results" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span>Activități din surse publice · confirmare directă necesară</span></div>
+      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}>Elimină filtrele Busola</button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span>Activități din surse publice · confirmare directă necesară</span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
         favoritesOnly && !favoritesReady ? <p>Se încarcă favoritele...</p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong>Nu ai salvat încă activități.</strong><Link href="/activitati">Explorează activitățile →</Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}>Resetează filtrele</button></div> :
