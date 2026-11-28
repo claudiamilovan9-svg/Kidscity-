@@ -84,7 +84,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         const end = new Date(Date.UTC(year, month + 1, 3)).toISOString();
         const result = await client.from("kidscity_events")
           .select("id,title,organizer,locality,venue,category,starts_at,ends_at,age_label,price_label,description,source_url,ticket_url")
-          .eq("verification_status", "verified").gte("starts_at", start).lt("starts_at", end)
+          .in("verification_status", ["verified","pending"]).gte("starts_at", start).lt("starts_at", end)
           .order("starts_at", { ascending: true });
         if (result.error) throw result.error;
         if (mounted) setEvents((result.data ?? []) as EventItem[]);
