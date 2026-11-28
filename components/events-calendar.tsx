@@ -67,6 +67,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const [selected, setSelected] = useState(christmasOnly && today < `${today.slice(0,4)}-12-01` ? `${today.slice(0,4)}-12-01` : today);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [month, setMonth] = useState(christmasOnly ? 11 : Number(today.slice(5, 7)) - 1);
+  const [smartQuery,setSmartQuery]=useState("");
   const [locality, setLocality] = useState("");
   const [freeOnly, setFreeOnly] = useState(false);
   const [weekendOnly, setWeekendOnly] = useState(false);
@@ -94,11 +95,14 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     load();
     return () => { mounted = false; };
   }, [year, month]);
+  useEffect(()=>{if(compact || christmasOnly || lockedFree)return;const p=new URLSearchParams(window.location.search);setSmartQuery(p.get("q")??"");setLocality(p.get("locality")??"");setFreeOnly(p.get("free")==="1");const period=p.get("period");const d=new Date(today+"T12:00:00Z");if(period==="tomorrow")d.setUTCDate(d.getUTCDate()+1);if(period==="weekend"){const w=d.getUTCDay();d.setUTCDate(d.getUTCDate()+(w===0?-1:(6-w+7)%7));setWeekendOnly(true);}if(period==="tomorrow"||period==="weekend"||period==="today"){const k=dayKey(d);setSelected(k);setYear(Number(k.slice(0,4)));setMonth(Number(k.slice(5,7))-1);}},[compact,christmasOnly,lockedFree,today]);
   const visible = useMemo(() => {
     const combined: EventItem[] = cinemaOnly ? [...events, ...cinemaScreenings] : events;
     const seen = new Set<string>();
     return combined.filter(event => {
       if (christmasOnly && !/craciun|mos nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci/i.test(`${event.title} ${event.category}`.normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
+      const norm=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      if(smartQuery && !norm(smartQuery).split(/\s+/).filter(w=>w && !["cinema","film","filme"].includes(w)).every(w=>norm([event.title,event.category,event.description,event.venue,event.organizer].join(" ")).includes(w)))return false;
       if (locality && event.locality !== locality) return false;
       if ((freeOnly || lockedFree) && !/^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\b/i.test((event.price_label ?? "").trim())) return false;
       if (cinemaOnly && !event.category.toLocaleLowerCase("ro-RO").includes("cinema")) return false;
@@ -107,7 +111,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       seen.add(key);
       return true;
     }).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree]);
+  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery]);
   const days = useMemo(() => {
     const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     return [...Array(mondayOffset(year, month)).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
@@ -135,7 +139,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       </div>
       {!cinemaOnly && !christmasOnly && <Link href="/evenimente-speciale" className="text-link">🎄 Evenimente speciale – Magia Crăciunului <ArrowRight size={16}/></Link>}
       <div style={{ display: "flex", gap: 9, flexWrap: "wrap", margin: "18px 0" }}>
-        <button className="filter-reset" onClick={() => onDay(today)}>Astăzi</button>
+        {smartQuery && <button className="filter-reset" onClick={()=>setSmartQuery("")}>Căutare: {smartQuery} ×</button>}<button className="filter-reset" onClick={() => onDay(today)}>Astăzi</button>
         <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}>Mâine</button>
         <button className="filter-reset" onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
         {!lockedFree && <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
