@@ -5,6 +5,7 @@ import {cinemaScreenings} from "@/lib/cinema-screenings";
 import {places} from "@/lib/weekend-places";
 import Link from "next/link";
 import {track} from "@vercel/analytics";
+import {track} from "@vercel/analytics";
 type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
 type Hit={id:string;title:string;detail:string;href:string;external?:string};
 const safeUrl=(v:unknown)=>{try{const u=new URL(String(v??""));return ["https:","http:"].includes(u.protocol)?u.href:undefined;}catch{return undefined;}};
