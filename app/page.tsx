@@ -3,8 +3,7 @@ import InstallKidsCity from "@/components/install-kidscity";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Search, MapPin, Heart, ShieldCheck, Sparkles, Compass, Palette, Dumbbell, Languages, Music2, Baby, PartyPopper, GraduationCap, CalendarDays, Trees, Film, Cake, CloudRain, Bell, Star, MessageCircle, CalendarCheck } from "lucide-react";
-import ActivityDirectory from "@/components/activity-directory";
-import EventsCalendar from "@/components/events-calendar";
+import DeferredHomeSection from "@/components/deferred-home-section";
 
 const quickSections = [
   {name:"Cursuri pentru copii",detail:"Sport, dans, artă, limbi străine",icon:GraduationCap,tone:"lilac",href:"/activitati"},
@@ -91,8 +90,8 @@ export default function Home() {
 
 
 
-      <EventsCalendar compact />
-      <ActivityDirectory compact />
+      <DeferredHomeSection kind="calendar" />
+      <DeferredHomeSection kind="directory" />
 
 
 
