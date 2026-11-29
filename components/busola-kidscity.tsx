@@ -1,5 +1,6 @@
 "use client";
-import BusolaResults from "@/components/busola-results";
+import dynamic from "next/dynamic";
+const BusolaResults = dynamic(() => import("@/components/busola-results"), { ssr: false, loading: () => <p role="status">Căutăm în KidsCity…</p> });
 import {useMemo,useState,useRef,useEffect} from "react";
 import Link from "next/link";
 const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
