@@ -4,17 +4,33 @@ import {createClient} from "@supabase/supabase-js";
 import {cinemaScreenings} from "@/lib/cinema-screenings";
 import {places} from "@/lib/weekend-places";
 import Link from "next/link";
-import {track} from "@vercel/analytics";
 type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
 type Hit={id:string;title:string;detail:string;href:string;external?:string};
 const safeUrl=(v:unknown)=>{try{const u=new URL(String(v??""));return ["https:","http:"].includes(u.protocol)?u.href:undefined;}catch{return undefined;}};
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const day=(d:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bucharest",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 const freeLabel=(s:string)=>/^(gratuit[ae]?|intrare libera|acces liber|0\s*(lei|ron))\s*[.!]?$/.test(norm(s).trim());
+
+// Only public catalog data is cached, in this browser tab's memory.
+function cached<T extends {error:unknown}>(load:()=>PromiseLike<T>,ttl:number){
+ let value:T|undefined,expires=0,pending:Promise<T>|undefined;
+ return ():Promise<T>=>{
+  if(value && Date.now()<expires)return Promise.resolve(value);
+  if(pending)return pending;
+  pending=Promise.resolve().then(load).then(result=>{
+   if(!result.error){value=result;expires=Date.now()+ttl;}
+   return result;
+  }).finally(()=>{pending=undefined;});
+  return pending;
+ };
+}
+const client=createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co", "sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r", { auth: { persistSession: false, autoRefreshToken: false } });
+const loadActivities=cached(()=>client.from("activity_catalog_entries").select("id,activity_title,description,provider_name,address,provider_website,source_url,min_age_months,max_age_months,price_min_amount,price_max_amount,price_label,category:categories(name),location:localities(name)").eq("is_visible",true).neq("listing_status","closed").order("id").limit(1000),120000);
+const loadEvents=cached(()=>client.from("kidscity_events").select("id,title,organizer,locality,venue,category,starts_at,age_label,price_label,description,source_url,ticket_url").in("verification_status",["verified","pending"]).gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at").limit(1000),60000);
+
 export default function BusolaResults({criteria:c}:{criteria:Criteria}){
 const [groups,setGroups]=useState<{name:string;hits:Hit[];error?:boolean}[]|null>(null);
 useEffect(()=>{let active=true;const run=async()=>{
-const client=createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co", "sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r", { auth: { persistSession: false, autoRefreshToken: false } });
 const now=new Date();const today=day(now);const base=new Date(today+"T12:00:00Z");const dates:string[]=[];
 if(c.period==="today")dates.push(today);
 if(c.period==="tomorrow"){base.setUTCDate(base.getUTCDate()+1);dates.push(day(base));}
@@ -23,7 +39,7 @@ const matches=(s:string,ignore:string[]=[])=>norm(c.term).split(/[^\p{L}\p{N}]+/
 const href=(name:string)=>c.links.find(l=>l.name===name)?.href??"/";
 const names=["Cursuri și activități","Evenimente","Cinema","Weekend în familie"];
 const out=names.map(name=>({name,hits:[] as Hit[],error:false}));
-const [ar,er]=await Promise.all([client.from("activity_catalog_entries").select("id,activity_title,description,provider_name,address,provider_website,source_url,min_age_months,max_age_months,price_min_amount,price_max_amount,price_label,category:categories(name),location:localities(name)").eq("is_visible",true).neq("listing_status","closed").order("id").limit(1000),client.from("kidscity_events").select("id,title,organizer,locality,venue,category,starts_at,age_label,price_label,description,source_url,ticket_url").in("verification_status",["verified","pending"]).gte("starts_at",new Date(now.getTime()-86400000).toISOString()).order("starts_at").limit(1000)]);
+const [ar,er]=await Promise.all([loadActivities(),loadEvents()]);
 const nameOf=(v:unknown)=>{const x=Array.isArray(v)?v[0]:v;return x&&typeof x==="object"&&"name" in x?String(x.name):"";};
 out[0].error=!!ar.error;out[1].error=!!er.error;out[2].error=!!er.error;
 for(const a of ar.data??[]){const loc=nameOf(a.location);if(c.period||!matches([a.activity_title,a.description,a.provider_name,nameOf(a.category)].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;if(c.age!==undefined&&(a.min_age_months===0&&a.max_age_months===216||a.min_age_months>Number(c.age)*12+11||a.max_age_months<Number(c.age)*12))continue;if(c.free&&!((a.price_min_amount===0&&a.price_max_amount===0)||freeLabel(a.price_label??"")))continue;if(c.budget&&(a.price_max_amount===null||Number(a.price_max_amount)>Number(c.budget)))continue;out[0].hits.push({id:a.id,title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label].filter(Boolean).join(" · "),href:href(names[0]),external:safeUrl(a.provider_website)||safeUrl(a.source_url)});}
