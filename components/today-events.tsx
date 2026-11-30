@@ -1,0 +1,30 @@
+"use client";
+import {useEffect,useState} from "react";
+import {createClient} from "@supabase/supabase-js";
+import Link from "next/link";
+const zone="Europe/Bucharest";
+const day=(d:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+type Event={id:string;title:string;locality:string;venue:string|null;starts_at:string;ends_at:string|null;price_label:string|null;source_url:string;verification_status:string};
+function safeUrl(s:string){try{const u=new URL(s);return ["https:","http:"].includes(u.protocol)?u.href:null;}catch{return null;}}
+export default function TodayEvents(){
+ const [state,setState]=useState<{date:string;events:Event[];error:boolean}|null>(null);
+ useEffect(()=>{
+ let active=true;let lastDay="";let client:ReturnType<typeof createClient>|undefined;
+ async function load(){
+ const now=new Date(),date=day(now);if(date===lastDay)return;lastDay=date;
+ try{
+ client??=createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co","sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r",{auth:{persistSession:false,autoRefreshToken:false}});
+ const base=Date.parse(date+"T00:00:00Z");
+ const {data,error}=await client.from("kidscity_events").select("id,title,locality,venue,starts_at,ends_at,price_label,source_url,verification_status").in("verification_status",["verified","pending"]).gte("starts_at",new Date(base-4*3600000).toISOString()).lt("starts_at",new Date(base+24*3600000).toISOString()).order("starts_at").limit(200);
+ if(error)throw error;
+ const rows=(data??[]) as Event[];
+ if(active)setState({date,events:rows.filter(e=>day(new Date(e.starts_at))===date),error:false});
+ }catch{lastDay="";if(active)setState({date,events:[],error:true});}
+ }
+ void load();const timer=setInterval(()=>void load(),60000);return()=>{active=false;clearInterval(timer);};
+ },[]);
+ const time=(s:string)=>new Date(s).toLocaleTimeString("ro-RO",{timeZone:zone,hour:"2-digit",minute:"2-digit"});
+ return <section className="section" aria-labelledby="today-title"><div style={{background:"#fffaf4",border:"1px solid #eee9e3",borderRadius:22,padding:20}}><span className="eyebrow">IDEI PENTRU FAMILIA TA</span><h2 id="today-title" style={{margin:"8px 0"}}>☀️ Ce facem astăzi?</h2>{state&&<p style={{margin:"0 0 14px",color:"#69758a"}}>{new Date(state.date+"T12:00:00Z").toLocaleDateString("ro-RO",{timeZone:zone,weekday:"long",day:"numeric",month:"long"})}</p>}
+ {!state?<p role="status">Încărcăm evenimentele zilei…</p>:state.error?<p>Calendarul nu este disponibil momentan.</p>:!state.events.length?<p>Nu avem încă evenimente publicate pentru astăzi. Descoperă alte idei în calendar.</p>:<div style={{display:"grid",gap:10}}>{state.events.slice(0,3).map(e=><article key={e.id} style={{background:"#fff",border:"1px solid #eee9e3",borderRadius:14,padding:12}}><strong style={{color:"#7257d8"}}>{time(e.starts_at)}</strong><h3 style={{fontSize:17,margin:"4px 0"}}>{e.title}</h3><p style={{margin:"4px 0",fontSize:14}}>{[e.locality,e.venue,e.price_label].filter(Boolean).join(" · ")}</p>{e.verification_status==="pending"&&<small>Confirmă programul cu organizatorul. </small>}{safeUrl(e.source_url)&&<a href={safeUrl(e.source_url)!} target="_blank" rel="noopener noreferrer" style={{color:"#7257d8",fontSize:14}}>Detalii la sursă ↗</a>}</article>)}</div>}
+ <Link href="/evenimente" className="text-link" style={{marginTop:16,display:"inline-flex"}}>Vezi calendarul complet →</Link></div></section>;
+}
