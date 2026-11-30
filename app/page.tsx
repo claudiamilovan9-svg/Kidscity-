@@ -3,6 +3,7 @@ import InstallKidsCity from "@/components/install-kidscity";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Search, MapPin, Heart, ShieldCheck, Sparkles, Compass, Palette, Dumbbell, Languages, Music2, Baby, PartyPopper, GraduationCap, CalendarDays, Trees, Film, Cake, CloudRain, Bell, Star, MessageCircle, CalendarCheck } from "lucide-react";
+import TodayEvents from "@/components/today-events";
 import DeferredHomeSection from "@/components/deferred-home-section";
 
 const quickSections = [
@@ -30,6 +31,7 @@ export default function Home() {
   return (
     <main className="kc-home">
       <BusolaKidsCity/>
+      <TodayEvents/>
       <section className="section"><Link href="/evenimente-speciale" style={{display:"block",padding:"22px",borderRadius:22,background:"#f8f1ff",border:"1px solid #e6d9f4",color:"#34294b",textDecoration:"none"}}><span className="eyebrow">EVENIMENTE SPECIALE</span><h2 style={{margin:"8px 0"}}>🎄 Magia Crăciunului în KidsCity</h2><p>Târguri, colinde și întâlniri cu Moș Crăciun.</p><strong style={{color:"#7257d8"}}>Descoperă evenimentele →</strong></Link></section>
       <section className="section"><Link href="/harta" style={{display:"block",padding:22,borderRadius:22,background:"#f5f2ff",color:"#253047",textDecoration:"none"}}><span className="eyebrow">DESCOPERĂ ÎN APROPIERE</span><h2>📍 Harta KidsCity</h2><p>Găsește activități și locuri de joacă după localitate și categorie.</p><strong style={{color:"#7257d8"}}>Explorează harta →</strong></Link></section>
       <section className="section"><Link href="/gratuit" style={{display:"block",padding:22,borderRadius:22,background:"#fffaf4",border:"1px solid #eee9e3",color:"#253047",textDecoration:"none"}}><span className="eyebrow">BUCURIE PENTRU FIECARE COPIL</span><h2>🎁 KidsCity Gratuit</h2><p>Descoperă activități și evenimente fără costuri.</p><strong style={{color:"#7257d8"}}>Explorează gratuit →</strong></Link></section>
