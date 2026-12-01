@@ -54,7 +54,7 @@ const ageOptions = [
   { label: "15–18 ani", min: 180, max: 227 },
 ];
 
-export default function ActivityDirectory({ compact = false, freeOnly = false, partyOnly = false, favoritesOnly = false }: { compact?: boolean; freeOnly?: boolean; partyOnly?: boolean; favoritesOnly?: boolean }) {
+export default function ActivityDirectory({ compact = false, freeOnly = false, partyOnly = false, favoritesOnly = false, playgroundOnly = false }: { compact?: boolean; freeOnly?: boolean; partyOnly?: boolean; favoritesOnly?: boolean; playgroundOnly?: boolean }) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [favoritesError, setFavoritesError] = useState("");
@@ -154,8 +154,8 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && !(a.min_age_months === 0 && a.max_age_months === 216) && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
-    return (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category) && matchesAge && (!exactAge || (!(a.min_age_months===0 && a.max_age_months===216) && a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12)) && matchesPrice;
-  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, favoritesOnly, favorites, exactAge, smartFree]);
+    return (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category) && matchesAge && (!exactAge || (!(a.min_age_months===0 && a.max_age_months===216) && a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12)) && matchesPrice;
+  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, favoritesOnly, favorites, exactAge, smartFree]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
