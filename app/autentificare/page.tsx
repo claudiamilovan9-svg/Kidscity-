@@ -14,6 +14,20 @@ export default function SignInPage() {
 
   const [googleLoading, setGoogleLoading] = useState(false);
 
+  const [resetMessage,setResetMessage]=useState("");
+  const [resetLoading,setResetLoading]=useState(false);
+  async function handleReset(){
+    setError("");setResetMessage("");
+    if(!email.trim()||!/^\S+@\S+\.\S+$/.test(email.trim())){setError("Introdu adresa de email pentru resetarea parolei.");return;}
+    setResetLoading(true);
+    try{
+      const supabase=createClient();
+      const redirectTo=new URL("/auth/callback?next=/resetare-parola",window.location.origin).toString();
+      const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo});
+      if(error)throw error;
+      setResetMessage("Dacă adresa este asociată unui cont, vei primi un link pentru stabilirea parolei. Verifică și folderul Spam.");
+    }catch{setResetMessage("Dacă adresa este asociată unui cont, verifică emailul. Dacă nu primești linkul, încearcă mai târziu.");}finally{setResetLoading(false);}
+  }
   async function handleGoogle() {
     setError("");
     setGoogleLoading(true);
@@ -41,7 +55,7 @@ export default function SignInPage() {
       router.push("/cont");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Autentificarea nu a reușit.");
+      setError(err instanceof Error && err.message === "Invalid login credentials" ? "Email sau parolă incorectă. Poți folosi Ai uitat parola?" : "Autentificarea nu a reușit.");
     } finally {
       setLoading(false);
     }
@@ -59,6 +73,8 @@ export default function SignInPage() {
         <form onSubmit={handleSubmit} className="auth-form">
           <label>Email<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="adresa@email.ro" /></label>
           <label>Parolă<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Parola ta" /></label>
+          <button type="button" className="back-home" onClick={handleReset} disabled={resetLoading||loading||googleLoading}>{resetLoading?"Se trimite…":"Ai uitat parola?"}</button>
+          {resetMessage && <p role="status">{resetMessage}</p>}
           {error && <p className="form-error">{error}</p>}
           <button className="button auth-submit" disabled={loading || googleLoading}>{loading ? "Se verifică..." : "Intră în cont"}</button>
         </form>
