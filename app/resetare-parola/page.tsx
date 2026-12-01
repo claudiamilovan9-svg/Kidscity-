@@ -1,0 +1,10 @@
+"use client";
+import Link from "next/link";
+import {useEffect,useState, type FormEvent} from "react";
+import {createClient} from "@/lib/supabase/client";
+export default function ResetPassword(){
+ const [ready,setReady]=useState(false),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[done,setDone]=useState(false);
+ useEffect(()=>{const client=createClient();client.auth.getUser().then(({data,error})=>{setReady(!!data.user&&!error);if(error||!data.user)setMessage("Linkul nu este valid sau a expirat. Solicită un link nou.");});},[]);
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;if(password!==confirm){setMessage("Parolele nu coincid.");return;}setBusy(true);setMessage("");try{const client=createClient();const {error}=await client.auth.updateUser({password});if(error){setMessage("Parola nu a putut fi salvată. Încearcă din nou sau solicită un link nou.");return;}setDone(true);await client.auth.signOut({scope:"local"});}catch{setMessage("A apărut o eroare. Încearcă din nou.");}finally{setBusy(false);}}
+ return <main className="auth-shell"><section className="auth-card"><h1>Stabilește o parolă nouă</h1>{done?<p role="status">Parola a fost salvată. Te poți autentifica.</p>:<form className="auth-form" onSubmit={submit}><label>Parolă nouă<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirmă parola<input type="password" autoComplete="new-password" minLength={8} required value={confirm} onChange={e=>setConfirm(e.target.value)}/></label><button className="button auth-submit" disabled={!ready||busy}>{busy?"Se salvează…":"Salvează parola"}</button></form>}{message&&<p role="status">{message}</p>}<Link href="/autentificare">Înapoi la autentificare</Link></section></main>;
+}
