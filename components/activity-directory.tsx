@@ -1,4 +1,5 @@
 "use client";
+import LocalText from "@/components/local-text";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -177,8 +178,8 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         <div className="activity-card-bottom"><strong>{activity.price_label}</strong><span>{activity.duration_minutes ? `${activity.duration_minutes} min / ședință` : "Detalii la organizator"}</span></div>
         <p className="activity-catalog-note">{activity.status_note}</p>
         <div className="activity-card-links">
-          {activity.provider_website && <a href={activity.provider_website} target="_blank" rel="noopener noreferrer">Site organizator</a>}
-          {activity.source_url && <a href={activity.source_url} target="_blank" rel="noopener noreferrer">Sursa informațiilor</a>}
+          {activity.provider_website && <a href={activity.provider_website} target="_blank" rel="noopener noreferrer"><LocalText>Site organizator</LocalText></a>}
+          {activity.source_url && <a href={activity.source_url} target="_blank" rel="noopener noreferrer"><LocalText>Sursa informațiilor</LocalText></a>}
           {activity.contact_phone && <a href={`tel:${activity.contact_phone.replace(/[^+0-9]/g, "")}`}>Sună: {activity.contact_phone}</a>}
         </div>
       </div>
@@ -192,7 +193,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         <div>
           <span className="eyebrow"><Sparkles size={14}/> CATALOG KIDSCITY</span>
           <h2>{compact ? <>Descoperă activități <span>din apropiere</span></> : <>Găsește activitatea <span>potrivită</span></>}</h2>
-          <p>Explorează activități identificate în surse publice. Verifică direct cu organizatorul programul, tariful și locurile disponibile înainte de înscriere.</p>
+          <p><LocalText>Explorează activități identificate în surse publice. Verifică direct cu organizatorul programul, tariful și locurile disponibile înainte de înscriere.</LocalText></p>
         </div>
         {compact && <Link className="text-link" href="/activitati">Vezi toate activitățile <ArrowRight size={16}/></Link>}
       </div>
@@ -218,18 +219,18 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {!compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
       <div className="directory-tools" id="activity-filters" style={{scrollMarginTop:"160px"}}>
         <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Caută sport, dans, pictură sau furnizor..." /></label>
-        <label><span>Localitate</span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
-        {!partyOnly && <label><span>Categorie</span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
-        <label><span>Vârsta copilului</span><select value={age} onChange={e => {setAge(e.target.value);setExactAge("");}}><option value="">Orice vârstă</option>{ageOptions.map(v => <option key={v.label}>{v.label}</option>)}</select></label>
-        {!freeOnly && <label><span>Buget maxim</span><select value={maxPrice} onChange={e => setMaxPrice(e.target.value)}><option value="">Orice buget</option>{maxPrice && !["50","100","150","250","350","400"].includes(maxPrice) && <option value={maxPrice}>Până la {maxPrice} lei</option>}<option value="50">Până la 50 lei</option><option value="100">Până la 100 lei</option><option value="150">Până la 150 lei</option><option value="250">Până la 250 lei</option><option value="350">Până la 350 lei</option><option value="400">Până la 400 lei</option></select></label>}
-        <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollRequest(n=>n+1);}}>Vezi rezultatele ↓</button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
+        <label><span><LocalText>Localitate</LocalText></span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
+        {!partyOnly && <label><span><LocalText>Categorie</LocalText></span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
+        <label><span><LocalText>Vârsta copilului</LocalText></span><select value={age} onChange={e => {setAge(e.target.value);setExactAge("");}}><option value="">Orice vârstă</option>{ageOptions.map(v => <option key={v.label}>{v.label}</option>)}</select></label>
+        {!freeOnly && <label><span><LocalText>Buget maxim</LocalText></span><select value={maxPrice} onChange={e => setMaxPrice(e.target.value)}><option value="">Orice buget</option>{maxPrice && !["50","100","150","250","350","400"].includes(maxPrice) && <option value={maxPrice}>Până la {maxPrice} lei</option>}<option value="50">Până la 50 lei</option><option value="100">Până la 100 lei</option><option value="150">Până la 150 lei</option><option value="250">Până la 250 lei</option><option value="350">Până la 350 lei</option><option value="400">Până la 400 lei</option></select></label>}
+        <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollRequest(n=>n+1);}}><LocalText>Vezi rezultatele ↓</LocalText></button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
       </div>
 
-      {!compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}>Cursuri și activități regulate</strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}>Spectacole și ateliere de o zi →</Link></div>}
-      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}>Elimină filtrele Busola</button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span>Activități din surse publice · confirmare directă necesară</span></div>
+      {!compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
+      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
-        favoritesOnly && !favoritesReady ? <p>Se încarcă favoritele...</p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong>Nu ai salvat încă activități.</strong><Link href="/activitati">Explorează activitățile →</Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}>Resetează filtrele</button></div> :
+        favoritesOnly && !favoritesReady ? <p><LocalText>Se încarcă favoritele...</LocalText></p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
         compact ? <div className="directory-category-list">{grouped.map(([name, items]) => (
           <section className="directory-category" key={name}>
             <div className="directory-category-heading"><h3>{name}</h3><span>{items.length} {items.length === 1 ? "activitate" : "activități"}</span></div>
