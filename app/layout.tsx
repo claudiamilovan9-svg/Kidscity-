@@ -1,3 +1,4 @@
+import LocalText from "@/components/local-text";
 import SiteAnalytics from "@/components/site-analytics";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="kc-global-header">
           <header className="site-header">
             <Link className="brand" href="/"><span className="brand-mark">K</span><span>kids<span className="brand-city">city</span><small>CREȘTEM ÎMPREUNĂ</small></span></Link>
-            <div className="header-actions"><Link className="login-link" href="/autentificare">Intră în cont</Link><Link className="button button-small" href="/inscriere">Creează cont</Link></div>
+            <div className="header-actions"><Link className="login-link" href="/autentificare"><LocalText>Intră în cont</LocalText></Link><Link className="button button-small" href="/inscriere"><LocalText>Creează cont</LocalText></Link></div>
           </header>
           <GlobalNavigation />
         </div>
