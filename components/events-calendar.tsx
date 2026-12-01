@@ -1,4 +1,5 @@
 "use client";
+import LocalText from "@/components/local-text";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -36,7 +37,7 @@ function FilmCards({items}:{items:EventItem[]}) {
  for(const event of screenings){const key=event.venue??event.organizer;venues.set(key,[...(venues.get(key)??[]),event]);}
  return <article key={title} style={{background:"white",border:"1px solid #e9e3ed",borderRadius:17,padding:16}}>
  <div style={{display:"flex",gap:16,alignItems:"flex-start"}}><FilmPoster title={title}/><div style={{minWidth:0}}><h3 style={{margin:"4px 0 8px"}}>{title}</h3><p>{Array.from(new Set(screenings.map(e=>e.age_label).filter(Boolean))).join(" · ")}</p>{approvedPosters[title]&&<small>{approvedPosters[title].credit}</small>}</div></div>
- {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}>Vezi bilete ↗</a></section>)}
+ {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}><LocalText>Vezi bilete ↗</LocalText></a></section>)}
  </article>})}</div>;
 }
 
@@ -59,7 +60,7 @@ function AddToCalendar({event}:{event:EventItem}) {
 
 function ShareEvent({event}:{event:EventItem}) {
  const shareText = `${event.title}\n${new Intl.DateTimeFormat("ro-RO",{timeZone:zone,dateStyle:"medium",timeStyle:"short"}).format(new Date(event.starts_at))}\n${event.venue??""} · ${event.locality}\n${event.source_url}\nDescoperit pe https://kidscityapp.ro/evenimente`;
- return <a href={"https://wa.me/?text="+encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",margin:"8px 0 0 12px",color:"#276749",fontWeight:700}}>Distribuie pe WhatsApp</a>;
+ return <a href={"https://wa.me/?text="+encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",margin:"8px 0 0 12px",color:"#276749",fontWeight:700}}><LocalText>Distribuie pe WhatsApp</LocalText></a>;
 }
 
 export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean }) {
@@ -140,12 +141,12 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       {!cinemaOnly && !christmasOnly && <Link href="/evenimente-speciale" className="text-link">🎄 Evenimente speciale – Magia Crăciunului <ArrowRight size={16}/></Link>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 9, margin: "18px 0" }}>
         {smartQuery && <button style={{gridColumn:"1 / -1",minWidth:0}} className="filter-reset" onClick={()=>setSmartQuery("")}>Căutare: {smartQuery} ×</button>}<button className="filter-reset" onClick={() => onDay(today)}>Astăzi</button>
-        <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}>Mâine</button>
+        <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}><LocalText>Mâine</LocalText></button>
         <button className="filter-reset" onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
         {!lockedFree && <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
         <label style={{ gridColumn:"1 / -1", display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option></select></label>
       </div>
-      {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}>＋ Propune un eveniment</a>}
+      {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}><LocalText>＋ Propune un eveniment</LocalText></a>}
       <div style={{ background: "#fbf5ff", border: "1px solid #eee4f5", borderRadius: 22, padding: 16 }}>
         <div style={{ display: "grid", gridTemplateColumns:"44px minmax(0,1fr) 44px", gridTemplateRows:"auto", width:"100%", minWidth:0, gap:8, alignItems: "center", marginBottom: 12 }}>
           <button aria-label="Luna anterioară" onClick={() => shiftMonth(-1)} style={{gridColumn:1,gridRow:1,width:44,minWidth:0,height:44,padding:0,display:"grid",placeItems:"center",border:"1px solid #e5d9f3",borderRadius:12,background:"white",color:"#7257d8",cursor:"pointer"}}><ArrowLeft size={18}/></button>
@@ -159,7 +160,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       </div>
       <div style={{ marginTop: 20 }}>
         <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
-        {loading && selectedEvents.length === 0 ? <p>Se încarcă evenimentele...</p> : error && selectedEvents.length === 0 ? <p role="alert">Nu am putut încărca evenimentele: {error}</p> : selectedEvents.length === 0 ? <p>Nu avem evenimente listate pentru această zi și localitate. Încearcă o altă dată.</p> :
+        {loading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : error && selectedEvents.length === 0 ? <p role="alert">Nu am putut încărca evenimentele: {error}</p> : selectedEvents.length === 0 ? <p><LocalText>Nu avem evenimente listate pentru această zi și localitate. Încearcă o altă dată.</LocalText></p> :
           cinemaOnly ? <FilmCards items={selectedEvents}/> : <div style={{ display: "grid", gap: 12 }}>
             {selectedEvents.map(event => <article key={event.id} style={{ background: "white", border: "1px solid #e9e3ed", borderRadius: 17, padding: 17 }}>
               <span style={{ color: "#7557d5", fontWeight: 700 }}>{weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{localTime(event.starts_at)} · {event.category}</span>
@@ -173,8 +174,8 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
           </div>}
       </div>
       <div style={{ marginTop: 28 }}>
-        <h3 style={{ marginBottom: 14 }}>Următoarele evenimente confirmate</h3>
-        {loading && upcoming.length === 0 ? <p>Se încarcă...</p> : error && upcoming.length === 0 ? <p role="alert">Nu am putut încărca lista: {error}</p> : upcoming.length === 0 ? <p>Nu sunt încă evenimente confirmate pentru perioada următoare.</p> :
+        <h3 style={{ marginBottom: 14 }}><LocalText>Următoarele evenimente confirmate</LocalText></h3>
+        {loading && upcoming.length === 0 ? <p><LocalText>Se încarcă...</LocalText></p> : error && upcoming.length === 0 ? <p role="alert">Nu am putut încărca lista: {error}</p> : upcoming.length === 0 ? <p><LocalText>Nu sunt încă evenimente confirmate pentru perioada următoare.</LocalText></p> :
           <div style={{ display: "grid", gap: 12 }}>
             {upcoming.map(event => <article key={event.id} style={{ border: "1px solid #e9e3ed", background: "#fff", borderRadius: 16, padding: 16 }}>
               <strong style={{ color: "#7456d8" }}>{new Intl.DateTimeFormat("ro-RO", { timeZone: zone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(event.starts_at))}</strong>
@@ -182,7 +183,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
               <p>{event.organizer} · {event.locality}{event.venue ? ` · ${event.venue}` : ""}</p>
               {event.description && <p>{event.description}</p>}
               {(event.age_label || event.price_label) && <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>}
-              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}>Sursa organizatorului ↗</a><ShareEvent event={event}/><AddToCalendar event={event}/>
+              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}><LocalText>Sursa organizatorului ↗</LocalText></a><ShareEvent event={event}/><AddToCalendar event={event}/>
             </article>)}
           </div>}
       </div>
