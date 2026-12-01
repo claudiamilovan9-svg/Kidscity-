@@ -81,6 +81,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const [search, setSearch] = useState("");
   const [locality, setLocality] = useState("");
   const [category, setCategory] = useState("");
+  const [playType,setPlayType]=useState("");
   const [age, setAge] = useState("");
   const [exactAge,setExactAge]=useState("");
   const [smartFree,setSmartFree]=useState(false);
@@ -155,11 +156,12 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const hay = normalizeSearch([a.title,a.description,a.provider_name,a.category?.name,a.location?.name].join(" "));
     const remaining = playQuery ? term.replace(playPattern,"").trim() : term;
     const matchesSearch = (!playQuery || playPattern.test(hay)) && remaining.split(/\s+/).filter(w=>w&&!["de","pentru","la","in"].includes(w)).every(word=>hay.includes(word));
+    const matchesPlayType = !playgroundOnly || !playType || (playType==="indoor" ? /\b(interior|indoor)\b/.test(hay) : playType==="outdoor" ? /\b(exterior|aer liber|outdoor)\b/.test(hay) : playType==="private" ? /petreceri private|exclusiv|rezervare privata/.test(hay) : playType==="free" ? /^(gratuit[ăe]?|intrare liberă|acces liber)$/i.test((a.price_label??"").trim()) || (a.price_min_amount===0&&a.price_max_amount===0) : /aventura|escalada|trambulin/.test(hay));
     const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && !(a.min_age_months === 0 && a.max_age_months === 216) && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
-    return (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || (!(a.min_age_months===0 && a.max_age_months===216) && a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12)) && matchesPrice;
-  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, favoritesOnly, favorites, exactAge, smartFree]);
+    return matchesPlayType && (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || (!(a.min_age_months===0 && a.max_age_months===216) && a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12)) && matchesPrice;
+  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, exactAge, smartFree]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
@@ -189,20 +191,20 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       </div>
     </article>
   );
-  const reset = () => { setSearch(""); setLocality(""); setCategory(""); setAge(""); setMaxPrice(""); setExactAge(""); setSmartFree(false); };
+  const reset = () => { setPlayType(""); setSearch(""); setLocality(""); setCategory(""); setAge(""); setMaxPrice(""); setExactAge(""); setSmartFree(false); };
 
   return (
     <section className={compact ? "directory-section directory-compact" : "directory-section directory-full"} id="catalog-activitati">
-      <div className="directory-heading">
+      {!playgroundOnly && <div className="directory-heading">
         <div>
           <span className="eyebrow"><Sparkles size={14}/> CATALOG KIDSCITY</span>
           <h2>{compact ? <>Descoperă activități <span>din apropiere</span></> : <>Găsește activitatea <span>potrivită</span></>}</h2>
           <p><LocalText>Explorează activități identificate în surse publice. Verifică direct cu organizatorul programul, tariful și locurile disponibile înainte de înscriere.</LocalText></p>
         </div>
         {compact && <Link className="text-link" href="/activitati">Vezi toate activitățile <ArrowRight size={16}/></Link>}
-      </div>
+      </div>}
 
-      {!freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
+      {!playgroundOnly && !freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:"clamp(10px,2vw,20px)"}}>
           {[
             {name:"Sport și mișcare",detail:"Fotbal, înot, tenis, gimnastică",slug:"sport-miscare",q:"",image:"sport-miscare",emoji:"⚽"},
@@ -220,21 +222,22 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         </div>
         <button type="button" className="filter-reset" style={{marginTop:16}} onClick={()=>{reset();setEntryMode("filtered");setScrollRequest(n=>n+1);}}>Vezi toate cursurile <ArrowRight size={16}/></button>
       </section>}
-      {!compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
+      {!playgroundOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
       <div className="directory-tools" id="activity-filters" style={{scrollMarginTop:"160px"}}>
-        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Caută sport, dans, pictură sau furnizor..." /></label>
+        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={playgroundOnly?"Caută un loc de joacă după nume...":"Caută sport, dans, pictură sau furnizor..."} /></label>
         <label><span><LocalText>Localitate</LocalText></span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
-        {!partyOnly && <label><span><LocalText>Categorie</LocalText></span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
+        {playgroundOnly && <label><span>Tip loc de joacă</span><select value={playType} onChange={e=>setPlayType(e.target.value)}><option value="">Toate tipurile</option><option value="indoor">Interior</option><option value="outdoor">Exterior</option><option value="private">Petreceri private</option><option value="free">Gratuit</option><option value="adventure">Aventură</option></select></label>}
+        {!playgroundOnly && !partyOnly && <label><span><LocalText>Categorie</LocalText></span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
         <label><span><LocalText>Vârsta copilului</LocalText></span><select value={age} onChange={e => {setAge(e.target.value);setExactAge("");}}><option value="">Orice vârstă</option>{ageOptions.map(v => <option key={v.label}>{v.label}</option>)}</select></label>
         {!freeOnly && <label><span><LocalText>Buget maxim</LocalText></span><select value={maxPrice} onChange={e => setMaxPrice(e.target.value)}><option value="">Orice buget</option>{maxPrice && !["50","100","150","250","350","400"].includes(maxPrice) && <option value={maxPrice}>Până la {maxPrice} lei</option>}<option value="50">Până la 50 lei</option><option value="100">Până la 100 lei</option><option value="150">Până la 150 lei</option><option value="250">Până la 250 lei</option><option value="350">Până la 350 lei</option><option value="400">Până la 400 lei</option></select></label>}
-        <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollRequest(n=>n+1);}}><LocalText>Vezi rezultatele ↓</LocalText></button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
+        <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollTarget("activity-results");setScrollRequest(n=>n+1);}}><LocalText>Vezi rezultatele ↓</LocalText></button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
       </div>
 
-      {!compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
-      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
+      {!playgroundOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
+      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
-        favoritesOnly && !favoritesReady ? <p><LocalText>Se încarcă favoritele...</LocalText></p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
+        favoritesOnly && !favoritesReady ? <p><LocalText>Se încarcă favoritele...</LocalText></p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
         compact ? <div className="directory-category-list">{grouped.map(([name, items]) => (
           <section className="directory-category" key={name}>
             <div className="directory-category-heading"><h3>{name}</h3><span>{items.length} {items.length === 1 ? "activitate" : "activități"}</span></div>
