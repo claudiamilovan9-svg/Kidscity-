@@ -35,7 +35,16 @@ const now=new Date();const today=day(now);const base=new Date(today+"T12:00:00Z"
 if(c.period==="today")dates.push(today);
 if(c.period==="tomorrow"){base.setUTCDate(base.getUTCDate()+1);dates.push(day(base));}
 if(c.period==="weekend"){const w=base.getUTCDay();base.setUTCDate(base.getUTCDate()+(w===0?-1:(6-w+7)%7));dates.push(day(base));base.setUTCDate(base.getUTCDate()+1);dates.push(day(base));}
-const matches=(s:string,ignore:string[]=[])=>norm(c.term).split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!ignore.includes(w)).every(w=>norm(s).includes(w));
+const playground=/\b(?:loc(?:uri)?\s+(?:de\s+)?joaca|spati(?:u|i)\s+(?:de\s+)?joaca|playgrounds?|play\s+areas?|spielplatz|spielplatze|jatszoter|igraonice?|igraliste)\b/g;
+const playgroundText=/\b(?:loc(?:uri)?\s+(?:de\s+)?joaca|spati(?:u|i)\s+(?:de\s+)?joaca|playgrounds?|play\s+areas?|indoor\s+play|parc\s+de\s+joaca|joaca\s+indoor)\b/;
+const query=norm(c.term);
+const rest=query.replace(playground," ").trim();
+const wantsPlayground=rest!==query.trim();
+const matches=(s:string,ignore:string[]=[])=>{
+ const hay=norm(s);
+ if(wantsPlayground&&!playgroundText.test(hay))return false;
+ return rest.split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!ignore.includes(w)&&!["de","pentru","in","la","for","the"].includes(w)).every(w=>hay.includes(w));
+};
 const href=(name:string)=>c.links.find(l=>l.name===name)?.href??"/";
 const names=["Cursuri și activități","Evenimente","Cinema","Weekend în familie"];
 const out=names.map(name=>({name,hits:[] as Hit[],error:false}));
