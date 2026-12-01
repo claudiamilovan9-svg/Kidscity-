@@ -17,7 +17,7 @@ export default function GlobalNavigation() {
   const [language,setLanguage] = useState("ro");
   useEffect(()=>{try{const saved=localStorage.getItem("kc-language");if(saved && languages.some(l=>l===saved))setLanguage(saved);}catch{}},[]);
   const t=(label:string)=>translations.find(row=>row[0]===label)?.[Math.max(0,languages.findIndex(l=>l===language))] ?? label;
-  const choose=(value:string)=>{setLanguage(value);try{localStorage.setItem("kc-language",value);}catch{}};
+  const choose=(value:string)=>{setLanguage(value);try{localStorage.setItem("kc-language",value);window.dispatchEvent(new Event("kc-language-change"));}catch{}};
   const [hash, setHash] = useState("");
   useEffect(() => {
     const sync = () => setHash(window.location.hash);
