@@ -1,0 +1,32 @@
+name: Security and site health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
+permissions:
+  contents: read
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve dependencies without lifecycle scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Check production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+  site-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in / /activitati /evenimente /cinema-pentru-copii /autentificare; do
+            echo "Checking $path"
+            curl --fail --silent --show-error --location --max-time 25 --retry 1 --output /dev/null "https://kidscityapp.ro$path"
+          done
