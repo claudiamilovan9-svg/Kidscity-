@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import GlobalNavigation from "@/components/global-navigation";
+import Kiki from "@/components/kiki-assistant";
 
 export const viewport: Viewport = { themeColor: "#7257d8" };
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </div>
         {children}
         <footer aria-label="Informații juridice" style={{borderTop:'1px solid #eee9ff',padding:'24px 16px',display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'16px',fontSize:'13px',color:'#5843a8'}}><Link href="/confidentialitate">Confidențialitate (în pregătire)</Link><Link href="/termeni-si-conditii">Termeni și condiții</Link><Link href="/cookies">Cookies</Link><a href="mailto:contact@kidscityapp.ro">Contact</a></footer>
+        <Kiki />
         <SiteAnalytics />
       </body>
     </html>
