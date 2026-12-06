@@ -34,6 +34,11 @@ function normalizeSearch(value: string | null | undefined): string {
   return (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("ro").trim().replace(/\s+/g, " ");
 }
 
+function isParkOrPlayground(activity: Activity): boolean {
+  const name = normalizeSearch([activity.title, activity.provider_name, activity.category?.name].join(" "));
+  return /\b(?:parc(?:ul|uri|urile)?|loc(?:ul|uri|urile)? (?:de )?joaca|spati(?:u|ul|i|ile) (?:de )?joaca|playgrounds?)\b/.test(name);
+}
+
 const fallbackLocalities = ["Timișoara", "Dumbrăvița", "Giroc", "Moșnița Nouă", "Ghiroda"];
 const fallbackCategories = [
   { slug: "sport-miscare", name: "Sport și mișcare" },
@@ -161,7 +166,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
     return matchesPlayType && (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || (!(a.min_age_months===0 && a.max_age_months===216) && a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12)) && matchesPrice;
-  }), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, exactAge, smartFree]);
+  }).sort((a, b) => freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, exactAge, smartFree]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
