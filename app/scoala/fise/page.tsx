@@ -1,0 +1,28 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+
+const packs = [
+  {grade:"Pregătitoare",subject:"Logică",tasks:[["Continuă șirul: cerc, pătrat, cerc, pătrat, …","cerc"],["Care este mai mare: 7 sau 4?","7"],["Ai 3 mere și primești încă 2. Câte ai?","5"],["Ce nu se potrivește: măr, pară, scaun, prună?","scaun"]]},
+  {grade:"I",subject:"Matematică",tasks:[["8 + 5 =","13"],["17 − 9 =","8"],["Completează: 12, 13, …, 15.","14"],["Ana are 6 creioane și primește 4. Câte are?","10"]]},
+  {grade:"II",subject:"Matematică",tasks:[["34 + 28 =","62"],["80 − 37 =","43"],["5 × 4 =","20"],["Împarte 18 bomboane egal între 3 copii.","6"]]},
+  {grade:"III",subject:"Matematică",tasks:[["125 + 278 =","403"],["9 × 7 =","63"],["72 : 8 =","9"],["Trei cutii conțin câte 24 de creioane. Câte creioane sunt?","72"]]},
+  {grade:"IV",subject:"Matematică",tasks:[["234 × 6 =","1404"],["864 : 8 =","108"],["Calculează un sfert din 32.","8"],["Perimetrul unui dreptunghi cu laturile de 8 cm și 5 cm.","26 cm"]]},
+  {grade:"V",subject:"Matematică",tasks:[["Simplifică 12/18.","2/3"],["Calculează 3/4 + 1/8.","7/8"],["Determină cel mai mare divizor comun al numerelor 18 și 24.","6"],["Calculează 15% din 200.","30"]]},
+  {grade:"VI",subject:"Matematică",tasks:[["Rezolvă: 3x + 5 = 20.","x = 5"],["Calculează −7 + 12.","5"],["Un triunghi are unghiurile 45° și 65°. Al treilea unghi?","70°"],["Calculează 2,5 × 1,2.","3"]]},
+  {grade:"VII",subject:"Matematică",tasks:[["Calculează rădăcina pătrată din 144.","12"],["Rezolvă: 4x − 3 = 2x + 9.","x = 6"],["Aria unui triunghi cu baza 10 cm și înălțimea 6 cm.","30 cm²"],["Ipotenuza unui triunghi dreptunghic cu catetele 6 și 8 cm.","10 cm"]]},
+  {grade:"VIII",subject:"Matematică",tasks:[["Dezvoltă (x + 3)².","x² + 6x + 9"],["Factorizează x² − 25.","(x − 5)(x + 5)"],["Rezolvă sistemul x+y=7, x−y=1.","x=4, y=3"],["Volumul unui cub cu muchia de 4 cm.","64 cm³"]]},
+  {grade:"I",subject:"Română",tasks:[["Desparte în silabe: mama.","ma-ma"],["Scrie pluralul cuvântului «carte».","cărți"],["Completează cu litera lipsă: c_sa.","a"],["Alcătuiește o propoziție cu «pisică».","Exemplu: Pisica doarme."]]},
+  {grade:"II",subject:"Română",tasks:[["Scrie antonimul lui «mare».","mic"],["Scrie pluralul cuvântului «copil».","copii"],["Pune semnul potrivit: Unde mergi_","?"],["Desparte în silabe: fluture.","flu-tu-re"]]},
+  {grade:"III",subject:"Română",tasks:[["Identifică substantivul: Copilul citește.","copilul"],["Identifică verbul: Maria aleargă.","aleargă"],["Scrie un sinonim pentru «vesel».","bucuros"],["Scrie pluralul: floare albastră.","flori albastre"]]},
+  {grade:"IV",subject:"Română",tasks:[["Identifică adjectivul: Cerul senin strălucește.","senin"],["Transformă la trecut: Eu citesc.","Eu am citit."],["Identifică subiectul: Păsările cântă.","păsările"],["Scrie un antonim pentru «curajos».","fricos"]]},
+  {grade:"III",subject:"Engleză",tasks:[["Traduci în română: apple.","măr"],["Completează: I ___ happy.","am"],["Pluralul lui «book».","books"],["Traduci: Good morning!","Bună dimineața!"]]},
+  {grade:"IV",subject:"Engleză",tasks:[["Completează: She ___ a dog. (have)","has"],["Traduci: I like swimming.","Îmi place să înot."],["Pluralul lui «child».","children"],["Completează: They ___ playing.","are"]]}
+];
+
+export default function Worksheets(){
+  const [grade,setGrade]=useState(""),[subject,setSubject]=useState("");
+  const visible=packs.filter(p=>(!grade||p.grade===grade)&&(!subject||p.subject===subject));
+  const download=(p:typeof packs[number])=>{const body=["KidsCity – Fișă de lucru", "Clasa: "+p.grade+" | "+p.subject,"Nume: ____________________  Data: __________","",...p.tasks.map(([q],i)=>String(i+1)+". "+q+"\n____________________________\n"),"RĂSPUNSURI (pentru părinte)",...p.tasks.map(([,a],i)=>String(i+1)+". "+a)].join("\n");const url=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="kidscity-fisa-"+p.grade+"-"+p.subject+".txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"24px 16px"}}><h1>✏️ Fișe educaționale gratuite</h1><p>Exerciții originale KidsCity pentru recapitulare acasă, nu teste sau programe oficiale. Alege clasa și materia.</p><Link href="/scoala">← Înapoi la Școală</Link><div style={{display:"flex",flexWrap:"wrap",gap:12,margin:"20px 0"}}><label>Clasa <select value={grade} onChange={e=>setGrade(e.target.value)}><option value="">Toate</option>{["Pregătitoare","I","II","III","IV","V","VI","VII","VIII"].map(g=><option key={g}>{g}</option>)}</select></label><label>Materia <select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">Toate</option>{["Logică","Matematică","Română","Engleză"].map(s=><option key={s}>{s}</option>)}</select></label></div><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:14}}>{visible.map(p=><article key={p.grade+p.subject} style={{border:"1px solid #e9e3ed",borderRadius:18,padding:20,background:"#fff"}}><h2>{p.subject} · {p.grade}</h2><ol>{p.tasks.map(([q])=><li key={q} style={{marginBottom:12}}>{q}</li>)}</ol><details><summary>Răspunsuri pentru părinte</summary><ol>{p.tasks.map(([q,a])=><li key={q}>{a}</li>)}</ol></details><button type="button" className="button" style={{marginTop:12}} onClick={()=>download(p)}>Descarcă fișa (.txt)</button></article>)}</div>{!visible.length&&<p>Nu există încă fișe pentru această combinație. Alege altă materie sau clasă.</p>}</main>;
+}
