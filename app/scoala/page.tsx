@@ -72,6 +72,7 @@ export default function SchoolPage() {
         <small>KidsCity nu găzduiește copiile manualelor; te trimite către resursele autorizate. Dacă portalul nu se încarcă, încearcă din pagina Ministerului.</small>
       </div>
     </section>
+    <section style={{...card,marginTop:28}}><h2>Mai multe resurse pentru școală</h2><div style={grid}><Link className="button" href="/scoala/fise">✏️ Fișe educaționale gratuite</Link><Link className="button" href="/ghid-familie#concursuri">🏆 Concursuri și olimpiade</Link><Link className="button" href="/ghid-familie#tabere">🏕️ Tabere în vacanțe</Link><Link className="button" href="/ghid-familie#specialisti">🧩 Specialiști pentru copii</Link></div></section>
     <section style={{...card,marginTop:28,background:"#eaf8f1"}}><h2>Idei pentru timpul liber</h2><p>Planifică activitățile copilului în vacanță și după școală.</p><Link className="button" href="/evenimente">Explorează calendarul KidsCity</Link>{" "}<Link className="text-link" href="/activitati">Caută cursuri și activități →</Link></section>
   </main>;
 }
