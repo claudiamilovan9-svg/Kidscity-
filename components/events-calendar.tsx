@@ -101,7 +101,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     const combined: EventItem[] = cinemaOnly ? [...events, ...cinemaScreenings] : events;
     const seen = new Set<string>();
     return combined.filter(event => {
-      if (christmasOnly && !/craciun|mos nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci/i.test(`${event.title} ${event.category}`.normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
+      if (christmasOnly && !/craciun|christmas|mos nicolae|sfantul nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci|nuielusa|advent/i.test(`${event.title} ${event.category} ${event.description ?? ""} ${event.source_url}`.replace(/[-_]/g, " ").normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
       const norm=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       if(smartQuery && !norm(smartQuery).split(/\s+/).filter(w=>w && !["cinema","film","filme"].includes(w)).every(w=>norm([event.title,event.category,event.description,event.venue,event.organizer].join(" ")).includes(w)))return false;
       if (locality && event.locality !== locality) return false;
@@ -131,7 +131,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const sundayKey = dayKey(new Date(saturday.getTime()+86400000));
   const selectedEvents = visible.filter(event => { const key=dayKey(new Date(event.starts_at)); return weekendOnly ? key===dayKey(saturday)||key===sundayKey : key===selected; });
   const eventsByDay = new Map<string,number>(); for(const event of visible){const key=dayKey(new Date(event.starts_at));eventsByDay.set(key,(eventsByDay.get(key)??0)+1);}
-  const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, 12);
+  const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, christmasOnly ? undefined : 12);
   return (
     <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: "32px auto", padding: "24px 18px" }}>
       <div className="section-heading">
