@@ -8,6 +8,7 @@ const items=[
 {id:"programa",emoji:"📚",name:"Programa școlară",detail:"Pe clase și materii",color:"#e1edff",href:"/scoala/programa"},
 {id:"manuale",emoji:"📖",name:"Manuale digitale",detail:"Resurse oficiale",color:"#e0f3e9",href:"/scoala/manuale"},
 {id:"fise",emoji:"✏️",name:"Fișe educaționale",detail:"Exerciții gratuite",color:"#fff0d5",href:"/scoala/fise"},
+{id:"comper",emoji:"🧮",name:"COMPER – Matematică",detail:"Teste și bareme din anii trecuți",color:"#fff0d5",href:"/scoala/comper"},
 {id:"concursuri",emoji:"🏆",name:"Concursuri și olimpiade",detail:"Calendar și regulamente",color:"#fff0e3",href:"/ghid-familie/concursuri"},
 {id:"tabere",emoji:"🏕️",name:"Tabere în vacanțe",detail:"Activități și înscrieri",color:"#dff2ed",href:"/ghid-familie/tabere"},
 {id:"specialisti",emoji:"🧩",name:"Specialiști pentru copii",detail:"Sprijin educațional",color:"#fce5f0",href:"/ghid-familie/specialisti"},
