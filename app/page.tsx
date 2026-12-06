@@ -11,6 +11,7 @@ const cards=[
  {emoji:"🎁",title:"Activități gratuite",detail:"Bucurii fără costuri",href:"/gratuit",color:"#fce5f0"},
  {emoji:"🌳",title:"Weekend în familie",detail:"Excursii și destinații",href:"/weekend",color:"#dff2ed"},
  {emoji:"🎂",title:"Aniversări",detail:"Petreceri pentru copii",href:"/aniversari",color:"#ffe8df"},
+ {emoji:"🩺",title:"Medici și sănătate",detail:"Pediatri și specialiști",href:"/sanatate",color:"#e0f3e9"},
  {emoji:"🌈",title:"Ghidul familiei",detail:"Idei practice pentru părinți",href:"/ghid-familie",color:"#eae4ff"}
 ];
 const categories=[["Sport și mișcare","sport-miscare"],["Artă și creativitate","arta-creativitate"],["Educație și STEM","educatie-stem"],["Muzică","muzica"],["Limbi străine","limbi-straine"],["Natură și aventură","natura-aventura"],["Petreceri și evenimente","petreceri-evenimente"],["After-school și îngrijire","after-school-ingrijire"]];
