@@ -300,7 +300,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         {compact && <Link className="text-link" href="/activitati">Vezi toate activitățile <ArrowRight size={16}/></Link>}
       </div>}
 
-      {!favoritesOnly && !playgroundOnly && !freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
+      {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:"clamp(10px,2vw,20px)"}}>
           {[
             {name:"Sport și mișcare",detail:"Fotbal, înot, tenis, gimnastică",slug:"sport-miscare",q:"",image:"sport-miscare",emoji:"⚽"},
@@ -318,9 +318,9 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         </div>
         <button type="button" className="filter-reset" style={{marginTop:16}} onClick={()=>{reset();setEntryMode("filtered");setScrollRequest(n=>n+1);}}>Vezi toate cursurile <ArrowRight size={16}/></button>
       </section>}
-      {!favoritesOnly && !playgroundOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
+      {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
       <div style={favoritesOnly ? {display:"none",scrollMarginTop:"160px"} : {scrollMarginTop:"160px"}} className="directory-tools" id="activity-filters">
-        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={playgroundOnly?"Caută un loc de joacă după nume...":"Caută sport, dans, pictură sau furnizor..."} /></label>
+        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={partyOnly?"Caută o locație pentru petreceri...":playgroundOnly?"Caută un loc de joacă după nume...":"Caută sport, dans, pictură sau furnizor..."} /></label>
         <label><span><LocalText>Localitate</LocalText></span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
         {playgroundOnly && <label><span>Tip loc de joacă</span><select value={playType} onChange={e=>setPlayType(e.target.value)}><option value="">Toate tipurile</option><option value="indoor">Interior</option><option value="outdoor">Exterior</option><option value="private">Petreceri private</option><option value="free">Gratuit</option><option value="adventure">Aventură</option></select></label>}
         {!playgroundOnly && !partyOnly && <label><span><LocalText>Categorie</LocalText></span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
@@ -329,7 +329,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollTarget("activity-results");setScrollRequest(n=>n+1);}}><LocalText>Vezi rezultatele ↓</LocalText></button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
       </div>
 
-      {!favoritesOnly && !playgroundOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
+      {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
       {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
