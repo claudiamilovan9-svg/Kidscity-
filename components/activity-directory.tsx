@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@supabase/supabase-js";
+import { createClient as accountClient } from "@/lib/supabase/client";
 import { MapPin, Search, SlidersHorizontal, ArrowRight, LoaderCircle, Sparkles } from "lucide-react";
 
 type Activity = {
@@ -84,22 +85,84 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [favoritesError, setFavoritesError] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [guestFavorites, setGuestFavorites] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const db = useMemo(() => accountClient(), []);
+  const readGuest = (): string[] => {
+    const raw: unknown = JSON.parse(localStorage.getItem("kidscity-favorites-v1") ?? "[]");
+    return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [];
+  };
   useEffect(() => {
-    const read = () => { try { const value: unknown = JSON.parse(localStorage.getItem("kidscity-favorites-v1") ?? "[]"); setFavorites(Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []); setFavoritesError(""); } catch { setFavoritesError("Favoritele locale nu sunt disponibile în acest browser."); } finally { setFavoritesReady(true); } };
-    read();
-    window.addEventListener("storage", read);
-    window.addEventListener("kidscity-favorites-change", read);
-    return () => { window.removeEventListener("storage", read); window.removeEventListener("kidscity-favorites-change", read); };
-  }, []);
-  const toggleFavorite = (id: string) => {
+    let active = true;
+    let generation = 0;
+    let currentUser: string | null = null;
+    let initialized = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      const version = ++generation;
+      const uid = currentUser;
+      try {
+        let guest: string[] = [];
+        try { guest = readGuest(); } catch { if (!uid) throw Error("storage"); }
+        if (!active || version !== generation) return;
+        setGuestFavorites(guest);
+        if (!uid) { setFavorites(guest); }
+        else {
+          const {data,error} = await db.from("catalog_favorites").select("activity_id").eq("user_id",uid);
+          if (!active || version !== generation) return;
+          if (error) throw error;
+          setFavorites((data ?? []).map(row => row.activity_id));
+        }
+        setFavoritesError(""); setFavoritesReady(true);
+      } catch { if (active && version === generation) { setFavoritesError("Nu am putut încărca favoritele. Reîncarcă pagina."); setFavoritesReady(false); } }
+    };
+    const {data:{subscription}} = db.auth.onAuthStateChange((_event,session) => {
+      const uid = session?.user.id ?? null;
+      if (initialized && uid === currentUser) return;
+      initialized = true; currentUser = uid; generation++;
+      setUserId(uid); setFavorites([]); setFavoritesReady(false); setSaving(false);
+      clearTimeout(timer); timer = setTimeout(refresh,0);
+    });
+    const changed = () => { if (initialized) void refresh(); };
+    window.addEventListener("storage",changed);
+    window.addEventListener("kidscity-favorites-change",changed);
+    window.addEventListener("focus",changed);
+    return () => { active=false; clearTimeout(timer); subscription.unsubscribe(); window.removeEventListener("storage",changed); window.removeEventListener("kidscity-favorites-change",changed); window.removeEventListener("focus",changed); };
+  }, [db]);
+  const toggleFavorite = async (id: string) => {
+    if (!favoritesReady || saving) return;
+    setSaving(true);
     try {
-      const raw: unknown = JSON.parse(localStorage.getItem("kidscity-favorites-v1") ?? "[]");
-      const current: string[] = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [];
-      const next = current.includes(id) ? current.filter(v => v !== id) : [...current, id];
-      localStorage.setItem("kidscity-favorites-v1", JSON.stringify(next));
-      setFavorites(next); setFavoritesError("");
+      if (userId) {
+        const result = favorites.includes(id)
+          ? await db.from("catalog_favorites").delete().eq("user_id",userId).eq("activity_id",id)
+          : await db.from("catalog_favorites").upsert({user_id:userId,activity_id:id},{onConflict:"user_id,activity_id",ignoreDuplicates:true});
+        if (result.error) throw result.error;
+      } else {
+        const current = readGuest();
+        const next = current.includes(id) ? current.filter(v => v !== id) : [...current,id];
+        localStorage.setItem("kidscity-favorites-v1",JSON.stringify(next));
+      }
+      setFavoritesReady(false);
       window.dispatchEvent(new Event("kidscity-favorites-change"));
-    } catch { setFavoritesError("Nu am putut salva favoritele în acest browser."); }
+    } catch { setFavoritesError("Nu am putut salva modificarea. Încearcă din nou."); }
+    finally { setSaving(false); }
+  };
+  const importGuest = async () => {
+    if (!userId || saving || !favoritesReady) return;
+    setSaving(true);
+    try {
+      const ids = [...new Set(readGuest())].filter(id => activities.some(a => String(a.id) === id));
+      if (ids.length) {
+        const {error} = await db.from("catalog_favorites").upsert(ids.map(activity_id=>({user_id:userId,activity_id})),{onConflict:"user_id,activity_id",ignoreDuplicates:true});
+        if (error) throw error;
+      }
+      localStorage.setItem("kidscity-favorites-v1",JSON.stringify(readGuest().filter(id=>!ids.includes(id))));
+      setFavoritesReady(false);
+      window.dispatchEvent(new Event("kidscity-favorites-change"));
+    } catch { setFavoritesError("Importul nu a putut fi finalizat. Încearcă din nou."); }
+    finally { setSaving(false); }
   };
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,7 +264,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
       {providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
-      <div className="activity-card-body"><button type="button" disabled={!favoritesReady} aria-pressed={favorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{favorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
+      <div className="activity-card-body"><button type="button" disabled={!favoritesReady || saving} aria-pressed={favorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{favorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         <span className="activity-provider">{activity.provider_name}</span>
         <h3>{activity.title}</h3>
         <p>{activity.description}</p>
@@ -221,7 +284,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   return (
     <section className={compact ? "directory-section directory-compact" : "directory-section directory-full"} id="catalog-activitati">
-      {!playgroundOnly && <div className="directory-heading">
+      {favoritesOnly && <div style={{marginBottom:20}}><p>{!favoritesReady ? "Se verifică salvarea favoritelor…" : userId ? "✓ Favoritele sunt salvate în contul tău și disponibile pe alte dispozitive." : "✓ Favoritele sunt salvate în acest browser."}</p>{!userId && <Link className="text-link" href="/autentificare">Intră în cont pentru sincronizare →</Link>}{userId && guestFavorites.length > 0 && <button className="filter-reset" disabled={saving || loading || !favoritesReady} onClick={importGuest}>Importă favoritele din acest browser</button>}</div>}{!favoritesOnly && !playgroundOnly && <div className="directory-heading">
         <div>
           <span className="eyebrow"><Sparkles size={14}/> CATALOG KIDSCITY</span>
           <h2>{compact ? <>Descoperă activități <span>din apropiere</span></> : <>Găsește activitatea <span>potrivită</span></>}</h2>
@@ -230,7 +293,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         {compact && <Link className="text-link" href="/activitati">Vezi toate activitățile <ArrowRight size={16}/></Link>}
       </div>}
 
-      {!playgroundOnly && !freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
+      {!favoritesOnly && !playgroundOnly && !freeOnly && !compact && entryMode === "browse" && <section aria-label="Alege categoria" style={{margin:"0 0 24px"}}>
         <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:"clamp(10px,2vw,20px)"}}>
           {[
             {name:"Sport și mișcare",detail:"Fotbal, înot, tenis, gimnastică",slug:"sport-miscare",q:"",image:"sport-miscare",emoji:"⚽"},
@@ -248,8 +311,8 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         </div>
         <button type="button" className="filter-reset" style={{marginTop:16}} onClick={()=>{reset();setEntryMode("filtered");setScrollRequest(n=>n+1);}}>Vezi toate cursurile <ArrowRight size={16}/></button>
       </section>}
-      {!playgroundOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
-      <div className="directory-tools" id="activity-filters" style={{scrollMarginTop:"160px"}}>
+      {!favoritesOnly && !playgroundOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
+      <div style={favoritesOnly ? {display:"none",scrollMarginTop:"160px"} : {scrollMarginTop:"160px"}} className="directory-tools" id="activity-filters">
         <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={playgroundOnly?"Caută un loc de joacă după nume...":"Caută sport, dans, pictură sau furnizor..."} /></label>
         <label><span><LocalText>Localitate</LocalText></span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
         {playgroundOnly && <label><span>Tip loc de joacă</span><select value={playType} onChange={e=>setPlayType(e.target.value)}><option value="">Toate tipurile</option><option value="indoor">Interior</option><option value="outdoor">Exterior</option><option value="private">Petreceri private</option><option value="free">Gratuit</option><option value="adventure">Aventură</option></select></label>}
@@ -259,7 +322,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
         <button type="button" className="filter-reset" onClick={()=>{setEntryMode("filtered");setScrollTarget("activity-results");setScrollRequest(n=>n+1);}}><LocalText>Vezi rezultatele ↓</LocalText></button><button className="filter-reset" onClick={reset}><SlidersHorizontal size={15}/> Resetează</button>
       </div>
 
-      {!playgroundOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
+      {!favoritesOnly && !playgroundOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
       {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
