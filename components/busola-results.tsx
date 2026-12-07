@@ -4,6 +4,7 @@ import {createClient} from "@supabase/supabase-js";
 import {cinemaScreenings} from "@/lib/cinema-screenings";
 import {places} from "@/lib/weekend-places";
 import Link from "next/link";
+import {catalogMatches} from "@/lib/catalog-search";
 type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
 type Hit={id:string;title:string;detail:string;href:string;external?:string};
 const safeUrl=(v:unknown)=>{try{const u=new URL(String(v??""));return ["https:","http:"].includes(u.protocol)?u.href:undefined;}catch{return undefined;}};
@@ -43,7 +44,7 @@ const wantsPlayground=rest!==query.trim();
 const matches=(s:string,ignore:string[]=[])=>{
  const hay=norm(s);
  if(wantsPlayground&&!playgroundText.test(hay))return false;
- return rest.split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!ignore.includes(w)&&!["de","pentru","in","la","for","the"].includes(w)).every(w=>hay.includes(w));
+ return catalogMatches(hay,rest.split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!ignore.includes(w)).join(" "));
 };
 const href=(name:string)=>c.links.find(l=>l.name===name)?.href??"/";
 const names=["Cursuri și activități","Evenimente","Cinema","Weekend în familie"];
@@ -51,7 +52,7 @@ const out=names.map(name=>({name,hits:[] as Hit[],error:false}));
 const [ar,er]=await Promise.all([loadActivities(),loadEvents()]);
 const nameOf=(v:unknown)=>{const x=Array.isArray(v)?v[0]:v;return x&&typeof x==="object"&&"name" in x?String(x.name):"";};
 out[0].error=!!ar.error;out[1].error=!!er.error;out[2].error=!!er.error;
-for(const a of ar.data??[]){const loc=nameOf(a.location);if(c.period||!matches([a.activity_title,a.description,a.provider_name,nameOf(a.category)].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;if(c.age!==undefined&&(a.min_age_months===0&&a.max_age_months===216||a.min_age_months>Number(c.age)*12+11||a.max_age_months<Number(c.age)*12))continue;if(c.free&&!((a.price_min_amount===0&&a.price_max_amount===0)||freeLabel(a.price_label??"")))continue;if(c.budget&&(a.price_max_amount===null||Number(a.price_max_amount)>Number(c.budget)))continue;out[0].hits.push({id:a.id,title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label].filter(Boolean).join(" · "),href:href(names[0]),external:safeUrl(a.provider_website)||safeUrl(a.source_url)});}
+for(const a of ar.data??[]){const loc=nameOf(a.location);if(c.period||!matches([a.activity_title,a.description,a.provider_name,nameOf(a.category)].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;if(c.age!==undefined&&(!(a.min_age_months===0&&a.max_age_months===216)&&(a.min_age_months>Number(c.age)*12+11||a.max_age_months<Number(c.age)*12)))continue;if(c.free&&!((a.price_min_amount===0&&a.price_max_amount===0)||freeLabel(a.price_label??"")))continue;if(c.budget&&(a.price_max_amount===null||Number(a.price_max_amount)>Number(c.budget)))continue;out[0].hits.push({id:a.id,title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label,c.age!==undefined&&a.min_age_months===0&&a.max_age_months===216?"Vârsta: confirmă la organizator":""].filter(Boolean).join(" · "),href:href(names[0]),external:safeUrl(a.provider_website)||safeUrl(a.source_url)});}
 const seen=new Set<string>();for(const e of [...(er.data??[]),...cinemaScreenings]){const d=new Date(e.starts_at);if(day(d)<today||dates.length&&!dates.includes(day(d))||c.town&&norm(e.locality??"")!==norm(c.town))continue;const cinema=norm(e.category??"").includes("cinema");if(!matches([e.title,e.organizer,e.venue,e.category,e.description].join(" "),cinema?["film","filme","cinema"]:[]))continue;if(c.free&&!freeLabel(e.price_label??""))continue;if(c.budget&&!freeLabel(e.price_label??"")&&!/^\d+\s*lei$/.test(e.price_label??""))continue;if(c.budget&&!freeLabel(e.price_label??"")&&Number(parseInt(e.price_label??""))>Number(c.budget))continue;if(c.age!==undefined){const m=(e.age_label??"").match(/^(\d+)\s*[-–]\s*(\d+)\s*ani$/);const label=norm(e.age_label??"");const min=label.match(/^(\d+)\s*\+/);if(m&&(Number(c.age)<Number(m[1])||Number(c.age)>Number(m[2])))continue;if(min&&Number(c.age)<Number(min[1]))continue;if(!m&&!min&&!/famil|toate varstele|orice varsta/.test(label)&&label&&/\d/.test(label))continue;}const key=norm(e.title)+"|"+d.toISOString()+"|"+norm(e.venue??"");if(seen.has(key))continue;seen.add(key);out[cinema?2:1].hits.push({id:e.id,title:e.title,detail:[d.toLocaleString("ro-RO",{timeZone:"Europe/Bucharest",dateStyle:"short",timeStyle:"short"}),e.venue,e.price_label,c.age!==undefined&&!e.age_label?"Vârsta: confirmă la organizator":e.age_label].filter(Boolean).join(" · "),href:href(names[cinema?2:1]),external:safeUrl("ticket_url" in e?e.ticket_url:undefined)||safeUrl("source_url" in e?e.source_url:undefined)});}
 if(!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.period==="weekend"))for(const p of places){if(matches([p.name,p.town,p.country,p.type,p.description].join(" "),["excursii","familie"]))out[3].hits.push({id:p.name,title:p.name,detail:p.town+" · "+p.country+" · Confirmă programul",href:href(names[3])});}
 if(active)setGroups(out);
