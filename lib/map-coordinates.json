@@ -1,0 +1,130 @@
+[
+  {
+    "provider_name": "Casa Bunicii Dumbrăvița",
+    "address": "Strada Petőfi Sándor nr. 79, Dumbrăvița",
+    "locality": "Dumbrăvița",
+    "lat": 45.7967637,
+    "lon": 21.2428241,
+    "source": "https://www.openstreetmap.org/way/704568351"
+  },
+  {
+    "provider_name": "Family Fit",
+    "address": "Str. Conac 8A, etaj 2",
+    "locality": "Dumbrăvița",
+    "lat": 45.7898407,
+    "lon": 21.2375054,
+    "source": "https://www.openstreetmap.org/way/1497015391"
+  },
+  {
+    "provider_name": "Happy Swim School",
+    "address": "Strada Arinului 57, Dumbrăvița",
+    "locality": "Dumbrăvița",
+    "lat": 45.7924413,
+    "lon": 21.2259994,
+    "source": "https://www.openstreetmap.org/way/600387987"
+  },
+  {
+    "provider_name": "AB Dance Studio",
+    "address": "Str. Cuvin 6",
+    "locality": "Timișoara",
+    "lat": 45.7534267,
+    "lon": 21.2457844,
+    "source": "https://www.openstreetmap.org/way/1297181609"
+  },
+  {
+    "provider_name": "Academia de Muzică",
+    "address": "Strada Mihail Kogălniceanu nr. 1, Timișoara",
+    "locality": "Timișoara",
+    "lat": 45.7627663,
+    "lon": 21.2472291,
+    "source": "https://www.openstreetmap.org/way/199394099"
+  },
+  {
+    "provider_name": "Academia de Robotică Timișoara",
+    "address": "Bulevardul 3 August 1919 nr. 13, ap. 9A",
+    "locality": "Timișoara",
+    "lat": 45.7572071,
+    "lon": 21.2456359,
+    "source": "https://www.openstreetmap.org/way/227234654"
+  },
+  {
+    "provider_name": "ACS Bilia",
+    "address": "Strada Martir Dan Carpin 11, Timișoara",
+    "locality": "Timișoara",
+    "lat": 45.7762002,
+    "lon": 21.2232488,
+    "source": "https://www.openstreetmap.org/way/116076827"
+  },
+  {
+    "provider_name": "Amazonia Swimming School",
+    "address": "Str. Avram Imbroane 56",
+    "locality": "Timișoara",
+    "lat": 45.7705074,
+    "lon": 21.2544131,
+    "source": "https://www.openstreetmap.org/way/1158707327"
+  },
+  {
+    "provider_name": "ANIMUS Arena",
+    "address": "Calea Torontalului 69, VOX, clădirea B, etaj 1",
+    "locality": "Timișoara",
+    "lat": 45.7741782,
+    "lon": 21.2118503,
+    "source": "https://www.openstreetmap.org/node/13041764376"
+  },
+  {
+    "provider_name": "Arena Jocurilor",
+    "address": "Str. Divizia 9 Cavalerie 19",
+    "locality": "Timișoara",
+    "lat": 45.7687988,
+    "lon": 21.2350191,
+    "source": "https://www.openstreetmap.org/way/1106539417"
+  },
+  {
+    "provider_name": "Atelier grafică și pictură la șevalet. Club Arte. Ateliere handcraft",
+    "address": "Strada Ciprian Porumbescu 13",
+    "locality": "Timișoara",
+    "lat": 45.7403876,
+    "lon": 21.2227777,
+    "source": "https://www.openstreetmap.org/node/13665100001"
+  },
+  {
+    "provider_name": "Karate Kid",
+    "address": "Strada Conac 8A",
+    "locality": "Dumbrăvița",
+    "lat": 45.7898407,
+    "lon": 21.2375054,
+    "source": "https://www.openstreetmap.org/way/1497015391"
+  },
+  {
+    "provider_name": "Kiddo4Play",
+    "address": "Strada Conac nr. 8A, Dumbrăvița",
+    "locality": "Dumbrăvița",
+    "lat": 45.7898407,
+    "lon": 21.2375054,
+    "source": "https://www.openstreetmap.org/way/1497015391"
+  },
+  {
+    "provider_name": "Player Sport Club",
+    "address": "Strada Arinului 57, Dumbrăvița",
+    "locality": "Dumbrăvița",
+    "lat": 45.7924413,
+    "lon": 21.2259994,
+    "source": "https://www.openstreetmap.org/way/600387987"
+  },
+  {
+    "provider_name": "SwimKids Dumbrăvița",
+    "address": "Str. Petőfi Sándor 79",
+    "locality": "Dumbrăvița",
+    "lat": 45.7967637,
+    "lon": 21.2428241,
+    "source": "https://www.openstreetmap.org/way/704568351"
+  },
+  {
+    "provider_name": "The House of Ballet – Denisa Jirada",
+    "address": "Strada Conac 8A, Dumbrăvița",
+    "locality": "Dumbrăvița",
+    "lat": 45.7898407,
+    "lon": 21.2375054,
+    "source": "https://www.openstreetmap.org/way/1497015391"
+  }
+]
