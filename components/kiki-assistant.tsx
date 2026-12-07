@@ -38,7 +38,7 @@ function answer(question:string,previous?:Criteria):Reply{
 }
 export default function Kiki(){const [open,setOpen]=useState(false);const [input,setInput]=useState("");const [messages,setMessages]=useState<Message[]>([]);const end=useRef<HTMLDivElement>(null);const field=useRef<HTMLInputElement>(null);const trigger=useRef<HTMLButtonElement>(null);
  function ask(q:string){q=q.trim();if(!q)return;setMessages(old=>[...old.slice(-9),{question:q,reply:answer(q,old.at(-1)?.reply.criteria)}]);setInput("");}
- useEffect(()=>{if(open)field.current?.focus();},[open]);useEffect(()=>{if(open&&messages.length)end.current?.scrollIntoView({block:"nearest"});},[messages,open]);
+ useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("kidscity-open-kiki",show);return()=>window.removeEventListener("kidscity-open-kiki",show);},[]);useEffect(()=>{if(open)field.current?.focus();},[open]);useEffect(()=>{if(open&&messages.length)end.current?.scrollIntoView({block:"nearest"});},[messages,open]);
  function close(){setOpen(false);trigger.current?.focus();}
  return <><style>{`
  .kc-kiki-launch{position:fixed;right:14px;bottom:20px;z-index:108;background:#6547c1;color:white;border:0;border-radius:30px;padding:12px 18px;box-shadow:0 5px 20px #35206b35;font-weight:800;cursor:pointer}
