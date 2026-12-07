@@ -134,11 +134,16 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     if (!favoritesReady || saving) return;
     setSaving(true);
     try {
-      if (userId) {
+      if (userId && favoritesOnly && guestFavorites.includes(id) && !favorites.includes(id)) {
+        localStorage.setItem("kidscity-favorites-v1",JSON.stringify(readGuest().filter(v=>v!==id)));
+      } else if (userId) {
         const result = favorites.includes(id)
           ? await db.from("catalog_favorites").delete().eq("user_id",userId).eq("activity_id",id)
           : await db.from("catalog_favorites").upsert({user_id:userId,activity_id:id},{onConflict:"user_id,activity_id",ignoreDuplicates:true});
         if (result.error) throw result.error;
+        if (favorites.includes(id) && guestFavorites.includes(id)) {
+          try { localStorage.setItem("kidscity-favorites-v1",JSON.stringify(readGuest().filter(v=>v!==id))); } catch {}
+        }
       } else {
         const current = readGuest();
         const next = current.includes(id) ? current.filter(v => v !== id) : [...current,id];
@@ -238,7 +243,9 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name, "ro"));
   }, [activities]);
 
+  const displayedFavorites = useMemo(()=>favoritesOnly ? [...new Set([...favorites,...guestFavorites])] : favorites,[favoritesOnly,favorites,guestFavorites]);
   const filtered = useMemo(() => activities.filter(a => {
+    if (favoritesOnly) return displayedFavorites.includes(String(a.id));
     const term = normalizeSearch(search);
     const playPattern = /\b(?:loc(?:uri)? (?:de )?joaca|spati(?:u|i) (?:de )?joaca|playgrounds?|petreceri private)\b/;
     const playQuery = playPattern.test(term);
@@ -250,7 +257,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
     return matchesPlayType && (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente") && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || ((a.min_age_months===0 && a.max_age_months===216) || (a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12))) && matchesPrice;
-  }).sort((a, b) => freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, exactAge, smartFree]);
+  }).sort((a, b) => freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, displayedFavorites, exactAge, smartFree]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
@@ -264,7 +271,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
       {providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
-      <div className="activity-card-body"><button type="button" disabled={!favoritesReady || saving} aria-pressed={favorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{favorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
+      <div className="activity-card-body"><button type="button" disabled={!favoritesReady || saving} aria-pressed={displayedFavorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{displayedFavorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         <span className="activity-provider">{activity.provider_name}</span>
         <h3>{activity.title}</h3>
         <p>{activity.description}</p>
@@ -284,7 +291,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   return (
     <section className={compact ? "directory-section directory-compact" : "directory-section directory-full"} id="catalog-activitati">
-      {favoritesOnly && <div style={{marginBottom:20}}><p>{!favoritesReady ? "Se verifică salvarea favoritelor…" : userId ? "✓ Favoritele sunt salvate în contul tău și disponibile pe alte dispozitive." : "✓ Favoritele sunt salvate în acest browser."}</p>{!userId && <Link className="text-link" href="/autentificare">Intră în cont pentru sincronizare →</Link>}{userId && guestFavorites.length > 0 && <button className="filter-reset" disabled={saving || loading || !favoritesReady} onClick={importGuest}>Importă favoritele din acest browser</button>}</div>}{!favoritesOnly && !playgroundOnly && <div className="directory-heading">
+      {favoritesOnly && <div style={{marginBottom:20}}><p>{!favoritesReady ? "Se verifică salvarea favoritelor…" : userId ? "Favoritele din cont sunt disponibile pe alte dispozitive. Cele din browser apar și aici." : "✓ Favoritele sunt salvate în acest browser."}</p>{!userId && <Link className="text-link" href="/autentificare">Intră în cont pentru sincronizare →</Link>}{userId && guestFavorites.length > 0 && <button className="filter-reset" disabled={saving || loading || !favoritesReady} onClick={importGuest}>Salvează în cont și favoritele din browser ({guestFavorites.length})</button>}</div>}{!favoritesOnly && !playgroundOnly && <div className="directory-heading">
         <div>
           <span className="eyebrow"><Sparkles size={14}/> CATALOG KIDSCITY</span>
           <h2>{compact ? <>Descoperă activități <span>din apropiere</span></> : <>Găsește activitatea <span>potrivită</span></>}</h2>
@@ -326,7 +333,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
-        favoritesOnly && !favoritesReady ? <p><LocalText>Se încarcă favoritele...</LocalText></p> : favoritesOnly && favorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
+        favoritesOnly && !favoritesReady ? <p>{favoritesError ? "Reîncarcă pagina pentru a încerca din nou." : "Se încarcă favoritele..."}</p> : favoritesOnly && displayedFavorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
         compact ? <div className="directory-category-list">{grouped.map(([name, items]) => (
           <section className="directory-category" key={name}>
             <div className="directory-category-heading"><h3>{name}</h3><span>{items.length} {items.length === 1 ? "activitate" : "activități"}</span></div>
