@@ -1,4 +1,33 @@
-export const metadata = {"title":"Aniversări și petreceri pentru copii în Timișoara | KidsCity","description":"Descoperă locații și organizatori locali pentru aniversările copiilor.","alternates":{"canonical":"https://kidscityapp.ro/aniversari"}};
 import ActivityDirectory from "@/components/activity-directory";
 import Image from "next/image";
-export default function BirthdayPage(){return <main className="listing-page"><section style={{maxWidth:1120,margin:"24px auto",padding:20}}><div style={{position:"relative",aspectRatio:"3 / 1",overflow:"hidden",borderRadius:22}}><Image src="/images/aniversari.webp" alt="" fill sizes="(max-width: 1120px) 100vw, 1120px" style={{objectFit:"cover"}}/></div><span className="eyebrow">MOMENTE DE SĂRBĂTOARE</span><h1>🎂 Aniversări și petreceri</h1><p>Descoperă furnizorii locali și organizează ziua copilului tău.</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10}}>{[["🎈","Locații și petreceri"],["🎭","Animatori și magicieni"],["🧁","Torturi și dulciuri"],["🎀","Decoruri"],["📷","Fotografi"]].map(([icon,title])=><article key={title} style={{padding:14,borderRadius:16,background:"#fffaf4",border:"1px solid #eee9e3"}}><strong>{icon} {title}</strong><p style={{fontSize:13}}>{title==="Locații și petreceri"?"Consultă catalogul de mai jos.":"Categorie în curs de completare."}</p></article>)}</div><p><a href="mailto:contact@kidscityapp.ro?subject=Furnizor%20aniversari%20KidsCity">Propune un furnizor pentru aniversări →</a></p></section><ActivityDirectory partyOnly/></main>}
+
+export const metadata = {title:"Aniversări și petreceri pentru copii în Timișoara | KidsCity",description:"Descoperă locații, animatori, torturi, decoruri și fotografi pentru aniversările copiilor.",alternates:{canonical:"https://kidscityapp.ro/aniversari"}};
+
+const sections = [
+  {id:"locatii",icon:"🎈",title:"Locații și petreceri",note:"Spații de joacă și pachete aniversare",color:"#ffe8df", providers:[
+    ["Magic Town","Pachete de petrecere cu spațiu de joacă și decor tematic.","https://www.magic-town.ro/pachete-petreceri-copii-timisoara/"],
+    ["Zero Gravity Center","Pachete aniversare pentru copii.","https://zerogravitycenter.ro/evenimente-private"]]},
+  {id:"animatori",icon:"🎭",title:"Animatori și magicieni",note:"Personaje și divertisment",color:"#ebe5ff",providers:[
+    ["Degetu’ Mic","Animatori și mascote pentru petreceri de copii.","https://degetumic.ro/petreceri-pentru-copii/"],
+    ["Zero Gravity Center","Animator disponibil în pachetul Gravity Entertainment, la locație.","https://zerogravitycenter.ro/evenimente-private"]]},
+  {id:"torturi",icon:"🧁",title:"Torturi și dulciuri",note:"Torturi aniversare la comandă",color:"#fff0d5",providers:[
+    ["Cofetăria Codrina","Torturi tematice pentru copii.","https://www.cofetariacodrina.ro/torturi-pentru-copii/"],
+    ["Cofetăria Andalusia","Torturi aniversare și prăjituri.","https://cofetariaandalusia.ro/"]]},
+  {id:"decoruri",icon:"🎀",title:"Decoruri",note:"Baloane și decor tematic",color:"#fce5f0",providers:[
+    ["Degetu’ Mic","Aranjamente cu baloane și decor aniversar.","https://degetumic.ro/petreceri-pentru-copii/"],
+    ["Magic Town","Decor tematic inclus în anumite pachete la locație.","https://www.magic-town.ro/pachete-petreceri-copii-timisoara/"]]},
+  {id:"fotografi",icon:"📷",title:"Fotografi",note:"Amintiri de la petrecere",color:"#e1edff",providers:[
+    ["Degetu’ Mic","Servicii foto și cabină foto pentru evenimente.","https://degetumic.ro/petreceri-pentru-copii/"]]}
+];
+
+export default function BirthdayPage(){
+  return <main className="listing-page"><section style={{maxWidth:1120,margin:"16px auto",padding:"0 16px"}}>
+    <div style={{position:"relative",aspectRatio:"3 / 1",overflow:"hidden",borderRadius:22}}><Image src="/images/aniversari.webp" alt="" fill sizes="(max-width: 1120px) 100vw, 1120px" style={{objectFit:"cover"}}/></div>
+    <h1>🎂 Aniversări și petreceri</h1><p>Alege categoria și descoperă furnizori din Timișoara și împrejurimi.</p>
+    <nav aria-label="Categorii aniversări" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10}}>
+    {sections.map(s=><a key={s.id} href={"#"+s.id} style={{display:"flex",flexDirection:"column",gap:5,padding:14,borderRadius:16,background:s.color,color:"#253047",textDecoration:"none",border:"1px solid #25304712"}}><span aria-hidden="true" style={{fontSize:24}}>{s.icon}</span><strong>{s.title} →</strong><small>{s.note}</small></a>)}
+    </nav>
+    {sections.map(s=><section id={s.id} key={s.id} style={{scrollMarginTop:190,marginTop:24}}><h2>{s.icon} {s.title}</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:10}}>{s.providers.map(([name,description,url])=><article key={name} style={{border:"1px solid #e5dcef",borderRadius:16,padding:16,background:"#fff"}}><h3 style={{marginTop:0}}>{name}</h3><p>📍 Timișoara</p><p>{description}</p><p>Preț la cerere</p><a href={url} target="_blank" rel="noopener noreferrer" style={{color:"#6547c1",fontWeight:700}}>Ofertă și contact la organizator →</a></article>)}</div>{s.id==="locatii"&&<p><a href="#catalog-aniversari">Vezi toate locațiile din catalog ↓</a></p>}</section>)}
+    <p>Informații din paginile furnizorilor; confirmă disponibilitatea și tariful direct cu organizatorul.</p><p><a href="mailto:contact@kidscityapp.ro?subject=Furnizor%20aniversari%20KidsCity">Propune un furnizor pentru aniversări →</a></p>
+    </section><section id="catalog-aniversari" style={{scrollMarginTop:190}}><ActivityDirectory partyOnly/></section></main>;
+}
