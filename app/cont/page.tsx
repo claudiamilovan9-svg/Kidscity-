@@ -55,10 +55,11 @@ export default function AccountPage() {
         ) : (
           <div className="account-placeholder">
             <h2>Profilul de părinte</h2>
-            <p>În etapa următoare adăugăm profilurile copiilor, favoritele și solicitările de rezervare. Aceste secțiuni nu sunt încă legate la baza de date.</p>
+            <p>Favoritele tale sunt disponibile în cont. Profilurile copiilor și solicitările de rezervare vor fi adăugate ulterior.</p>
             <Link href="/pentru-furnizori/inscriere">Ești furnizor? Creează un profil KidsCity</Link>
           </div>
         )}
+        <Link href="/favorite" className="text-link">❤️ Favoritele mele</Link>
         <Link href="/activitati" className="button auth-submit">Descoperă activități</Link>
         <button className="back-home signout-button" onClick={signOut}>Ieșire din cont</button>
       </section>
