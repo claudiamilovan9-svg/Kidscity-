@@ -39,6 +39,26 @@ function isParkOrPlayground(activity: Activity): boolean {
   return /\b(?:parc(?:ul|uri|urile)?|loc(?:ul|uri|urile)? (?:de )?joaca|spati(?:u|ul|i|ile) (?:de )?joaca|playgrounds?)\b/.test(name);
 }
 
+const providerMedia: Record<string, {logo: string; photos: string[]}> = {
+  "muzica-canto-academia-de-muzica": {logo:"academy-logo",photos:["academy-canto"]},
+  "muzica-chitara-academia-de-muzica": {logo:"academy-logo",photos:["academy-chitara"]},
+  "muzica-pian-academia-de-muzica": {logo:"academy-logo",photos:["academy-pian"]},
+  "muzica-tobe-academia-de-muzica": {logo:"academy-logo",photos:["academy-tobe"]},
+  "mga-arhitectura": {logo:"moga-logo",photos:["moga-atelier1","moga-atelier2"]},
+  "balet-denisse-timisoara": {logo:"denisse-logo",photos:[]},
+  "ballet-denisse-timisoara": {logo:"denisse-logo",photos:[]},
+};
+function ProviderMedia({activity}:{activity:Activity}) {
+  const media=providerMedia[activity.slug];
+  if (!media) return null;
+  return <div style={{display:"grid",gap:8,padding:12,background:"#fff"}}>
+    <Image src={`/images/providers/${media.logo}.webp`} alt={`Logo ${activity.provider_name}`} width={280} height={100} style={{width:"100%",height:80,objectFit:"contain"}} />
+    {media.photos.length>0 && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(100px,1fr))",gap:8}}>
+      {media.photos.map((photo,index)=><a key={photo} href={`/images/providers/${photo}.webp`} target="_blank" rel="noopener noreferrer"><Image src={`/images/providers/${photo}.webp`} alt={`${activity.provider_name} – imagine ${index+1}`} width={320} height={200} style={{width:"100%",height:140,objectFit:"cover",borderRadius:12}} /></a>)}
+    </div>}
+  </div>;
+}
+
 const fallbackLocalities = ["Timișoara", "Dumbrăvița", "Giroc", "Moșnița Nouă", "Ghiroda"];
 const fallbackCategories = [
   { slug: "sport-miscare", name: "Sport și mișcare" },
@@ -179,7 +199,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
-      <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>
+      {providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
       <div className="activity-card-body"><button type="button" disabled={!favoritesReady} aria-pressed={favorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{favorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         <span className="activity-provider">{activity.provider_name}</span>
         <h3>{activity.title}</h3>
