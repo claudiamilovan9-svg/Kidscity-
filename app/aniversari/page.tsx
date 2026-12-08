@@ -6,7 +6,15 @@ export const metadata = {title:"Aniversări și petreceri pentru copii în Timi�
 const sections = [
   {id:"locatii",icon:"🎈",title:"Locații și petreceri",note:"Spații de joacă și pachete aniversare",color:"#ffe8df", providers:[
     ["Magic Town","Pachete de petrecere cu spațiu de joacă și decor tematic.","https://www.magic-town.ro/pachete-petreceri-copii-timisoara/"],
-    ["Zero Gravity Center","Pachete aniversare pentru copii.","https://zerogravitycenter.ro/evenimente-private"]]},
+    ["Zero Gravity Center","Pachete aniversare pentru copii.","https://zerogravitycenter.ro/kids/aniversari-copii-timisoara"],
+    ["Camelot Playground","Petreceri private tematice; joacă la interior și exterior.","https://camelotplayground.ro/","Timișoara"],
+    ["Energy Kids – Iulius Town","Centru de joacă cu încăperi dedicate petrecerilor.","https://energykids.ro/despre-noi/","Timișoara"],
+    ["Noso","Pachete pentru petreceri de copii.","https://noso.ro/pachet-petrecere/","Timișoara"],
+    ["Joben Kids Party","Spațiu dedicat evenimentelor private pentru copii.","https://jobenkidsparty.ro/"],
+    ["KidsPark Dumbrăvița","Joacă la interior și exterior; petreceri aniversare.","https://www.clubulcopiilor.ro/locatie/kids-park/","Dumbrăvița"],
+    ["Kiddo4Play","Spațiu de joacă și petreceri pentru copii.","https://www.evepla.com/RO/Dumbravita/165850993274510/Kiddo4Play","Dumbrăvița"],
+    ["Casa Bunicii Dumbrăvița","Restaurant cu loc de joacă și posibilitate de organizare a petrecerilor pentru copii.","https://www.casa-bunicii.ro/restaurant-loc-de-joaca-dumbravita","Dumbrăvița"],
+    ["Inovo Play","Spațiu de joacă interior și exterior, cu petreceri private.","https://inovoplay.ro/","Urseni"]]},
   {id:"animatori",icon:"🎭",title:"Animatori și magicieni",note:"Personaje și divertisment",color:"#ebe5ff",providers:[
     ["Degetu’ Mic","Animatori și mascote pentru petreceri de copii.","https://degetumic.ro/petreceri-pentru-copii/"],
     ["Zero Gravity Center","Animator disponibil în pachetul Gravity Entertainment, la locație.","https://zerogravitycenter.ro/evenimente-private"],
@@ -34,9 +42,9 @@ export default function BirthdayPage(){
     <div style={{position:"relative",aspectRatio:"3 / 1",overflow:"hidden",borderRadius:22}}><Image src="/images/aniversari.webp" alt="" fill sizes="(max-width: 1120px) 100vw, 1120px" style={{objectFit:"cover"}}/></div>
     <h1>🎂 Aniversări și petreceri</h1><p>Alege categoria și descoperă furnizori din Timișoara și împrejurimi.</p>
     <nav aria-label="Categorii aniversări" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10}}>
-    {sections.map(s=><a key={s.id} href={"#"+s.id} style={{display:"flex",flexDirection:"column",gap:5,padding:14,borderRadius:16,background:s.color,color:"#253047",textDecoration:"none",border:"1px solid #25304712"}}><span aria-hidden="true" style={{fontSize:24}}>{s.icon}</span><strong>{s.title} →</strong><small>{s.note} · {s.providers.length} opțiuni</small></a>)}
+    {sections.map(s=><a key={s.id} href={"#"+s.id} style={{display:"flex",flexDirection:"column",gap:5,padding:14,borderRadius:16,background:s.color,color:"#253047",textDecoration:"none",border:"1px solid #25304712"}}><span aria-hidden="true" style={{fontSize:24}}>{s.icon}</span><strong>{s.title} →</strong><small>{s.note} · {s.providers.length} {s.id==="locatii"?"locații + catalog":"opțiuni"}</small></a>)}
     </nav>
-    {sections.map(s=><section id={s.id} key={s.id} style={{scrollMarginTop:190,marginTop:24}}><h2>{s.icon} {s.title}</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:10}}>{s.providers.map(([name,description,url])=><article key={name} style={{border:"1px solid #e5dcef",borderRadius:16,padding:16,background:"#fff"}}><h3 style={{marginTop:0}}>{name}</h3><p>📍 {name.includes("Sânandrei")?"Sânandrei":"Timișoara / împrejurimi"}</p><p>{description}</p><p>Preț la cerere</p><a href={url} target="_blank" rel="noopener noreferrer" style={{color:"#6547c1",fontWeight:700}}>Ofertă și contact la organizator →</a></article>)}</div>{s.id==="locatii"&&<p><a href="#catalog-aniversari">Vezi toate locațiile din catalog ↓</a></p>}</section>)}
+    {sections.map(s=><section id={s.id} key={s.id} style={{scrollMarginTop:190,marginTop:24}}><h2>{s.icon} {s.title}</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:10}}>{s.providers.map(([name,description,url,locality])=><article key={name} style={{border:"1px solid #e5dcef",borderRadius:16,padding:16,background:"#fff"}}><h3 style={{marginTop:0}}>{name}</h3><p>📍 {locality ?? (name.includes("Sânandrei")?"Sânandrei":"Timișoara / împrejurimi")}</p><p>{description}</p><p>Preț la cerere</p><a href={url} target="_blank" rel="noopener noreferrer" style={{color:"#6547c1",fontWeight:700}}>Detalii, ofertă și contact →</a></article>)}</div>{s.id==="locatii"&&<p><a href="#catalog-aniversari">Caută și în catalogul KidsCity ↓</a></p>}</section>)}
     <p>Informații din paginile furnizorilor și surse publice; confirmă disponibilitatea și tariful direct cu organizatorul.</p><p><a href="mailto:contact@kidscityapp.ro?subject=Furnizor%20aniversari%20KidsCity">Propune un furnizor pentru aniversări →</a></p>
     </section><section id="catalog-aniversari" style={{scrollMarginTop:190}}><ActivityDirectory partyOnly/></section></main>;
 }
