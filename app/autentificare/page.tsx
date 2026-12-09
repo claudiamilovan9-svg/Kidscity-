@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,8 +11,22 @@ export default function SignInPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get("error")==="confirmation_failed")setError("Linkul nu a putut fi verificat. Deschide cel mai recent email sau folosește codul de confirmare.");},[]);
 
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [otp,setOtp]=useState("");
+  const [otpBusy,setOtpBusy]=useState(false);
+  const [otpMessage,setOtpMessage]=useState("");
+  async function verifyCode(){
+    if(otpBusy||!/^\d{6}$/.test(otp)||!/^\S+@\S+\.\S+$/.test(email.trim()))return;
+    setOtpBusy(true);setOtpMessage("");
+    try{
+      const {data,error}=await createClient().auth.verifyOtp({email:email.trim(),token:otp,type:"email"});
+      if(error||!data.session)throw new Error("invalid");
+      router.replace("/cont");router.refresh();
+    }catch{setOtpMessage("Codul nu este valid sau a expirat. Folosește codul din cel mai recent email ori retrimite confirmarea.");}
+    finally{setOtpBusy(false);}
+  }
   const [resending,setResending]=useState(false);
   const [resendNotice,setResendNotice]=useState("");
   const [resendUntil,setResendUntil]=useState(0);
@@ -96,9 +110,14 @@ export default function SignInPage() {
           <button className="button auth-submit" disabled={loading || googleLoading}>{loading ? "Se verifică..." : "Intră în cont"}</button>
         </form>
         <div style={{borderRadius:12,background:"#f5f2ff",padding:12,fontSize:14}}>
-            <p style={{margin:"0 0 8px"}}>📩 Nu găsești emailul de confirmare? Verifică și folderul Spam/Junk (mesaje nedorite).</p>
+            <p style={{margin:"0 0 8px"}}>📩 Nu găsești emailul de confirmare? Verifică și folderul Spam/Junk. Dacă mesajul este acolo, marchează-l „Nu este spam”, mută-l în Inbox și deschide cel mai recent email.</p>
             <button type="button" className="back-home" onClick={resendConfirmation} disabled={resending||!!resendUntil||loading||googleLoading}>{resending?"Se retrimite…":resendUntil?"Poți retrimite peste un minut":"Retrimite emailul de confirmare"}</button>
             {resendNotice&&<p role="status" style={{margin:"8px 0 0"}}>{resendNotice}</p>}
+            <details style={{marginTop:12}}><summary style={{cursor:"pointer",fontWeight:700}}>Ai primit un cod de confirmare?</summary>
+            <p>Introdu adresa de email în câmpul de mai sus și codul de 6 cifre, dacă apare în email.</p>
+            <label>Cod de confirmare<input aria-label="Cod de confirmare" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,""))} style={{width:"100%",padding:10,border:"1px solid #d6cbed",borderRadius:10}}/></label>
+            <button type="button" className="button auth-submit" onClick={verifyCode} disabled={otpBusy||otp.length!==6||!email.trim()}>{otpBusy?"Se verifică…":"Confirmă codul"}</button>
+            {otpMessage&&<p role="status">{otpMessage}</p>}</details>
           </div>
         <p className="auth-switch">Nu ai încă un cont? <Link href="/inscriere">Creează unul</Link></p>
         <Link className="back-home" href="/">← Înapoi la KidsCity</Link>
