@@ -47,6 +47,7 @@ const providerMedia: Record<string, {logo: string; photos: string[]}> = {
   "muzica-pian-academia-de-muzica": {logo:"academy-logo",photos:["academy-pian"]},
   "muzica-tobe-academia-de-muzica": {logo:"academy-logo",photos:["academy-tobe"]},
   "mga-arhitectura": {logo:"moga-logo",photos:["moga-atelier1","moga-atelier2"]},
+  "mga-grafica-pictura-handcraft-timisoara": {logo:"moga-logo",photos:["moga-atelier1"]},
   "balet-denisse-timisoara": {logo:"denisse-logo",photos:[]},
   "ballet-denisse-timisoara": {logo:"denisse-logo",photos:[]},
 };
