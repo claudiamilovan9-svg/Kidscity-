@@ -49,7 +49,46 @@ const playgroundIllustrations = {
   adventure: { file: "adventure.webp", alt: "Ilustrație generică a unui spațiu de joacă și aventură" },
 } as const;
 
+const playgroundPhotos: Record<string, { file: string; alt: string; label: string; author: string; year: number; source: string; license: string; licenseUrl: string }> = {
+  "parc-ion-creanga": {
+    file: "parc-ion-creanga.webp",
+    alt: "Tobogane în Parcul Copiilor Ion Creangă din Timișoara",
+    label: "Fotografie a locului de joacă",
+    author: "Mister No",
+    year: 2013,
+    source: "https://commons.wikimedia.org/wiki/File:Parcul_Copiilor_-_panoramio_(4).jpg",
+    license: "CC BY 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+  },
+  "parc-dacia-tm": {
+    file: "parc-dacia-tm.webp",
+    alt: "Alei, fântână și biserică în Parcul Dacia din Timișoara",
+    label: "Fotografie a parcului (nu a dotărilor de joacă)",
+    author: "Irimia florin",
+    year: 2025,
+    source: "https://commons.wikimedia.org/wiki/File:Dacia_Park_in_Timi%C8%99oara.jpg",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+};
+
+function PlaygroundPhoto({ photo }: { photo: typeof playgroundPhotos[string] }) {
+  return <figure style={{ margin: 0, background: "#f7f3ff" }}>
+    <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden" }}>
+      <Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" style={{ objectFit: "contain" }} />
+    </div>
+    <figcaption style={{ padding: "6px 12px", fontSize: 12, lineHeight: 1.4, color: "#59466d", textAlign: "left" }}>
+      <strong>{photo.label} · {photo.year}</strong><br/>
+      <a href={photo.source} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>{photo.author} / Wikimedia Commons</a>
+      {" · "}<a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>{photo.license}</a>
+      {" · redimensionată, format WebP"}
+    </figcaption>
+  </figure>;
+}
+
 function PlaygroundIllustration({ activity }: { activity: Activity }) {
+  const photo = playgroundPhotos[activity.slug];
+  if (photo) return <PlaygroundPhoto photo={photo}/>;
   const title = normalizeSearch(activity.title);
   const details = normalizeSearch([activity.title, activity.description, activity.provider_name].join(" "));
   const outdoor = /\b(exterior|aer liber|outdoor|parc(?:ul|uri|urile)?|gradina)\b/;
