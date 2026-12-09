@@ -15,6 +15,23 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
 
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [resending,setResending]=useState(false);
+  const [resendNotice,setResendNotice]=useState("");
+  const [resendUntil,setResendUntil]=useState(0);
+  async function resendConfirmation(){
+    if(resending||Date.now()<resendUntil)return;
+    setResendNotice("");
+    if(!/^\S+@\S+\.\S+$/.test(email.trim())){setResendNotice("Introdu o adresă de email validă.");return;}
+    setResending(true);
+    try {
+      const supabase=createClient();
+      const {error}=await supabase.auth.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:new URL("/auth/confirm?next=%2Fcont",window.location.origin).toString()}});
+      if(error)throw error;
+      setResendNotice("Dacă adresa are un cont neconfirmat, vei primi un email de confirmare. Verifică și Spam/Junk.");
+    } catch {setResendNotice("Nu am putut retrimite acum. Verifică adresa și încearcă din nou peste un minut.");}
+    finally {setResending(false);setResendUntil(Date.now()+60000);window.setTimeout(()=>setResendUntil(0),60000);}
+  }
+
 
   async function handleGoogle() {
     setError("");
@@ -83,6 +100,11 @@ export default function SignUpPage() {
           {notice && <p className="form-notice">{notice}</p>}
           <button className="button auth-submit" disabled={loading || googleLoading}>{loading ? "Se creează contul..." : "Creează cont de părinte"}</button>
         </form>
+        <div style={{borderRadius:12,background:"#f5f2ff",padding:12,fontSize:14}}>
+            <p style={{margin:"0 0 8px"}}>📩 Nu găsești emailul de confirmare? Verifică și folderul Spam/Junk (mesaje nedorite).</p>
+            <button type="button" className="back-home" onClick={resendConfirmation} disabled={resending||!!resendUntil||loading||googleLoading}>{resending?"Se retrimite…":resendUntil?"Poți retrimite peste un minut":"Retrimite emailul de confirmare"}</button>
+            {resendNotice&&<p role="status" style={{margin:"8px 0 0"}}>{resendNotice}</p>}
+          </div>
         <p className="auth-switch">Ai deja cont? <Link href="/autentificare">Intră în cont</Link></p>
         <Link className="back-home" href="/">← Înapoi la KidsCity</Link>
       </section>
