@@ -41,6 +41,38 @@ function isParkOrPlayground(activity: Activity): boolean {
   return /\b(?:parc(?:ul|uri|urile)?|loc(?:ul|uri|urile)? (?:de )?joaca|spati(?:u|ul|i|ile) (?:de )?joaca|playgrounds?)\b/.test(name);
 }
 
+
+const playgroundIllustrations = {
+  indoor: { file: "indoor.webp", alt: "Ilustrație generică a unui spațiu de joacă interior" },
+  outdoor: { file: "outdoor.webp", alt: "Ilustrație generică a unui loc de joacă în aer liber" },
+  party: { file: "party.webp", alt: "Ilustrație generică a unui spațiu pentru petreceri de copii" },
+  adventure: { file: "adventure.webp", alt: "Ilustrație generică a unui spațiu de joacă și aventură" },
+} as const;
+
+function PlaygroundIllustration({ activity }: { activity: Activity }) {
+  const title = normalizeSearch(activity.title);
+  const details = normalizeSearch([activity.title, activity.description, activity.provider_name].join(" "));
+  const outdoor = /\b(exterior|aer liber|outdoor|parc(?:ul|uri|urile)?|gradina)\b/;
+  const adventure = /aventur|escalad|trambulin/;
+  const party = /petrec(?:eri|ere)|aniversar|rezervare privata/;
+  const indoor = /\b(interior|indoor)\b/;
+  const kind = outdoor.test(title) ? "outdoor" :
+    adventure.test(title) ? "adventure" :
+    indoor.test(title) ? "indoor" :
+    party.test(title) ? "party" :
+    outdoor.test(details) ? "outdoor" :
+    adventure.test(details) ? "adventure" :
+    indoor.test(details) ? "indoor" :
+    party.test(details) ? "party" : "indoor";
+  const illustration = playgroundIllustrations[kind];
+  return <figure style={{ margin: 0, background: "#f7f3ff" }}>
+    <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden" }}>
+      <Image src={`/images/playgrounds/${illustration.file}`} alt={illustration.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" style={{ objectFit: "cover" }} />
+    </div>
+    <figcaption style={{ padding: "6px 12px", fontSize: 12, lineHeight: 1.4, color: "#59466d", textAlign: "left" }}>Imagine ilustrativă · nu reprezintă locația reală</figcaption>
+  </figure>;
+}
+
 const providerMedia: Record<string, {logo: string; photos: string[]}> = {
   "muzica-canto-academia-de-muzica": {logo:"academy-logo",photos:["academy-canto"]},
   "muzica-chitara-academia-de-muzica": {logo:"academy-logo",photos:["academy-chitara"]},
@@ -271,7 +303,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
-      {providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
+      {playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
       <div className="activity-card-body"><button type="button" disabled={!favoritesReady || saving} aria-pressed={displayedFavorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{displayedFavorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         <span className="activity-provider">{activity.provider_name}</span>
         <h3>{activity.title}</h3>
