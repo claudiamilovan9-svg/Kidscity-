@@ -1,6 +1,6 @@
 type Pack={grade:string;subject:string;tasks:string[][]};
 const encoder=new TextEncoder();
-function pdfFromImages(images:Uint8Array[]):Blob{
+export function pdfFromImages(images:Uint8Array[]):Blob{
  const chunks:Uint8Array[]=[],offsets=[0];let length=0;
  const push=(v:string|Uint8Array)=>{const bytes=typeof v==="string"?encoder.encode(v):v;chunks.push(bytes);length+=bytes.length;};
  const obj=(id:number,parts:(string|Uint8Array)[])=>{offsets[id]=length;push(id+" 0 obj\n");parts.forEach(push);push("\nendobj\n");};
