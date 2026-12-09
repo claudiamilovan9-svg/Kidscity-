@@ -1,15 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// Session refresh and route access checks run on the server.
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const pathname = request.nextUrl.pathname;
+  const isAccountRoute = pathname === "/cont" || pathname.startsWith("/cont/");
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
+  let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    // Fail closed for protected routes when Auth is not configured.
-    if (request.nextUrl.pathname.startsWith("/cont") || request.nextUrl.pathname.startsWith("/admin")) {
+    if (isAccountRoute || isAdminRoute) {
       return NextResponse.redirect(new URL("/autentificare?error=auth_unavailable", request.url));
     }
     return response;
@@ -20,7 +23,7 @@ export async function middleware(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
-      setAll(cookiesToSet: Array<{ name: string; value: string; options?: Parameters<typeof response.cookies.set>[2] }>) {
+      setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
@@ -28,16 +31,11 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // getClaims verifies the JWT; getSession() only reads cookie contents.
+  // Never authorize using getSession(): cookie contents alone are not verified.
   const { data, error } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  const userId = !error && typeof claims?.sub === "string" ? claims.sub : null;
-  const pathname = request.nextUrl.pathname;
-  const isAccountRoute = pathname === "/cont" || pathname.startsWith("/cont/");
-  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const userId = !error && typeof data?.claims?.sub === "string" ? data.claims.sub : null;
 
-  function redirectWithCookies(path: string) {
-    const destination = new URL(path, request.url);
+  function redirectWithCookies(destination: URL) {
     const redirectResponse = NextResponse.redirect(destination);
     response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie));
     return redirectResponse;
@@ -45,19 +43,20 @@ export async function middleware(request: NextRequest) {
 
   if ((isAccountRoute || isAdminRoute) && !userId) {
     const loginUrl = new URL("/autentificare", request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return redirectWithCookies(loginUrl.toString());
+    loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
+    return redirectWithCookies(loginUrl);
   }
 
-  if (isAdminRoute && userId) {
+  if (isAdminRoute) {
+    // Roles come from the RLS-protected profiles table, never user_metadata.
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("role")
-      .eq("id", userId)
+      .eq("id", userId!)
       .maybeSingle();
 
     if (profileError || profile?.role !== "admin") {
-      return redirectWithCookies("/cont?error=access_denied");
+      return redirectWithCookies(new URL("/cont?error=access_denied", request.url));
     }
   }
 
@@ -65,8 +64,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/cont/:path*",
-    "/admin/:path*",
-  ],
+  matcher: ["/cont/:path*", "/admin/:path*"],
 };
