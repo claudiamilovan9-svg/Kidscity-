@@ -1,0 +1,105 @@
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {createClient} from "@/lib/supabase/client";
+import {ageThemes,amount,budgetCategories,cardLines,checklist,initialPlan,palettes,restorePlan,totals,type Plan,type Guest} from "@/lib/party-plan";
+
+type Provider={name:string;slug:string;locality:string;description:string;minAge:number|null;maxAge:number|null};
+const money=(n:number)=>n.toLocaleString("ro-RO",{maximumFractionDigits:2})+" lei";
+const sections=[["detalii","🎈 Detalii"],["buget","💰 Buget"],["invitati","👥 Invitați"],["furnizori","📍 Furnizori"],["organizare","✅ Organizare"],["invitatie","💌 Invitații"]];
+type State={userId:string|null;initial:Plan;loaded:boolean;error:boolean};
+export default function PartyPlanner({providers}:{providers:Provider[]}){
+ const [userId,setUserId]=useState<string|null|undefined>(undefined);
+ const [state,setState]=useState<State|null>(null);
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>{const db=createClient();const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>setUserId(session?.user?.id??null));return()=>subscription.unsubscribe();},[]);
+ useEffect(()=>{
+   if(userId===undefined)return;let active=true;
+   if(!userId){setState({userId:null,initial:initialPlan(),loaded:false,error:false});return;}
+   async function load(){try{const {data,error}=await createClient().from("birthday_party_plans").select("plan").eq("user_id",userId!).maybeSingle();if(!active)return;if(error)throw error;setState({userId:userId!,initial:restorePlan(data?.plan),loaded:!!data,error:false});}catch{if(active)setState({userId:userId!,initial:initialPlan(),loaded:false,error:true});}}
+   load();return()=>{active=false;};
+ },[userId,retry]);
+ if(!state||state.userId!==userId)return <p className="party-panel" role="status">Se pregătește planificatorul…</p>;
+ if(state.error)return <div className="party-panel"><p>Nu am putut încărca planul tău. Nu vom suprascrie datele existente.</p><button className="party-primary" type="button" onClick={()=>{setState(null);setRetry(v=>v+1);}}>Încearcă din nou</button></div>;
+ return <PartyEditor key={state.userId??"guest"} initial={state.initial} userId={state.userId} loaded={state.loaded} providers={providers}/>;
+}
+
+function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:string|null;loaded:boolean;providers:Provider[]}){
+ const [plan,setPlan]=useState(initial);
+ const [saved,setSaved]=useState(JSON.stringify(initial));
+ const [hasSaved,setHasSaved]=useState(loaded);
+ const [busy,setBusy]=useState(false);
+ const [notice,setNotice]=useState("");
+ const [guest,setGuest]=useState("");
+ const [item,setItem]=useState("");
+ const [location,setLocation]=useState("");
+ const [filterAge,setFilterAge]=useState(false);
+ const [providerLimit,setProviderLimit]=useState(8);
+ const [cardNotice,setCardNotice]=useState("");
+ const dirty=JSON.stringify(plan)!==saved;
+ const update=<K extends keyof Plan,>(key:K,value:Plan[K])=>{setPlan(p=>({...p,[key]:value}));setNotice("");};
+ const t=totals(plan);const done=plan.done.filter(Boolean).length;
+ const color=palettes[plan.palette];const card=cardLines(plan);
+ const age=Number(plan.age);
+ const ideas=ageThemes[age<=3?0:age<=6?1:age<=9?2:age<=12?3:4];
+ const filtered=providers.filter(p=>(!location||p.locality===location)&&(!filterAge||!age||((p.minAge===null||p.minAge<=age*12+11)&&(p.maxAge===null||p.maxAge>=age*12))));
+ useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[dirty]);
+ async function save(){
+   if(!userId||busy)return;setBusy(true);setNotice("");
+   const snapshot=JSON.stringify(plan);
+   try{const db=createClient();const {data,error:authError}=await db.auth.getUser();if(authError||data.user?.id!==userId)throw new Error("session");const {error}=await db.from("birthday_party_plans").upsert({user_id:userId,plan:JSON.parse(snapshot),updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;setSaved(snapshot);setHasSaved(true);setNotice("Planul a fost salvat în cont.");}catch{setNotice("Nu am putut salva. Verifică sesiunea și conexiunea, apoi încearcă din nou.");}finally{setBusy(false);}
+ }
+ async function remove(){
+   if(busy||!window.confirm("Ștergi planul de petrecere și toate datele lui?"))return;setBusy(true);setNotice("");
+   try{if(userId&&hasSaved){const db=createClient();const {data,error:authError}=await db.auth.getUser();if(authError||data.user?.id!==userId)throw Error("session");const {error}=await db.from("birthday_party_plans").delete().eq("user_id",userId);if(error)throw error;}const empty=initialPlan();setPlan(empty);setSaved(JSON.stringify(empty));setHasSaved(false);setNotice("Planul a fost șters.");}catch{setNotice("Nu am putut șterge planul. Încearcă din nou.");}finally{setBusy(false);}
+ }
+ function addGuest(){if(!guest.trim()||plan.guests.length>=100)return;update("guests",[...plan.guests,{name:guest.trim(),status:"Aștept"}]);setGuest("");}
+ function addItem(){if(!item.trim()||plan.shopping.length>=100)return;update("shopping",[...plan.shopping,{name:item.trim(),done:false}]);setItem("");}
+ async function copyCard(){try{await navigator.clipboard.writeText([card.title,card.subtitle,...card.lines].join("\n"));setCardNotice("Text copiat!");}catch{setCardNotice("Copierea nu este disponibilă. Poți descărca imaginea.");}}
+ function downloadCard(){
+   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext("2d");if(!ctx){setCardNotice("Imaginea nu a putut fi creată.");return;}
+   ctx.fillStyle=color.bg;ctx.fillRect(0,0,1080,1350);
+   ctx.fillStyle=color.secondary;ctx.beginPath();ctx.arc(0,0,240,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(1080,1350,270,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=color.accent;for(let i=0;i<30;i++){const x=(i*173+67)%1080,y=i%2?(i*41)%150:1200+(i*29)%150;ctx.save();ctx.translate(x,y);ctx.rotate(i*.4);ctx.fillRect(-6,-13,12,26);ctx.restore();}
+   ctx.strokeStyle=color.accent;ctx.lineWidth=5;ctx.strokeRect(45,45,990,1260);
+   ctx.fillStyle=color.ink;ctx.textAlign="center";ctx.textBaseline="top";
+   function wrap(txt:string,max:number){const lines:string[]=[];let line="";for(const word of txt.split(/\s+/)){const trial=line?line+" "+word:word;if(ctx.measureText(trial).width<=max){line=trial;continue;}if(line)lines.push(line);line="";for(const char of word){if(ctx.measureText(line+char).width>max){lines.push(line);line="";}line+=char;}}if(line)lines.push(line);return lines;}
+   const blocks=[{text:card.title,size:76,bold:true,gap:36},{text:card.subtitle,size:43,bold:true,gap:58},...card.lines.map(line=>({text:line,size:42,bold:false,gap:23}))];
+   let scale=1;let prepared:{lines:string[];size:number;bold:boolean;gap:number}[]=[];let height=0;
+   for(let i=0;i<15;i++){prepared=blocks.map(b=>{const size=Math.round(b.size*scale);ctx.font=(b.bold?"bold ":"")+size+"px Arial";return{lines:wrap(b.text,870),size,bold:b.bold,gap:b.gap*scale};});height=prepared.reduce((s,b)=>s+b.lines.length*b.size*1.22+b.gap,0);if(height<=1000)break;scale*=.88;}
+   let y=(1350-height)/2;for(const b of prepared){ctx.font=(b.bold?"bold ":"")+b.size+"px Arial";for(const line of b.lines){ctx.fillText(line,540,y);y+=b.size*1.22;}y+=b.gap;}
+   canvas.toBlob(blob=>{if(!blob){setCardNotice("Imaginea nu a putut fi creată.");return;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=plan.cardMode==="invite"?"invitatie-kidscity.png":"felicitare-kidscity.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);setCardNotice("Imaginea este pregătită pentru descărcare.");},"image/png");
+ }
+ return <>
+ <div className="party-account"><div><strong>{userId?"🔒 Planul tău privat":"🎉 Poți încerca gratuit"}</strong><p>{userId?(dirty?"Ai modificări nesalvate.":hasSaved?"Planul tău este salvat.":"Salvează planul ca să îl poți deschide din cont."):"Intră în cont înainte de a completa planul, dacă vrei să îl păstrezi. În modul vizitator, datele se pierd când părăsești pagina."}</p></div>{userId?<button className="party-primary" type="button" onClick={save} disabled={busy}>{busy?"Se procesează…":"Salvează planul"}</button>:<Link className="party-primary" href="/autentificare">Intră în cont</Link>}{notice&&<p role="status" className="party-notice">{notice}</p>}</div>
+ <nav className="party-nav" aria-label="Instrumente petrecere">{sections.map(([id,label])=><a href={"#"+id} key={id}>{label}</a>)}</nav>
+ <section className="party-panel" id="detalii"><h2>🎈 Detalii despre petrecere</h2><p>Începe cu informațiile de bază. Nu este necesar numele complet al copilului.</p><div className="party-grid">
+ <label>Prenume sau poreclă (opțional)<input maxLength={60} value={plan.name} onChange={e=>update("name",e.target.value)} placeholder="Ex. Alex"/></label>
+ <label>Vârsta sărbătorită<select value={plan.age} onChange={e=>{update("age",e.target.value);setProviderLimit(8);}}><option value="">Alege vârsta</option>{Array.from({length:18},(_,i)=><option key={i} value={i+1}>{i+1} {i===0?"an":"ani"}</option>)}</select></label>
+ <label>Data petrecerii<input type="date" value={plan.date} onChange={e=>update("date",e.target.value)}/></label>
+ <label>Ora<input type="time" value={plan.time} onChange={e=>update("time",e.target.value)}/></label>
+ <label>Locație<input maxLength={120} value={plan.place} onChange={e=>update("place",e.target.value)} placeholder="Locația aleasă"/></label>
+ <label>Tematică<input maxLength={80} value={plan.theme} onChange={e=>update("theme",e.target.value)} placeholder="Alege sau scrie o tematică"/></label></div>
+ <h3>✨ Idei de tematici {age?"pentru "+age+" ani":"pe vârste"}</h3>
+ {(age?[ideas]:ageThemes).map(group=><div key={group.label} className="party-themes"><strong>{group.label}</strong><div>{group.themes.map(theme=><button type="button" key={theme} aria-pressed={plan.theme===theme} className="party-chip" onClick={()=>update("theme",theme)}>{theme}</button>)}</div></div>)}</section>
+ <section className="party-panel" id="buget"><h2>💰 Calculator de buget</h2><p>Estimări în lei, fără tarife impuse. Actualizează costurile pe măsură ce primești oferte.</p><div className="party-grid"><label>Buget maxim (lei)<input type="number" min="0" max="1000000" step="0.01" value={plan.limit||""} onChange={e=>update("limit",amount(Number(e.target.value)))}/></label><label>Copii estimați<input type="number" min="0" max="500" step="1" value={plan.children||""} onChange={e=>update("children",Math.round(amount(Number(e.target.value),500)))}/></label><label>Adulți estimați<input type="number" min="0" max="500" step="1" value={plan.adults||""} onChange={e=>update("adults",Math.round(amount(Number(e.target.value),500)))}/></label></div>
+ <div className="party-budget-header"><strong>Categorie</strong><strong>Estimat (lei)</strong><strong>Real (lei)</strong></div>{budgetCategories.map((cat,i)=><div className="party-budget-row" key={cat}><span>{cat}</span>{(["planned","actual"] as const).map(field=><input key={field} aria-label={cat+" "+(field==="planned"?"estimat":"real")} type="number" min="0" max="1000000" step="0.01" value={plan.budget[i][field]||""} placeholder="0" onChange={e=>update("budget",plan.budget.map((b,j)=>j===i?{...b,[field]:amount(Number(e.target.value))}:b))}/>)}</div>)}
+ <div className="party-stats"><div><small>Total estimat</small><strong>{money(t.planned)}</strong></div><div><small>Total cheltuit</small><strong>{money(t.actual)}</strong></div>{plan.limit>0&&<div><small>{t.remaining<0?"Depășire estimată":"Disponibil estimat"}</small><strong className={t.remaining<0?"party-red":""}>{money(Math.abs(t.remaining))}</strong></div>}<div><small>Cost estimat / invitat</small><strong>{t.guests?money(t.perGuest):"—"}</strong></div></div></section>
+ <section className="party-panel" id="invitati"><h2>👥 Lista invitaților</h2><p>Notează prenume sau inițiale, fără adrese, telefoane ori alte date de contact.</p><div className="party-entry"><input aria-label="Invitat" placeholder="Prenume sau inițiale" maxLength={60} value={guest} onChange={e=>setGuest(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")addGuest();}}/><button className="party-primary" type="button" disabled={!guest.trim()||plan.guests.length>=100} onClick={addGuest}>Adaugă</button></div>
+ <p><strong>{plan.guests.filter(g=>g.status==="Confirmat").length}</strong> confirmați · {plan.guests.filter(g=>g.status==="Aștept").length} în așteptare · {plan.guests.filter(g=>g.status==="Nu vine").length} nu vin</p>
+ {plan.guests.map((g,i)=><div className="party-list-row" key={i}><span>{g.name}</span><select aria-label={"Stare invitat "+g.name} value={g.status} onChange={e=>update("guests",plan.guests.map((v,j)=>j===i?{...v,status:e.target.value as Guest["status"]}:v))}><option>Aștept</option><option>Confirmat</option><option>Nu vine</option></select><button title="Elimină" aria-label={"Elimină "+g.name} className="party-remove" type="button" onClick={()=>update("guests",plan.guests.filter((_,j)=>i!==j))}>×</button></div>)}
+ </section>
+ <section className="party-panel" id="furnizori"><h2>📍 Locații și furnizori KidsCity</h2><p>Explorează opțiuni din catalogul existent. Confirmă direct disponibilitatea, vârsta recomandată și tarifele.</p><div className="party-grid"><label>Localitate<select value={location} onChange={e=>{setLocation(e.target.value);setProviderLimit(8);}}><option value="">Toate localitățile</option>{Array.from(new Set(providers.map(p=>p.locality))).sort((a,b)=>a.localeCompare(b,"ro")).map(l=><option key={l}>{l}</option>)}</select></label><label className="party-check"><input type="checkbox" checked={filterAge} disabled={!age} onChange={e=>{setFilterAge(e.target.checked);setProviderLimit(8);}}/> Arată opțiuni compatibile cu vârsta (unde există informații)</label></div>
+ <div className="party-providers">{filtered.slice(0,providerLimit).map(p=><article key={p.slug}><h3>{p.name}</h3><small>📍 {p.locality}</small><p>{p.description}</p><Link className="party-secondary" target="_blank" rel="noopener noreferrer" href={"/furnizori/"+p.slug}>Vezi profilul →</Link><button className="party-chip" type="button" aria-pressed={plan.place===p.name} onClick={()=>update("place",p.name)}>{plan.place===p.name?"✓ Adăugat la plan":"Folosește ca locație"}</button></article>)}</div>
+ {!filtered.length&&<p>Nu avem rezultate pentru această selecție. Consultă catalogul complet.</p>}{filtered.length>providerLimit&&<button className="party-secondary" type="button" onClick={()=>setProviderLimit(v=>v+8)}>Vezi mai multe ({filtered.length-providerLimit})</button>}
+ <div className="party-nav">{[["catalog-aniversari","🎈 Toate locațiile"],["animatori","🎭 Animatori"],["torturi","🧁 Torturi"],["decoruri","🎀 Decoruri"],["fotografi","📷 Fotografi"]].map(([id,label])=><Link key={id} target="_blank" rel="noopener noreferrer" href={"/aniversari#"+id}>{label}</Link>)}</div>
+ </section>
+ <section className="party-panel" id="organizare"><h2>✅ Organizare</h2><p>{done} din {checklist.length} pregătiri finalizate</p><progress value={done} max={checklist.length} aria-label="Progres organizare"/>{checklist.map((task,i)=><label className={"party-check party-task"+(plan.done[i]?" party-done":"")} key={task}><input type="checkbox" checked={plan.done[i]} onChange={e=>update("done",plan.done.map((v,j)=>j===i?e.target.checked:v))}/>{task}</label>)}
+ <h3>🛒 Listă de cumpărături</h3><div className="party-entry"><input aria-label="Articol de cumpărat" placeholder="Ex. lumânări" maxLength={80} value={item} onChange={e=>setItem(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")addItem();}}/><button className="party-primary" type="button" disabled={!item.trim()||plan.shopping.length>=100} onClick={addItem}>Adaugă</button></div>{plan.shopping.map((s,i)=><div className="party-list-row" key={i}><label className={"party-check"+(s.done?" party-done":"")}><input type="checkbox" checked={s.done} onChange={e=>update("shopping",plan.shopping.map((v,j)=>j===i?{...v,done:e.target.checked}:v))}/>{s.name}</label><button aria-label={"Elimină "+s.name} className="party-remove" type="button" onClick={()=>update("shopping",plan.shopping.filter((_,j)=>i!==j))}>×</button></div>)}</section>
+ <section className="party-panel" id="invitatie"><h2>💌 Invitații și felicitări digitale</h2><p>Creează gratuit o imagine personalizată, direct în KidsCity. Poți distribui PNG-ul prin WhatsApp sau email; KidsCity nu trimite automat nimic.</p><div className="party-grid"><label>Tip de design<select value={plan.cardMode} onChange={e=>update("cardMode",e.target.value==="greeting"?"greeting":"invite")}><option value="invite">Invitație de aniversare</option><option value="greeting">Felicitare „La mulți ani”</option></select></label><label>Paletă de culori<select value={plan.palette} onChange={e=>update("palette",Number(e.target.value))}>{palettes.map((p,i)=><option key={p.name} value={i}>{p.name}</option>)}</select></label></div><label>Mesaj personalizat<textarea maxLength={220} rows={3} value={plan.cardMode==="greeting"?plan.greeting:plan.message} onChange={e=>plan.cardMode==="greeting"?update("greeting",e.target.value):update("message",e.target.value)}/></label>
+ <div className="party-card" style={{background:color.bg,color:color.ink,borderColor:color.accent,boxShadow:"inset 0 0 0 9px "+color.secondary}}><div className="party-card-ornament" style={{color:color.accent}}>✦ &nbsp; ✧ &nbsp; ✦</div><h3>{card.title}</h3><strong>{card.subtitle}</strong>{card.lines.map((l,i)=><p key={i}>{l}</p>)}<div className="party-card-ornament" style={{color:color.accent}}>✧ &nbsp; ✦ &nbsp; ✧</div></div>
+ <div className="party-actions"><button className="party-primary" type="button" onClick={downloadCard}>⬇ Descarcă imaginea PNG</button><button className="party-secondary" type="button" onClick={copyCard}>Copiază textul</button></div>{cardNotice&&<p role="status">{cardNotice}</p>}<small>Distribuie locația și detaliile doar persoanelor invitate. Imaginea este generată pe dispozitivul tău.</small>
+ </section>
+ <div className="party-account"><div><strong>{dirty?"Modificări nesalvate":hasSaved?"Planul tău este salvat":"Gata pentru următoarea etapă?"}</strong><p>{userId?"Revino oricând din Contul meu.":"Autentifică-te pentru un plan salvat în cont."}</p></div>{userId?<button className="party-primary" type="button" disabled={busy} onClick={save}>Salvează planul</button>:<Link className="party-primary" href="/autentificare">Intră în cont</Link>}{notice&&<p role="status" className="party-notice">{notice}</p>}<button type="button" className="party-delete" disabled={busy} onClick={remove}>Șterge planul</button></div>
+ </>;
+}

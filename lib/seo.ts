@@ -14,6 +14,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/activitati/arta",
   "/activitati/robotica-stem",
   "/aniversari",
+  "/aniversari/planificator",
   "/cinema-pentru-copii",
   "/despre-noi",
   "/evenimente",
@@ -59,6 +60,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
     "Activități și cursuri pentru copii în Timișoara | KidsCity",
     "Găsește cursuri de sport, muzică, artă, robotică, limbi străine și activități pentru copii în Timișoara și localitățile din apropiere."
   ],
+  "/aniversari/planificator": ["Planificator petrecere copii – buget și invitații gratuite | KidsCity", "Organizează aniversarea copilului: calculator de buget, listă de invitați și cumpărături, tematici pe vârste, locuri de petrecere și invitații digitale gratuite."],
   "/aniversari": [
     "Aniversări și petreceri pentru copii în Timișoara | KidsCity",
     "Explorează locații de petreceri, animatori, torturi, decoruri și fotografi pentru aniversări de copii în Timișoara și împrejurimi."

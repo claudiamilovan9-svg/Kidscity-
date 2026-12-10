@@ -1,6 +1,7 @@
 import { pageSeo } from "@/lib/seo";
 import ActivityDirectory from "@/components/activity-directory";
 import Image from "next/image";
+import Link from "next/link";
 
 export const metadata = pageSeo("/aniversari");
 
@@ -42,6 +43,7 @@ export default function BirthdayPage(){
   return <main className="listing-page"><section style={{maxWidth:1120,margin:"16px auto",padding:"0 16px"}}>
     <div style={{position:"relative",aspectRatio:"3 / 1",overflow:"hidden",borderRadius:22}}><Image src="/images/aniversari.webp" alt="" fill sizes="(max-width: 1120px) 100vw, 1120px" style={{objectFit:"cover"}}/></div>
     <h1>🎂 Aniversări și petreceri</h1><p>Alege categoria și descoperă furnizori din Timișoara și împrejurimi.</p>
+    <Link href="/aniversari/planificator" className="party-cta"><span aria-hidden="true">🎂</span><div><strong>Petrecerea copilului meu</strong><small>Planifică bugetul, invitații, furnizorii și creează invitații digitale gratuite.</small></div><b aria-hidden="true">→</b></Link>
     <nav aria-label="Categorii aniversări" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10}}>
     {sections.map(s=><a key={s.id} href={"#"+s.id} style={{display:"flex",flexDirection:"column",gap:5,padding:14,borderRadius:16,background:s.color,color:"#253047",textDecoration:"none",border:"1px solid #25304712"}}><span aria-hidden="true" style={{fontSize:24}}>{s.icon}</span><strong>{s.title} →</strong><small>{s.note} · {s.providers.length} {s.id==="locatii"?"locații + catalog":"opțiuni"}</small></a>)}
     </nav>

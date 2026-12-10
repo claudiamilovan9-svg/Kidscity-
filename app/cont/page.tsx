@@ -59,6 +59,7 @@ export default function AccountPage() {
             <Link href="/pentru-furnizori/inscriere">Ești furnizor? Creează un profil KidsCity</Link>
           </div>
         )}
+        <Link href="/aniversari/planificator" className="party-cta"><span aria-hidden="true">🎂</span><div><strong>Petrecerea copilului meu</strong><small>Deschide planul privat de aniversare</small></div><b aria-hidden="true">→</b></Link>
         <Link href="/favorite" className="text-link">❤️ Favoritele mele</Link>
         <Link href="/activitati" className="button auth-submit">Descoperă activități</Link>
         <button className="back-home signout-button" onClick={signOut}>Ieșire din cont</button>
