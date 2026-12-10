@@ -13,6 +13,7 @@ const actions=[
 ["🩺","Medici și sănătate","/sanatate","#e0f3e9"],
 ["🌳","Weekend în familie","/weekend","#dff2ed"],
 ["🎂","Aniversări","/aniversari","#ffe8df"],
+["🎨","Activități acasă","/activitati-acasa","#e0f3e9"],
 ["🍎","Bucătăria KidsCity","/bucataria-kids","#fff0d5"],
 ["🌈","Ghidul familiei","/ghid-familie","#ebe5ff"],
 ["❤️","Favoritele mele","/favorite","#fce5f0"]];

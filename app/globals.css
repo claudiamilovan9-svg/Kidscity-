@@ -206,3 +206,22 @@
 .recipe-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-bottom:18px}
 .recipe-related a{padding:12px;border:1px solid #e8e2f0;border-radius:12px;color:#5940b5;font-weight:700;background:#faf7fe}
 @media(max-width:700px){.recipe-hero{grid-template-columns:1fr;gap:12px}.recipe-ages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recipe-hero figure img{max-height:210px;object-fit:cover}.recipe-hero .recipe-button{max-width:100%}.recipe-filter{padding:12px}.recipe-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}}
+
+/* Activități acasă */
+.home-activity-hero{background:#edf7ef;border-color:#dbeee2}
+.home-activity-hero .recipe-kicker{color:#4b735a}
+.home-activities-page #idei{scroll-margin-top:185px}
+.home-activity-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.home-activity-cat{display:flex;flex-direction:column;border:1px solid #e8e2f0;border-radius:16px;overflow:hidden;background:#fff;min-width:0}
+.home-activity-cat strong{display:flex;align-items:center;justify-content:center;text-align:center;padding:11px 8px;min-height:54px;font-size:15px;line-height:1.35;color:#5940b5}
+.home-activity-cat:hover{border-color:#bca9ed}.home-activity-cat[aria-current]{outline:2px solid #7257d8;outline-offset:2px}
+.home-activity-cat:focus-visible{outline:2px solid #7257d8;outline-offset:2px}
+.home-activity-image{aspect-ratio:3/2;background-image:url('/images/activitati-acasa-categorii.webp');background-repeat:no-repeat;background-size:200% 200%;background-color:#f5f2ff;overflow:hidden;width:100%}
+.home-activity-card .home-activity-image{border-radius:11px;aspect-ratio:3/2;margin-bottom:9px}
+.home-activity-category-label{font-size:12px;line-height:1.35;color:#5940b5;font-weight:800;min-width:0}
+.home-activity-card .recipe-age{flex-shrink:0}
+.home-activity-card .recipe-card-meta{flex-wrap:wrap;font-size:13px}
+.home-activity-detail-cover{margin:0 0 16px}
+.home-activity-detail-cover .home-activity-image{max-width:560px;border-radius:16px;margin:auto}
+.home-activity-detail-cover figcaption{text-align:center;color:#62596e;font-size:11px;margin-top:5px}
+@media(max-width:700px){.home-activity-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-activity-cat strong{font-size:14px}}
