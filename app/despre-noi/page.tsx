@@ -1,7 +1,8 @@
+import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
 import LocalText from "@/components/local-text";
 import {ArrowRight, CalendarDays, Baby, MapPin, Heart, CloudRain, Bell, Cake, Star, MessageCircle, CalendarCheck} from "lucide-react";
-export const metadata={ alternates: { canonical: "/despre-noi" },title:"Despre KidsCity | KidsCity",description:"Cum funcționează KidsCity, viziunea platformei și informații pentru părinți și furnizori."};
+export const metadata = pageSeo("/despre-noi");
 export default function AboutPage(){return <main className="kc-home"><div style={{maxWidth:1120,margin:"20px auto",padding:"0 16px"}}><Link href="/">← Acasă</Link><h1>Despre KidsCity</h1></div>
       <section className="section how-section" id="cum-functioneaza">
         <div className="section-heading"><div><span className="eyebrow">SIMPLU PENTRU PĂRINȚI</span><h2>Cum funcționează <span>KidsCity?</span></h2><p>Mai puțin timp petrecut căutând, mai mult timp pentru experiențe frumoase împreună. KidsCity aduce într-un singur loc cursuri, activități, evenimente și locuri pentru copii din Timișoara și împrejurimi.</p></div></div>

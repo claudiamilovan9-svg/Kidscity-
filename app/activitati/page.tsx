@@ -1,4 +1,5 @@
-export const metadata = {"title":"Activități și cursuri pentru copii în Timișoara | KidsCity","description":"Explorează cursuri, sport, artă, muzică și activități pentru copii în Timișoara și împrejurimi.","alternates":{"canonical":"/activitati"}};
+import { pageSeo } from "@/lib/seo";
+export const metadata = pageSeo("/activitati");
 import ActivityDirectory from "@/components/activity-directory";
 
 export default function ActivitiesPage() {

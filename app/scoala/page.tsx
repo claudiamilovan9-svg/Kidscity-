@@ -1,7 +1,7 @@
+import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
 import SchoolHub from "./SchoolHub";
-import type { Metadata } from "next";
-export const metadata: Metadata = {title:"KidsCity Școală – Calendar școlar și resurse educaționale",description:"Calendar, director școli, examene, cereri, calculatoare și resurse educaționale pentru părinți.",alternates:{canonical:"/scoala"}};
+export const metadata = pageSeo("/scoala");
 export const dynamic = "force-dynamic";
 const vacations=[{name:"Vacanța de toamnă",start:"2026-10-24",end:"2026-11-01",label:"24 octombrie – 1 noiembrie 2026"},{name:"Vacanța de iarnă",start:"2026-12-23",end:"2027-01-10",label:"23 decembrie 2026 – 10 ianuarie 2027"},{name:"Vacanța mobilă – Timiș",start:"2027-02-22",end:"2027-02-28",label:"22–28 februarie 2027"},{name:"Vacanța de primăvară",start:"2027-04-24",end:"2027-05-04",label:"24 aprilie – 4 mai 2027"},{name:"Vacanța de vară",start:"2027-06-19",end:"2027-09-05",label:"19 iunie – 5 septembrie 2027"}];
 export default function SchoolPage(){

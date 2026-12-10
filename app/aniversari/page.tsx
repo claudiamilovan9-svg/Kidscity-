@@ -1,7 +1,8 @@
+import { pageSeo } from "@/lib/seo";
 import ActivityDirectory from "@/components/activity-directory";
 import Image from "next/image";
 
-export const metadata = {title:"Aniversări și petreceri pentru copii în Timișoara | KidsCity",description:"Descoperă locații, animatori, torturi, decoruri și fotografi pentru aniversările copiilor.",alternates:{canonical:"/aniversari"}};
+export const metadata = pageSeo("/aniversari");
 
 const sections = [
   {id:"locatii",icon:"🎈",title:"Locații și petreceri",note:"Spații de joacă și pachete aniversare",color:"#ffe8df", providers:[

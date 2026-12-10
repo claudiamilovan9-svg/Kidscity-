@@ -1,5 +1,6 @@
+import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
-export const metadata = { alternates: { canonical: "/scoala/calendar" },title:"Calendar școlar | KidsCity"};
+export const metadata = pageSeo("/scoala/calendar");
 const terms = [
   ["Modulul 1", "7 septembrie – 23 octombrie 2026", false],
   ["Vacanța de toamnă", "24 octombrie – 1 noiembrie 2026", true],

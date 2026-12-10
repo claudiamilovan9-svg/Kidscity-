@@ -1,6 +1,6 @@
+import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
-import type { Metadata } from "next";
-export const metadata:Metadata={ alternates: { canonical: "/sanatate" },title:"Medici și sănătate pentru copii | KidsCity Timiș",description:"Ghid de specialități pediatrice, stomatologie, clinici și resurse pentru programări în Timișoara."};
+export const metadata = pageSeo("/sanatate");
 const hospital="https://www.spital-copii-timisoara.info";
 const appointment=hospital+"/telefoane-programari";
 const services=hospital+"/servicii-oferite";

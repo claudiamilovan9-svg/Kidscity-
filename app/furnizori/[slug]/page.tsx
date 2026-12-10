@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { getCatalogProviders, relationName, safeExternalUrl, type CatalogProvider, type CatalogActivity } from "@/lib/provider-catalog";
+import { SITE_ORIGIN } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+const getProvider = cache(async (slug: string) => (await getCatalogProviders()).find(item => item.slug === slug));
+const metaDescription = (text: string) => text.length <= 155 ? text : text.slice(0, 152).replace(/\s+\S*$/, "") + "…";
+const unique = (values: (string | null | undefined)[]) => Array.from(new Set(values.filter((v): v is string => !!v?.trim())));
+const animusPhotos = [{ file: "animus-lounge-5.webp", alt: "Canapele și fotolii în zona de relaxare ANIMUS Arena" }, { file: "animus-lounge-4.webp", alt: "Masă și perne în zona de socializare ANIMUS Arena" }];
+function isAnimus(provider: CatalogProvider) { return provider.slug === "animus-arena"; }
+function seo(provider: CatalogProvider) {
+  const localities = unique(provider.activities.map(a => relationName(a.location)));
+  const first = provider.activities[0];
+  const title = isAnimus(provider) ? "ANIMUS Arena – Loc de joacă și petreceri pentru copii | KidsCity" : `${provider.name} – ${localities.join(", ") || "Activități pentru copii"} | KidsCity`;
+  const description = isAnimus(provider) ? "Descoperă ANIMUS Arena din Timișoara: jocuri interactive pe podea LED, fotografii aprobate, rezervări și informații utile pentru familii." : metaDescription(`${provider.name}${localities.length ? " în " + localities.join(", ") : ""}: ${first.activity_title}. ${first.description || "Vezi activitățile și datele de contact în catalogul KidsCity."}`);
+  return { title, description };
+}
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const provider = await getProvider((await params).slug);
+  if (!provider) return { title: "Furnizorul nu a fost găsit | KidsCity", robots: { index: false, follow: true } };
+  const { title, description } = seo(provider);
+  const path = `/furnizori/${provider.slug}`;
+  return { title, description, alternates: { canonical: path }, robots: { index: provider.indexable, follow: true }, openGraph: { type: "website", locale: "ro_RO", siteName: "KidsCity", url: new URL(path, SITE_ORIGIN), title, description, ...(isAnimus(provider) ? { images: [{ url: "/images/playgrounds/animus-lounge-5.webp", alt: animusPhotos[0].alt }] } : {}) }, twitter: { card: isAnimus(provider) ? "summary_large_image" : "summary", title, description, ...(isAnimus(provider) ? { images: ["/images/playgrounds/animus-lounge-5.webp"] } : {}) } };
+}
+function ActivityDetails({ entry, animus }: { entry: CatalogActivity; animus: boolean }) {
+  const locality = relationName(entry.location);
+  const category = relationName(entry.category);
+  const website = safeExternalUrl(entry.provider_website);
+  const source = safeExternalUrl(entry.source_url);
+  const phone = entry.contact_phone?.replace(/[^+0-9]/g, "");
+  const ageKnown = entry.min_age_months !== null && entry.max_age_months !== null && !(entry.min_age_months === 0 && entry.max_age_months === 216);
+  return <article className="activity-card" style={{padding:18}}>
+    <h3 style={{marginTop:0}}>{entry.activity_title}</h3>
+    {entry.description && <p>{entry.description}</p>}
+    <dl style={{display:"grid",gap:6,margin:"14px 0"}}>
+      {category && <div><dt><strong>Categorie</strong></dt><dd style={{margin:0}}>{category}</dd></div>}
+      {locality && <div><dt><strong>Localitate</strong></dt><dd style={{margin:0}}>{locality}</dd></div>}
+      {entry.address && <div><dt><strong>Adresă publicată</strong></dt><dd style={{margin:0}}>{entry.address}</dd></div>}
+      <div><dt><strong>Vârstă</strong></dt><dd style={{margin:0}}>{animus ? "De la 7 ani, conform site-ului oficial" : ageKnown ? `${Math.floor(entry.min_age_months! / 12)}–${Math.floor(entry.max_age_months! / 12)} ani` : "De confirmat la organizator"}</dd></div>
+      {entry.price_label && <div><dt><strong>Tarif indicat în catalog</strong></dt><dd style={{margin:0}}>{entry.price_label}</dd></div>}
+      {(entry.schedule_text || animus) && <div><dt><strong>Program / rezervare</strong></dt><dd style={{margin:0}}>{animus ? "Acces cu rezervare confirmată în prealabil" : entry.schedule_text}</dd></div>}
+      {(entry.duration_minutes || animus) && <div><dt><strong>Durată</strong></dt><dd style={{margin:0}}>{animus ? "40 de minute pentru sesiunea standard; verifică pachetele" : entry.duration_minutes + " minute"}</dd></div>}
+    </dl>
+    {entry.status_note && <p className="activity-catalog-note">{entry.status_note}</p>}
+    <div className="activity-card-links" style={{display:"flex",gap:12,flexWrap:"wrap"}}>
+      {phone && <a href={`tel:${phone}`}>Sună: {entry.contact_phone}</a>}
+      {website && <a href={website} target="_blank" rel="noopener noreferrer">Site organizator ↗</a>}
+      {source && source !== website && <a href={source} target="_blank" rel="noopener noreferrer">Sursa informațiilor ↗</a>}
+    </div>
+  </article>;
+}
+export default async function ProviderPage({ params }: { params: Promise<{ slug: string }> }) {
+  const provider = await getProvider((await params).slug);
+  if (!provider) notFound();
+  const animus = isAnimus(provider);
+  const localities = unique(provider.activities.map(a => relationName(a.location)));
+  const categories = unique(provider.activities.map(a => relationName(a.category)));
+  const breadcrumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Acasă", item: new URL("/", SITE_ORIGIN).href }, { "@type": "ListItem", position: 2, name: "Furnizori", item: new URL("/furnizori", SITE_ORIGIN).href }, { "@type": "ListItem", position: 3, name: provider.name, item: new URL(`/furnizori/${provider.slug}`, SITE_ORIGIN).href }] };
+  return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"20px 16px 40px"}}>
+    {provider.indexable && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")}}/>}
+    <nav aria-label="Navigare în catalog" style={{display:"flex",gap:12,flexWrap:"wrap",paddingBottom:12}}><Link href="/">Acasă</Link><span aria-hidden="true">›</span><Link href="/furnizori">Furnizori</Link></nav>
+    <header className="listing-intro" style={{padding:"24px 0"}}><span className="eyebrow">CATALOG KIDSCITY · FURNIZOR LOCAL</span><h1>{provider.name}</h1>{localities.length > 0 && <p><strong>{localities.join(" · ")}</strong></p>}<p>{animus ? "Arenă indoor de jocuri interactive pe podea LED, pentru familii, copii de la 7 ani și grupuri. Sunt disponibile și pachete pentru evenimente private; verifică oferta direct la arenă." : categories.length ? categories.join(" · ") : "Activități din catalogul KidsCity."}</p><p style={{fontSize:14}}>Listare informativă din surse publice. Confirmă direct la organizator programul, tarifele, accesul și disponibilitatea.</p></header>
+    {animus && <section aria-label="Fotografii aprobate ANIMUS Arena" style={{padding:"0 0 24px"}}><h2>Fotografii reale ale locației</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>{animusPhotos.map(photo=><figure key={photo.file} style={{margin:0}}><a href={`/images/playgrounds/${photo.file}`} target="_blank" rel="noopener noreferrer"><Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} width={800} height={450} sizes="(max-width: 700px) 100vw, 50vw" style={{width:"100%",height:"auto",borderRadius:16}}/></a><figcaption style={{fontSize:13}}>{photo.alt} · primită în 2026 direct de la ANIMUS Arena pentru publicare pe KidsCity.</figcaption></figure>)}</div><p><a className="text-link" href="https://animusarena.ro/" target="_blank" rel="noopener noreferrer">Site oficial ANIMUS Arena și rezervări ↗</a>{" · "}<a className="text-link" href="https://animusarena.ro/preturi" target="_blank" rel="noopener noreferrer">Tarife și pachete ↗</a></p></section>}
+    <section><h2>Activități și informații utile pentru părinți</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:16}}>{provider.activities.map(entry=><ActivityDetails key={entry.slug} entry={entry} animus={animus}/>)}</div></section>
+    <section style={{marginTop:24}}><h2>Descoperă și alte activități</h2><div style={{display:"flex",flexWrap:"wrap",gap:10}}><Link className="filter-reset" href="/locuri-de-joaca">Locuri de joacă</Link><Link className="filter-reset" href="/activitati">Toate activitățile</Link><Link className="filter-reset" href="/aniversari">Aniversări</Link><Link className="filter-reset" href="/furnizori">Toți furnizorii</Link></div></section>
+  </main>;
+}

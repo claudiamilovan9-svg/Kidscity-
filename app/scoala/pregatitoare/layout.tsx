@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = { alternates: { canonical: "/scoala/pregatitoare" } };
+export const metadata = pageSeo("/scoala/pregatitoare");
 
 export default function Layout({ children }: { children: ReactNode }) {
   return children;

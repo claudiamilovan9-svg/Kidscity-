@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageSeo, PUBLIC_SITEMAP_PATHS } from "@/lib/seo";
 const sections = [
   {id:"tabere",emoji:"🏕️",title:"Tabere și activități în vacanțe",description:"Planifică din timp vacanțele copiilor.",items:[
     {title:"Tabere Aventuryo – Muntele Mic",info:"Schi de o zi în sezonul 2026–2027, cu posibilitate de plecare din Timișoara. Confirmă datele, costul și locurile la organizator.",url:"https://aventuryo.ro/tabere/tabara-1-zi-schi-copii-adolescenti-muntele-mic/"},
@@ -32,11 +33,9 @@ export async function generateMetadata({params}: {params: Promise<{sectiune: str
   const {sectiune} = await params;
   const section = sections.find(item => item.id === sectiune);
   if (!section) return { title: "Secțiunea nu există | KidsCity", robots: { index: false, follow: true } };
-  return {
-    title: `${section.title} | KidsCity`,
-    description: section.description,
-    alternates: { canonical: `/ghid-familie/${section.id}` },
-  };
+  const path = `/ghid-familie/${section.id}`;
+  const publicPath = PUBLIC_SITEMAP_PATHS.find(item => item === path);
+  return publicPath ? pageSeo(publicPath) : { title: section.title, description: section.description, robots: { index: false, follow: true } };
 }
 export default async function GuideSection({params}:{params:Promise<{sectiune:string}>}){
  const {sectiune}=await params;

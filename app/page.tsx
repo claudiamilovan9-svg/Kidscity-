@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
 import BusolaKidsCity from "@/components/busola-kidscity";
 import InstallKidsCity from "@/components/install-kidscity";
@@ -8,7 +9,7 @@ const categories=[["Sport și mișcare","sport-miscare"],["Artă și creativitat
 const ages=["0–3 ani","4–6 ani","7–10 ani","11–14 ani","15–18 ani","Toate vârstele"];
 const places=["Timișoara","Dumbrăvița","Giroc","Moșnița Nouă","Ghiroda"];
 const mini={display:"flex",gap:8,flexWrap:"wrap" as const,marginTop:10};
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = pageSeo("/");
 
 export default function Home(){
  return <main className="kc-home">
