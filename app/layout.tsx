@@ -1,6 +1,7 @@
 import HeaderAccount from "@/components/header-account";
 import SiteAnalytics from "@/components/site-analytics";
 import type { Metadata, Viewport } from "next";
+import { SITE_ORIGIN } from "@/lib/seo";
 import Link from "next/link";
 import "./globals.css";
 import GlobalNavigation from "@/components/global-navigation";
@@ -8,6 +9,7 @@ import Kiki from "@/components/kiki-assistant";
 
 export const viewport: Viewport = { themeColor: "#7257d8" };
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "KidsCity", statusBarStyle: "default" },
   icons: { icon: "/pwa-icon/192", apple: "/pwa-icon/192" },

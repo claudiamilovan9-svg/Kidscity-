@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Store, Users } from "lucide-react";
 
+export const metadata = { alternates: { canonical: "/pentru-furnizori" } };
+
 export default function ProvidersPage() {
   return (
     <main className="auth-shell">

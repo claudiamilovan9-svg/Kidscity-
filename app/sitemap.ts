@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { PUBLIC_SITEMAP_PATHS, SITE_ORIGIN } from "@/lib/seo";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["","/activitati","/locuri-de-joaca","/evenimente","/cinema-pentru-copii","/gratuit","/aniversari","/harta","/weekend","/evenimente-speciale","/pentru-furnizori"].map(path=>({url:"https://kidscityapp.ro"+path}));
+  return PUBLIC_SITEMAP_PATHS.map(path => ({ url: new URL(path, SITE_ORIGIN).href }));
 }

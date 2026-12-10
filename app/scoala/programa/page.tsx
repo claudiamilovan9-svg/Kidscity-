@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata = {title:"Programa școlară | KidsCity"};
+export const metadata = { alternates: { canonical: "/scoala/programa" },title:"Programa școlară | KidsCity"};
 const curriculum = [
   { title: "Învățământ primar", classes: "Pregătitoare, I, II, III, IV", url: "https://www.isj.tm.edu.ro/specializari/invatamant-primar/programe-scolare-invatamant-primar", source: "Inspectoratul Școlar Județean Timiș" },
   { title: "Învățământ gimnazial", classes: "V, VI, VII, VIII", url: "https://www.edu.ro/Ordin_ministru_3393_2017", source: "Ministerul Educației" },

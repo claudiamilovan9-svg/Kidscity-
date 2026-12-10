@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 const sections = [
   {id:"tabere",emoji:"🏕️",title:"Tabere și activități în vacanțe",description:"Planifică din timp vacanțele copiilor.",items:[
     {title:"Tabere Aventuryo – Muntele Mic",info:"Schi de o zi în sezonul 2026–2027, cu posibilitate de plecare din Timișoara. Confirmă datele, costul și locurile la organizator.",url:"https://aventuryo.ro/tabere/tabara-1-zi-schi-copii-adolescenti-muntele-mic/"},
@@ -27,7 +28,16 @@ const card={border:"1px solid #e9e3ed",borderRadius:18,background:"#fff",padding
 const grid={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:12};
 
 
-export const metadata={title:"Resurse pentru familie | KidsCity"};
+export async function generateMetadata({params}: {params: Promise<{sectiune: string}>}): Promise<Metadata> {
+  const {sectiune} = await params;
+  const section = sections.find(item => item.id === sectiune);
+  if (!section) return { title: "Secțiunea nu există | KidsCity", robots: { index: false, follow: true } };
+  return {
+    title: `${section.title} | KidsCity`,
+    description: section.description,
+    alternates: { canonical: `/ghid-familie/${section.id}` },
+  };
+}
 export default async function GuideSection({params}:{params:Promise<{sectiune:string}>}){
  const {sectiune}=await params;
  const s=sections.find(item=>item.id===sectiune);

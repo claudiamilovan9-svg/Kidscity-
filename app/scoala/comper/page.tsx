@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-export const metadata: Metadata = {title:"COMPER – Teste de matematică și bareme | KidsCity Școală",description:"Subiecte oficiale COMPER la matematică, pe ani, etape și clase."};
+export const metadata: Metadata = { alternates: { canonical: "/scoala/comper" },title:"COMPER – Teste de matematică și bareme | KidsCity Școală",description:"Subiecte oficiale COMPER la matematică, pe ani, etape și clase."};
 const years = [["2025–2026",[["Etapa I","2025-2026-matematica-etapa-i"],["Etapa a II-a","2025-2026-matematica-etapa-ii"]]],["2024–2025",[["Etapa I","2024-2025-matematica-etapa-i"],["Etapa a II-a","2024-2025-matematica-etapa-a-ii-a"],["Etapa națională","2024-2025-matematica-etapa-nationala"]]]] as const;
 const base = "https://www.concursurilecomper.ro/arhiva-subiecte/";
 export default function ComperPage(){

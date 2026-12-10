@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata = {title:"Manuale digitale | KidsCity"};
+export const metadata = { alternates: { canonical: "/scoala/manuale" },title:"Manuale digitale | KidsCity"};
 const card = {border:"1px solid #e9e3ed", borderRadius:18, background:"#fff", padding:18};
 const grid = {display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))", gap:12};
 

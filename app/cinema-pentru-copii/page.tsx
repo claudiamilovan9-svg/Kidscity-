@@ -1,7 +1,7 @@
 import Link from "next/link";
 import EventsCalendar from "@/components/events-calendar";
 
-export const metadata = {
+export const metadata = { alternates: { canonical: "/cinema-pentru-copii" },
   title: "Cinema pentru copii în Timișoara | KidsCity",
   description: "Calendar cu proiecții pentru copii la Cinema City Iulius Mall și evenimente cinema confirmate."
 };

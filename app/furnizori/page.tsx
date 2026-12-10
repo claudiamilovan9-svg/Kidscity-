@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import ProviderDirectory from "@/components/provider-directory";
 
+export const metadata = { alternates: { canonical: "/furnizori" } };
+
 export default function ProvidersPage() {
   return (
     <main className="listing-page">
