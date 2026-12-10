@@ -72,6 +72,27 @@ const playgroundPhotos: Record<string, { file: string; alt: string; label: strin
   },
 };
 
+function AnimusPhotos() {
+  const photos = [
+    { file: "animus-lounge-5.webp", alt: "Canapele și fotolii în zona de relaxare ANIMUS Arena" },
+    { file: "animus-lounge-4.webp", alt: "Masă și perne în zona de socializare ANIMUS Arena" },
+  ];
+  return <figure style={{ margin: 0, background: "#f7f3ff" }}>
+    <div style={{ display: "grid", gap: 6 }}>
+      {photos.map((photo) => <a key={photo.file} href={`/images/playgrounds/${photo.file}`} target="_blank" rel="noopener noreferrer" aria-label={photo.alt}>
+        <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden" }}>
+          <Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" style={{ objectFit: "contain" }} />
+        </div>
+      </a>)}
+    </div>
+    <figcaption style={{ padding: "6px 12px", fontSize: 12, lineHeight: 1.4, color: "#59466d", textAlign: "left" }}>
+      <strong>Fotografii reale ale zonei de relaxare · primite în 2026</strong><br/>
+      <a href="https://www.animusarena.ro" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>ANIMUS Arena</a>
+      {" · furnizate direct pentru publicare pe KidsCity"}
+    </figcaption>
+  </figure>;
+}
+
 function PlaygroundPhoto({ photo }: { photo: typeof playgroundPhotos[string] }) {
   return <figure style={{ margin: 0, background: "#f7f3ff" }}>
     <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden" }}>
@@ -342,7 +363,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
-      {playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
+      {activity.slug === "animus-arena" ? <AnimusPhotos/> : playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
       <div className="activity-card-body"><button type="button" disabled={!favoritesReady || saving} aria-pressed={displayedFavorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{displayedFavorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         <span className="activity-provider">{activity.provider_name}</span>
         <h3>{activity.title}</h3>
