@@ -57,7 +57,7 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  function addItem(){if(!item.trim()||plan.shopping.length>=100)return;update("shopping",[...plan.shopping,{name:item.trim(),done:false}]);setItem("");}
  async function copyCard(){try{await navigator.clipboard.writeText([card.title,card.subtitle,...card.lines].join("\n"));setCardNotice("Text copiat!");}catch{setCardNotice("Copierea nu este disponibilă. Poți descărca imaginea.");}}
  function downloadCard(){
-   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext("2d");if(!ctx){setCardNotice("Imaginea nu a putut fi creată.");return;}
+   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;const context=canvas.getContext("2d");if(!context){setCardNotice("Imaginea nu a putut fi creată.");return;}const ctx=context;
    ctx.fillStyle=color.bg;ctx.fillRect(0,0,1080,1350);
    ctx.fillStyle=color.secondary;ctx.beginPath();ctx.arc(0,0,240,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(1080,1350,270,0,Math.PI*2);ctx.fill();
    ctx.fillStyle=color.accent;for(let i=0;i<30;i++){const x=(i*173+67)%1080,y=i%2?(i*41)%150:1200+(i*29)%150;ctx.save();ctx.translate(x,y);ctx.rotate(i*.4);ctx.fillRect(-6,-13,12,26);ctx.restore();}
