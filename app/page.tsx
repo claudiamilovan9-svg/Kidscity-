@@ -1,4 +1,5 @@
 import { pageSeo } from "@/lib/seo";
+import { ThemeLinks } from "@/components/theme-guide";
 import Link from "next/link";
 import BusolaKidsCity from "@/components/busola-kidscity";
 import InstallKidsCity from "@/components/install-kidscity";
@@ -25,6 +26,7 @@ export default function Home(){
  <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:14}}><Link className="filter-reset" href="/furnizori">Furnizori</Link><Link className="filter-reset" id="furnizori" href="/pentru-furnizori">Devino partener</Link><Link className="filter-reset" id="cum-functioneaza" href="/despre-noi">Despre noi</Link></div>
  <p style={{fontSize:13,color:"#62596e",margin:"14px 0 0"}}>KidsCity este în perioada de testare. <Link href="/despre-noi">Află mai multe despre platformă.</Link></p>
  </section>
+ <ThemeLinks/>
  <InstallKidsCity/>
  </main>;
 }

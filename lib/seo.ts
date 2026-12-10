@@ -6,6 +6,11 @@ export const SITE_ORIGIN = "https://www.kidscityapp.ro";
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
   "/activitati",
+  "/locuri-de-joaca/interior",
+  "/locuri-de-joaca/exterior",
+  "/activitati/sport",
+  "/activitati/arta",
+  "/activitati/robotica-stem",
   "/aniversari",
   "/cinema-pentru-copii",
   "/despre-noi",
@@ -41,6 +46,11 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
     "Activități, locuri de joacă și evenimente pentru copii în Timișoara | KidsCity",
     "Descoperă cursuri, locuri de joacă, evenimente, excursii și idei pentru copii în Timișoara și împrejurimi. Găsește activitatea potrivită familiei tale."
   ],
+  "/locuri-de-joaca/interior": ["Locuri de joacă indoor în Timișoara | KidsCity", "Descoperă locuri de joacă la interior în Timișoara și împrejurimi: jocuri interactive, centre de aventură și spații pentru petreceri. Vezi profilurile."],
+  "/locuri-de-joaca/exterior": ["Locuri de joacă în aer liber și parcuri | KidsCity Timișoara", "Explorează parcuri și spații de joacă în aer liber din Timișoara, Ghiroda, Moșnița și împrejurimi, cu informații despre acces și facilități."],
+  "/activitati/sport": ["Sport și cursuri sportive pentru copii în Timișoara | KidsCity", "Găsește cluburi și cursuri sportive pentru copii în Timișoara și împrejurimi: înot, fotbal, dans, arte marțiale și alte activități."],
+  "/activitati/arta": ["Artă și ateliere creative pentru copii în Timișoara | KidsCity", "Descoperă cursuri de artă, pictură, desen și ateliere creative pentru copii în Timișoara și împrejurimi. Explorează furnizorii din catalog."],
+  "/activitati/robotica-stem": ["Robotică și STEM pentru copii în Timișoara | KidsCity", "Explorează furnizori de cursuri de robotică, programare, știință și activități educaționale pentru copii în Timișoara și împrejurimi."],
   "/activitati": [
     "Activități și cursuri pentru copii în Timișoara | KidsCity",
     "Găsește cursuri de sport, muzică, artă, robotică, limbi străine și activități pentru copii în Timișoara și localitățile din apropiere."
