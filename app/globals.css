@@ -29,7 +29,12 @@
 .activity-card-art>span{padding:7px 9px;border-radius:8px;background:#ffffffd9;color:#6755b5;font-size:9px;font-weight:800}
 .activity-card-art>b{width:43px;height:43px;border-radius:14px 14px 14px 5px;background:#fff;color:var(--purple);display:grid;place-items:center;font:900 22px Nunito;box-shadow:0 5px 15px #25304712}
 .activity-card-body{padding:17px}
-.activity-provider{font-size:10px;color:#8c7acb;font-weight:800;letter-spacing:.3px}
+.activity-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.activity-provider{font-size:15px;color:#5940b5;font-weight:800;letter-spacing:.15px;overflow-wrap:anywhere}
+.activity-profile-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;padding:12px 14px;margin:12px 0 14px;background:#5940b5;color:#fff;border-radius:12px;font-size:15px;font-weight:800;line-height:1.35;text-align:center;text-decoration:none}
+.activity-profile-button:hover{background:#49329d}
+.activity-profile-button:focus-visible{outline:3px solid #a48df5;outline-offset:3px}
+.activity-profile-button svg{flex:none}
 .activity-card h3{font:800 17px/1.3 Nunito,sans-serif;margin:7px 0}
 .activity-card-body>p{height:54px;overflow:hidden;font-size:11px;line-height:1.65;color:var(--muted);margin:0 0 13px}
 .activity-meta{display:grid;gap:7px;padding:11px 0;border-top:1px solid #f1eee9;color:#7e8797;font-size:10px}
