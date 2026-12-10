@@ -76,6 +76,7 @@ const playgroundPhotos: Record<string, { file: string; alt: string; label: strin
 function AnimusPhotos() {
   // Photographs supplied by ANIMUS Arena for KidsCity publication in 2026.
   const photos = [
+    { file: "animus-led-arena.webp", alt: "Arena de jocuri interactive cu podea LED ANIMUS Arena" },
     { file: "animus-led-floor.webp", alt: "Podeaua LED interactivă ANIMUS Arena" },
     { file: "animus-lounge-5.webp", alt: "Canapele și fotolii în zona de relaxare ANIMUS Arena" },
     { file: "animus-lounge-4.webp", alt: "Masă și perne în zona de socializare ANIMUS Arena" },
@@ -364,11 +365,12 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
+      {activity.slug === "animus-arena" && <div style={{padding:"0 17px"}}><Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>Vezi detalii și fotografii<ArrowRight size={18} aria-hidden="true"/></Link></div>}
       {activity.slug === "animus-arena" ? <AnimusPhotos/> : playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
       <div className="activity-card-body"><div className="activity-card-heading"><span className="activity-provider">{activity.provider_name}</span><button type="button" disabled={!favoritesReady || saving} aria-pressed={displayedFavorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{displayedFavorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         </div>
         <h3>{activity.title}</h3>
-        <Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>{activity.slug === "animus-arena" ? "Vezi detalii și fotografii" : "Vezi detalii"}<ArrowRight size={18} aria-hidden="true"/></Link>
+        {activity.slug !== "animus-arena" && <Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>Vezi detalii<ArrowRight size={18} aria-hidden="true"/></Link>}
         <p>{activity.description}</p>
         <div className="activity-meta"><span><MapPin size={14}/>{activity.location?.name ?? "Locație de confirmat"}</span><span>{activity.min_age_months === 0 && activity.max_age_months === 216 ? "Vârsta se confirmă la organizator" : `${activity.min_age_months === 0 ? "De la 0 ani" : `De la ${Math.floor(activity.min_age_months / 12)} ani`} · până la ${Math.floor(activity.max_age_months / 12)} ani`}</span></div>
         {activity.schedule_text && <p className="activity-schedule">{activity.schedule_text}</p>}
