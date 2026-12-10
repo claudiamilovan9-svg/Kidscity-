@@ -8,6 +8,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/activitati",
   "/activitati-acasa",
   "/bucataria-kids",
+  "/bucataria-kids/planificator",
   "/locuri-de-joaca/interior",
   "/locuri-de-joaca/exterior",
   "/activitati/sport",
@@ -54,6 +55,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
   "/activitati/sport": ["Sport și cursuri sportive pentru copii în Timișoara | KidsCity", "Găsește cluburi și cursuri sportive pentru copii în Timișoara și împrejurimi: înot, fotbal, dans, arte marțiale și alte activități."],
   "/activitati/arta": ["Artă și ateliere creative pentru copii în Timișoara | KidsCity", "Descoperă cursuri de artă, pictură, desen și ateliere creative pentru copii în Timișoara și împrejurimi. Explorează furnizorii din catalog."],
   "/activitati/robotica-stem": ["Robotică și STEM pentru copii în Timișoara | KidsCity", "Explorează furnizori de cursuri de robotică, programare, știință și activități educaționale pentru copii în Timișoara și împrejurimi."],
+  "/bucataria-kids/planificator": ["Planificator meniu săptămânal și listă de cumpărături | KidsCity", "Organizează mesele și pachețelul școlar folosind rețetele KidsCity. Creează o listă de ingrediente și bifează cumpărăturile de pe telefon."],
   "/bucataria-kids": ["Bucătăria KidsCity – Rețete pentru copii pe vârste", "40 de idei de rețete pentru copii: diversificare, mic dejun, prânz, cină, gustări și pachețel școlar, cu ingrediente și pași de preparare."],
   "/activitati-acasa": ["Activități acasă pentru copii – jocuri și idei creative | KidsCity", "40 de activități pentru copii acasă: artă, experimente, mișcare și învățare prin joacă. Filtrează după vârstă, materiale, durată și cost."],
   "/activitati": [

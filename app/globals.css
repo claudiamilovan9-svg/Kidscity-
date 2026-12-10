@@ -262,3 +262,7 @@
 .party-card{max-width:420px;min-height:440px;margin:18px auto;padding:38px 28px;border:3px solid;text-align:center;border-radius:20px;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow-wrap:anywhere}.party-card h3{font-size:clamp(24px,5vw,36px);margin:0;line-height:1.2;color:inherit}.party-card strong{font-size:18px}.party-card p{color:inherit;margin:0;font-size:16px}.party-card-ornament{font-size:28px;line-height:1}.party-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.party-panel>small{color:#666d7c;display:block;line-height:1.5}
 @media(max-width:600px){.party-wrap{padding:0 12px 20px;margin-top:12px}.party-hero{padding:14px;gap:11px;align-items:flex-start}.party-hero>span{font-size:34px;padding:8px}.party-panel{padding:13px}.party-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.party-grid label{font-size:13px}.party-account>.party-primary{width:100%}.party-nav a{font-size:13px;flex-basis:calc(33.33% - 8px)}.party-actions>*{width:100%}.party-card{min-height:360px;padding:29px 20px}}
 @media(max-width:360px){.party-grid{grid-template-columns:1fr}}
+
+/* Planificator bucătărie */
+.kitchen-slot{display:flex;flex-direction:column;gap:8px;min-width:0;background:#faf7ff;border:1px solid #e8e1f4;border-radius:12px;padding:12px}.kitchen-slot small{line-height:1.45;color:#50576a}.party-nav .party-chip{flex:1 1 98px}.kitchen-slot .party-secondary{margin-top:auto}
+@media(max-width:600px){.kitchen-slot{padding:10px}}
