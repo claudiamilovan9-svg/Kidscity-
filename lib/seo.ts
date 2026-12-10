@@ -6,6 +6,7 @@ export const SITE_ORIGIN = "https://www.kidscityapp.ro";
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
   "/activitati",
+  "/bucataria-kids",
   "/locuri-de-joaca/interior",
   "/locuri-de-joaca/exterior",
   "/activitati/sport",
@@ -51,6 +52,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
   "/activitati/sport": ["Sport și cursuri sportive pentru copii în Timișoara | KidsCity", "Găsește cluburi și cursuri sportive pentru copii în Timișoara și împrejurimi: înot, fotbal, dans, arte marțiale și alte activități."],
   "/activitati/arta": ["Artă și ateliere creative pentru copii în Timișoara | KidsCity", "Descoperă cursuri de artă, pictură, desen și ateliere creative pentru copii în Timișoara și împrejurimi. Explorează furnizorii din catalog."],
   "/activitati/robotica-stem": ["Robotică și STEM pentru copii în Timișoara | KidsCity", "Explorează furnizori de cursuri de robotică, programare, știință și activități educaționale pentru copii în Timișoara și împrejurimi."],
+  "/bucataria-kids": ["Bucătăria KidsCity – Rețete pentru copii pe vârste", "40 de idei de rețete pentru copii: diversificare, mic dejun, prânz, cină, gustări și pachețel școlar, cu ingrediente și pași de preparare."],
   "/activitati": [
     "Activități și cursuri pentru copii în Timișoara | KidsCity",
     "Găsește cursuri de sport, muzică, artă, robotică, limbi străine și activități pentru copii în Timișoara și localitățile din apropiere."

@@ -13,6 +13,7 @@ const actions=[
 ["🩺","Medici și sănătate","/sanatate","#e0f3e9"],
 ["🌳","Weekend în familie","/weekend","#dff2ed"],
 ["🎂","Aniversări","/aniversari","#ffe8df"],
+["🍎","Bucătăria KidsCity","/bucataria-kids","#fff0d5"],
 ["🌈","Ghidul familiei","/ghid-familie","#ebe5ff"],
 ["❤️","Favoritele mele","/favorite","#fce5f0"]];
 export default function HomeQuickActions(){const [date,D]=useState("");useEffect(()=>{const update=()=>D(new Intl.DateTimeFormat("ro-RO",{timeZone:"Europe/Bucharest",weekday:"long",day:"numeric",month:"long"}).format(new Date()));update();const id=setInterval(update,60000);return()=>clearInterval(id)},[]);return <section className="kc-quick" aria-label="Idei rapide pentru familie"><div className="kc-quick-heading"><div><h1><LocalText>Bine ai venit în KidsCity!</LocalText> ☀️</h1><p><LocalText>Ce facem astăzi cu cei mici?</LocalText></p></div>{date&&<small>{date}</small>}</div><button type="button" className="kc-ask-kiki" onClick={()=>window.dispatchEvent(new Event("kidscity-open-kiki"))}><span aria-hidden="true">✨</span><span><strong>Întreabă-l pe Kiki</strong><small>Găsește idei pentru familia ta</small></span><span aria-hidden="true">→</span></button><nav className="kc-quick-grid" aria-label="Acces rapid">{actions.map(([emoji,title,href,color])=><Link key={href} href={href} style={{background:color}}><span aria-hidden="true">{emoji}</span><strong><LocalText>{title}</LocalText></strong></Link>)}</nav><style>{`
