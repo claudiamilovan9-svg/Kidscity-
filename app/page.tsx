@@ -16,7 +16,8 @@ export default function Home(){
  return <main className="kc-home">
  <HomeQuickActions/>
  <TodayEvents/>
- <div style={{maxWidth:1120,margin:"0 auto",padding:"0 14px"}}><Link href="/scoala/calendar" style={{display:"block",padding:12,borderRadius:14,background:"#e7f5ec",color:"#253047",textDecoration:"none"}}><strong>📅 Calendarul familiei</strong><p style={{margin:"4px 0 0",fontSize:13}}>Vacanțe școlare, module și date importante →</p></Link></div>
+ <div style={{maxWidth:1120,margin:"0 auto",padding:"0 14px"}}><Link href="/calendar-familie" style={{display:"block",padding:12,borderRadius:14,background:"#e7f5ec",color:"#253047",textDecoration:"none"}}><strong>📅 Calendarul familiei</strong><p style={{margin:"4px 0 0",fontSize:13}}>Organizează programul copiilor împreună cu familia →</p></Link></div>
+ <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
  <BusolaKidsCity/>
  <section aria-label="Acces rapid KidsCity" style={{maxWidth:1120,margin:"0 auto",padding:"8px 14px 16px",color:"#253047"}}>
  <Link href="/evenimente-speciale" style={{display:"block",marginTop:12,padding:14,borderRadius:16,background:"#fff1e4",border:"1px solid #f1dfcf",color:"#253047",textDecoration:"none"}}><strong>🎄 Magia Crăciunului</strong><p style={{margin:"5px 0 0",fontSize:14}}>Descoperă evenimentele de sezon →</p></Link>
