@@ -14,9 +14,9 @@ export const metadata = pageSeo("/");
 
 export default function Home(){
  return <main className="kc-home">
+ <div style={{maxWidth:1120,margin:"0 auto",padding:"14px 14px 0"}}><Link href="/calendar-familie" className="party-cta" style={{margin:0,display:"flex",alignItems:"center",gap:14}}><span aria-hidden="true">📅</span><div style={{flex:1,minWidth:0}}><strong>Familia mea – Calendar comun</strong><small>Invită părinții și organizează programul copiilor</small></div><b aria-hidden="true">→</b></Link></div>
  <HomeQuickActions/>
  <TodayEvents/>
- <div style={{maxWidth:1120,margin:"0 auto",padding:"0 14px"}}><Link href="/calendar-familie" style={{display:"block",padding:12,borderRadius:14,background:"#e7f5ec",color:"#253047",textDecoration:"none"}}><strong>📅 Calendarul familiei</strong><p style={{margin:"4px 0 0",fontSize:13}}>Organizează programul copiilor împreună cu familia →</p></Link></div>
  <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
  <BusolaKidsCity/>
  <section aria-label="Acces rapid KidsCity" style={{maxWidth:1120,margin:"0 auto",padding:"8px 14px 16px",color:"#253047"}}>
