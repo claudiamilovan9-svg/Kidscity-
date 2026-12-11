@@ -60,6 +60,7 @@ export default function AccountPage() {
           </div>
         )}
         <Link href="/aniversari/planificator" className="party-cta"><span aria-hidden="true">🎂</span><div><strong>Petrecerea copilului meu</strong><small>Deschide planul privat de aniversare</small></div><b aria-hidden="true">→</b></Link>
+        <Link href="/calendar-familie" className="party-cta"><span aria-hidden="true">📅</span><div><strong>Familia mea – Calendar comun</strong><small>Invită părinții și organizează programul copiilor</small></div><b aria-hidden="true">→</b></Link>
         <Link href="/favorite" className="text-link">❤️ Favoritele mele</Link>
         <Link href="/activitati" className="button auth-submit">Descoperă activități</Link>
         <button className="back-home signout-button" onClick={signOut}>Ieșire din cont</button>
