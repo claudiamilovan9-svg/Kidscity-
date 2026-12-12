@@ -230,6 +230,86 @@ export const recipes: Recipe[] = [
     "icon": "🍎"
   },
   {
+    "age": "6-12-luni",
+    "slug": "terci-hrisca-para",
+    "title": "Terci de hrișcă și pară",
+    "meal": "Mic dejun",
+    "minutes": 20,
+    "ingredients": [
+      "25 g fulgi fini de hrișcă",
+      "1/2 pară coaptă",
+      "120 ml apă"
+    ],
+    "steps": [
+      "Curăță para și rade-o fin.",
+      "Fierbe fulgii și para în apă la foc mic până totul devine foarte moale; amestecă des.",
+      "Pasează sau zdrobește până la textura potrivită, apoi lasă să se răcorească."
+    ],
+    "allergens": [],
+    "note": "Folosește ingrediente deja introduse; nu adăuga sare sau zahăr.",
+    "icon": "☀️"
+  },
+  {
+    "age": "6-12-luni",
+    "slug": "terci-mei-dovleac",
+    "title": "Terci de mei cu dovleac",
+    "meal": "Mic dejun",
+    "minutes": 25,
+    "ingredients": [
+      "25 g fulgi fini de mei",
+      "80 g dovleac curățat",
+      "150 ml apă",
+      "1 linguriță ulei de rapiță"
+    ],
+    "steps": [
+      "Taie dovleacul mărunt și fierbe-l până este foarte moale.",
+      "Adaugă fulgii de mei și gătește până se înmoaie complet, amestecând și completând cu apă dacă este necesar.",
+      "Adaugă uleiul, pasează la textura potrivită și lasă să se răcorească."
+    ],
+    "allergens": [],
+    "icon": "☀️"
+  },
+  {
+    "age": "6-12-luni",
+    "slug": "piure-sfecla-cartof-linte",
+    "title": "Piure de sfeclă, cartof și linte",
+    "meal": "Cină",
+    "minutes": 35,
+    "ingredients": [
+      "1/2 sfeclă mică",
+      "1 cartof mic",
+      "25 g linte roșie",
+      "apă",
+      "1 linguriță ulei de măsline"
+    ],
+    "steps": [
+      "Curăță și taie sfecla și cartoful, apoi clătește lintea.",
+      "Fierbe sfecla până începe să se înmoaie, apoi adaugă cartoful și lintea; continuă până toate sunt complet moi.",
+      "Pasează cu uleiul și puțină apă, adaptează textura și lasă să se răcorească."
+    ],
+    "allergens": [],
+    "note": "Folosește doar ingrediente deja introduse, fără sare adăugată.",
+    "icon": "🍽️"
+  },
+  {
+    "age": "6-12-luni",
+    "slug": "avocado-para-moale",
+    "title": "Avocado cu pară moale",
+    "meal": "Gustare",
+    "minutes": 15,
+    "ingredients": [
+      "1/4 avocado bine copt",
+      "1/2 pară coaptă"
+    ],
+    "steps": [
+      "Curăță para, scoate cotorul și gătește pulpa la abur până se zdrobește ușor.",
+      "Scoate pulpa de avocado și paseaz-o împreună cu para răcorită.",
+      "Verifică să nu rămână bucăți tari și servește imediat."
+    ],
+    "allergens": [],
+    "icon": "🍎"
+  },
+  {
     "age": "1-3-ani",
     "slug": "clatite-banane-ovaz",
     "title": "Clătite moi cu banană și ovăz",
@@ -446,6 +526,122 @@ export const recipes: Recipe[] = [
       "Gluten",
       "Lapte",
       "Ouă"
+    ],
+    "icon": "🍎"
+  },
+  {
+    "age": "1-3-ani",
+    "slug": "terci-gris-banana",
+    "title": "Griș cu lapte și banană",
+    "meal": "Mic dejun",
+    "minutes": 15,
+    "ingredients": [
+      "30 g griș de grâu",
+      "200 ml lapte integral pasteurizat",
+      "1/2 banană coaptă"
+    ],
+    "steps": [
+      "Încălzește laptele și presară grișul treptat, amestecând continuu.",
+      "Fierbe la foc mic până grișul devine moale și cremos.",
+      "Lasă la răcorit, apoi amestecă banana pasată."
+    ],
+    "allergens": [
+      "Gluten",
+      "Lapte"
+    ],
+    "icon": "☀️"
+  },
+  {
+    "age": "1-3-ani",
+    "slug": "supa-pui-taitei-morcov",
+    "title": "Supă de pui cu tăiței și morcov",
+    "meal": "Prânz",
+    "minutes": 40,
+    "ingredients": [
+      "120 g piept de pui fără os",
+      "1 morcov",
+      "1 cartof mic",
+      "40 g tăiței cu ou",
+      "600 ml apă"
+    ],
+    "steps": [
+      "Fierbe puiul complet în apă, apoi scoate-l și mărunțește-l fin.",
+      "Fierbe legumele tăiate mărunt în aceeași apă până sunt moi; adaugă tăițeii și gătește-i complet.",
+      "Pune puiul înapoi în supă, verifică dimensiunea bucăților și servește călduță."
+    ],
+    "allergens": [
+      "Gluten",
+      "Ouă"
+    ],
+    "icon": "🍲"
+  },
+  {
+    "age": "1-3-ani",
+    "slug": "cuscus-dovlecel-branza",
+    "title": "Cușcuș moale cu dovlecel și brânză",
+    "meal": "Cină",
+    "minutes": 20,
+    "ingredients": [
+      "60 g cușcuș de grâu",
+      "1/2 dovlecel",
+      "120 ml apă",
+      "40 g brânză proaspătă pasteurizată cu puțină sare",
+      "1 linguriță ulei"
+    ],
+    "steps": [
+      "Rade dovlecelul și gătește-l cu puțină apă până este moale.",
+      "Prepară cușcușul conform ambalajului și lasă-l să se înmoaie complet.",
+      "Amestecă dovlecelul, brânza mărunțită și uleiul; servește călduț."
+    ],
+    "allergens": [
+      "Gluten",
+      "Lapte"
+    ],
+    "icon": "🍽️"
+  },
+  {
+    "age": "1-3-ani",
+    "slug": "mar-copt-branza",
+    "title": "Măr copt cu brânză proaspătă",
+    "meal": "Gustare",
+    "minutes": 25,
+    "ingredients": [
+      "1 măr",
+      "50 g brânză proaspătă pasteurizată cu puțină sare",
+      "2 linguri apă"
+    ],
+    "steps": [
+      "Curăță mărul, scoate cotorul și taie-l felii.",
+      "Coace-l acoperit la 180°C cu apa până este foarte moale.",
+      "Zdrobește mărul răcorit și amestecă-l cu brânza mărunțită."
+    ],
+    "allergens": [
+      "Lapte"
+    ],
+    "icon": "🍎"
+  },
+  {
+    "age": "1-3-ani",
+    "slug": "clatite-moi-para",
+    "title": "Turtițe moi cu pară și iaurt",
+    "meal": "Gustare",
+    "minutes": 20,
+    "ingredients": [
+      "1 pară coaptă",
+      "1 ou",
+      "60 g făină de grâu",
+      "2 linguri iaurt natural pasteurizat",
+      "1 linguriță ulei"
+    ],
+    "steps": [
+      "Curăță și rade fin para.",
+      "Amestecă para, oul, iaurtul și făina până obții un aluat moale.",
+      "Coace turtițe mici pe ambele părți până sunt complet gătite; servește răcorite, tăiate în bucăți moi."
+    ],
+    "allergens": [
+      "Gluten",
+      "Ouă",
+      "Lapte"
     ],
     "icon": "🍎"
   },
@@ -681,6 +877,126 @@ export const recipes: Recipe[] = [
       "Lapte"
     ],
     "icon": "🍽️"
+  },
+  {
+    "age": "3-6-ani",
+    "slug": "gris-lapte-mar-copt",
+    "title": "Griș cu lapte și măr copt",
+    "meal": "Mic dejun",
+    "minutes": 20,
+    "ingredients": [
+      "40 g griș de grâu",
+      "250 ml lapte pasteurizat",
+      "1 măr curățat",
+      "scorțișoară opțional"
+    ],
+    "steps": [
+      "Taie mărul și gătește-l acoperit cu puțină apă până este moale.",
+      "Fierbe grișul în lapte la foc mic, amestecând până se îngroașă.",
+      "Adaugă mărul zdrobit și, opțional, puțină scorțișoară; servește călduț."
+    ],
+    "allergens": [
+      "Gluten",
+      "Lapte"
+    ],
+    "icon": "☀️"
+  },
+  {
+    "age": "3-6-ani",
+    "slug": "somon-cartofi-broccoli",
+    "title": "Somon la cuptor cu cartofi și broccoli",
+    "meal": "Prânz",
+    "minutes": 35,
+    "ingredients": [
+      "150 g file de somon fără oase",
+      "250 g cartofi",
+      "100 g broccoli",
+      "1 lingură ulei de măsline",
+      "zeamă de lămâie"
+    ],
+    "steps": [
+      "Curăță și taie cartofii în cuburi, apoi pune-i în cuptor la 200°C cu ulei.",
+      "Adaugă somonul după aproximativ 15 minute și continuă până peștele este complet gătit (63°C în centru), iar cartofii sunt moi.",
+      "Fierbe broccoli până este fraged. Verifică din nou să nu existe oase în pește, mărunțește-l și servește alături de legume."
+    ],
+    "allergens": [
+      "Pește"
+    ],
+    "icon": "🍲"
+  },
+  {
+    "age": "3-6-ani",
+    "slug": "paste-ricotta-spanac",
+    "title": "Paste cu ricotta și spanac",
+    "meal": "Cină",
+    "minutes": 25,
+    "ingredients": [
+      "120 g paste de grâu",
+      "100 g ricotta pasteurizată",
+      "80 g spanac",
+      "1 linguriță ulei",
+      "2 linguri apă de la paste"
+    ],
+    "steps": [
+      "Fierbe pastele până sunt moi.",
+      "Spală și toacă spanacul, apoi gătește-l câteva minute cu puțină apă.",
+      "Amestecă ricotta, spanacul și apa de la paste, apoi combină cu pastele și uleiul."
+    ],
+    "allergens": [
+      "Gluten",
+      "Lapte"
+    ],
+    "icon": "🍽️"
+  },
+  {
+    "age": "3-6-ani",
+    "slug": "crema-naut-morcov",
+    "title": "Cremă de năut cu morcov copt",
+    "meal": "Gustare",
+    "minutes": 25,
+    "ingredients": [
+      "100 g năut fiert fără sare, scurs",
+      "1 morcov",
+      "1 linguriță ulei",
+      "puțină apă",
+      "1 felie pâine moale de grâu"
+    ],
+    "steps": [
+      "Taie morcovul și gătește-l la abur sau la cuptor până este moale.",
+      "Pasează complet năutul și morcovul cu ulei și apă până obții o cremă netedă, nu lipicioasă.",
+      "Servește crema întinsă în strat subțire pe pâinea moale, tăiată în bucăți potrivite."
+    ],
+    "allergens": [
+      "Gluten"
+    ],
+    "note": "Nu lăsa boabe întregi de năut; adaptează textura și servește sub supraveghere.",
+    "icon": "🍎"
+  },
+  {
+    "age": "3-6-ani",
+    "slug": "briose-banane-iaurt",
+    "title": "Brioșe moi cu banană și iaurt",
+    "meal": "Gustare",
+    "minutes": 30,
+    "ingredients": [
+      "1 banană coaptă",
+      "1 ou",
+      "100 g făină de grâu",
+      "80 g iaurt natural pasteurizat",
+      "1 linguriță praf de copt",
+      "1 lingură ulei"
+    ],
+    "steps": [
+      "Pasează banana și amestecă oul, iaurtul și uleiul.",
+      "Adaugă făina și praful de copt, apoi distribuie în forme mici.",
+      "Coace la 180°C până centrul este complet copt, aproximativ 20 de minute. Lasă la răcorit înainte de servire."
+    ],
+    "allergens": [
+      "Gluten",
+      "Ouă",
+      "Lapte"
+    ],
+    "icon": "🍎"
   },
   {
     "age": "6-12-ani",
@@ -920,9 +1236,249 @@ export const recipes: Recipe[] = [
       "Gluten"
     ],
     "icon": "🍎"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "omleta-branza-rosii",
+    "title": "Omletă cu brânză și roșii",
+    "meal": "Mic dejun",
+    "minutes": 15,
+    "ingredients": [
+      "2 ouă",
+      "40 g brânză proaspătă pasteurizată",
+      "1 roșie",
+      "1 linguriță ulei",
+      "2 felii pâine de grâu"
+    ],
+    "steps": [
+      "Taie roșia și gătește-o scurt în tigaie cu ulei.",
+      "Bate ouăle, adaugă brânza și toarnă peste roșii.",
+      "Gătește omleta până este complet închegată, apoi servește cu pâine."
+    ],
+    "allergens": [
+      "Ouă",
+      "Lapte",
+      "Gluten"
+    ],
+    "icon": "☀️"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "clatite-ovaz-banane-iaurt",
+    "title": "Clătite cu ovăz, banană și iaurt",
+    "meal": "Mic dejun",
+    "minutes": 20,
+    "ingredients": [
+      "1 banană coaptă",
+      "2 ouă",
+      "60 g fulgi fini de ovăz",
+      "100 g iaurt natural pasteurizat",
+      "1 linguriță ulei"
+    ],
+    "steps": [
+      "Pasează banana și amestecă ouăle, fulgii și jumătate din iaurt.",
+      "Lasă compoziția 5 minute, apoi coace clătite în tigaie unsă, pe ambele părți, până sunt complet gătite.",
+      "Servește cu restul iaurtului."
+    ],
+    "allergens": [
+      "Gluten",
+      "Ouă",
+      "Lapte"
+    ],
+    "icon": "☀️"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "sandvis-cald-ou-cascaval",
+    "title": "Sandviș cald cu ou și cașcaval",
+    "meal": "Mic dejun",
+    "minutes": 15,
+    "ingredients": [
+      "2 felii pâine de grâu",
+      "1 ou",
+      "30 g cașcaval pasteurizat",
+      "1 roșie",
+      "1 linguriță ulei"
+    ],
+    "steps": [
+      "Gătește oul în tigaie până albușul și gălbenușul sunt tari.",
+      "Pune oul, cașcavalul și felii de roșie între feliile de pâine.",
+      "Rumenește sandvișul pe ambele părți până se topește cașcavalul."
+    ],
+    "allergens": [
+      "Ouă",
+      "Lapte",
+      "Gluten"
+    ],
+    "icon": "☀️"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "terci-ovaz-para-scortisoara",
+    "title": "Terci cremos de ovăz cu pară și scorțișoară",
+    "meal": "Mic dejun",
+    "minutes": 15,
+    "ingredients": [
+      "50 g fulgi fini de ovăz",
+      "200 ml lapte pasteurizat",
+      "1 pară coaptă",
+      "scorțișoară opțional"
+    ],
+    "steps": [
+      "Fierbe ovăzul în lapte la foc mic, amestecând des.",
+      "Rade para sau taie-o cuburi mici și adaug-o spre final.",
+      "Servește cald, cu puțină scorțișoară dacă dorești."
+    ],
+    "allergens": [
+      "Gluten",
+      "Lapte"
+    ],
+    "icon": "☀️"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "paste-bolognese-curcan",
+    "title": "Paste cu sos bolognese de curcan",
+    "meal": "Prânz",
+    "minutes": 35,
+    "ingredients": [
+      "150 g paste de grâu",
+      "150 g carne tocată de curcan",
+      "250 g roșii pasate",
+      "1 morcov",
+      "1 lingură ulei de măsline"
+    ],
+    "steps": [
+      "Rade morcovul și gătește-l în ulei, apoi adaugă carnea și gătește-o complet (74°C în centru).",
+      "Adaugă roșiile pasate și lasă sosul să fiarbă la foc mic 15 minute.",
+      "Fierbe pastele conform ambalajului, scurge-le și amestecă-le cu sosul cald."
+    ],
+    "allergens": [
+      "Gluten"
+    ],
+    "icon": "🍲"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "ciorba-legume-fasole-alba",
+    "title": "Ciorbă de legume și fasole albă",
+    "meal": "Prânz",
+    "minutes": 35,
+    "ingredients": [
+      "150 g fasole albă deja fiartă",
+      "1 morcov",
+      "1 cartof",
+      "1/2 ardei",
+      "150 g roșii pasate",
+      "600 ml apă",
+      "1 lingură ulei"
+    ],
+    "steps": [
+      "Curăță legumele și taie-le în cuburi.",
+      "Fierbe legumele în apă până sunt moi, apoi adaugă fasolea scursă și roșiile.",
+      "Lasă să fiarbă încă 10 minute, adaugă uleiul și servește călduță."
+    ],
+    "allergens": [],
+    "icon": "🍲"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "quesadilla-pui-legume",
+    "title": "Quesadilla cu pui și legume",
+    "meal": "Cină",
+    "minutes": 20,
+    "ingredients": [
+      "2 lipii de grâu",
+      "100 g pui deja gătit",
+      "60 g mozzarella pasteurizată",
+      "1/2 ardei",
+      "1 linguriță ulei"
+    ],
+    "steps": [
+      "Taie ardeiul și încălzește-l câteva minute în tigaie.",
+      "Pune pe lipii ardeiul, puiul mărunțit și mozzarella, apoi pliază fiecare lipie.",
+      "Rumenește pe ambele părți până brânza se topește și umplutura este fierbinte (reîncălzește puiul la 74°C); taie în felii."
+    ],
+    "allergens": [
+      "Gluten",
+      "Lapte"
+    ],
+    "icon": "🍽️"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "cod-cuptor-cartofi-mazare",
+    "title": "File de cod la cuptor cu cartofi și mazăre",
+    "meal": "Cină",
+    "minutes": 35,
+    "ingredients": [
+      "150 g file de cod fără oase",
+      "250 g cartofi",
+      "100 g mazăre",
+      "1 lingură ulei de măsline",
+      "zeamă de lămâie"
+    ],
+    "steps": [
+      "Taie cartofii în cuburi și pune-i la cuptor cu ulei, la 200°C.",
+      "După aproximativ 15 minute adaugă codul; coace până cartofii sunt moi, iar peștele este complet gătit (63°C în centru).",
+      "Fierbe mazărea până este moale. Verifică fileul de oase înainte de servire și adaugă lămâie."
+    ],
+    "allergens": [
+      "Pește"
+    ],
+    "icon": "🍽️"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "briose-sarate-dovlecel-branza",
+    "title": "Brioșe sărate cu dovlecel și cașcaval",
+    "meal": "Pachețel",
+    "minutes": 35,
+    "ingredients": [
+      "2 ouă",
+      "120 g făină de grâu",
+      "100 g iaurt natural pasteurizat",
+      "100 g dovlecel",
+      "50 g cașcaval pasteurizat",
+      "1 linguriță praf de copt",
+      "1 lingură ulei"
+    ],
+    "steps": [
+      "Rade dovlecelul și stoarce excesul de apă.",
+      "Amestecă ouăle, iaurtul, uleiul, dovlecelul și cașcavalul ras, apoi făina cu praful de copt.",
+      "Coace în forme la 180°C aproximativ 20–25 minute până centrul este complet copt. Răcește prompt și transportă la rece."
+    ],
+    "allergens": [
+      "Gluten",
+      "Ouă",
+      "Lapte"
+    ],
+    "icon": "🎒"
+  },
+  {
+    "age": "6-12-ani",
+    "slug": "iaurt-fructe-cacao",
+    "title": "Iaurt cu banană, fructe și cacao",
+    "meal": "Gustare",
+    "minutes": 10,
+    "ingredients": [
+      "150 g iaurt natural pasteurizat",
+      "1/2 banană coaptă",
+      "1 pară mică",
+      "1 linguriță cacao neîndulcită"
+    ],
+    "steps": [
+      "Spală para, îndepărtează cotorul și taie pulpa în bucăți.",
+      "Pasează banana și amestecă iaurtul cu cacaua și banana.",
+      "Adaugă para și servește imediat sau păstrează la frigider."
+    ],
+    "allergens": [
+      "Lapte"
+    ],
+    "icon": "🍎"
   }
 ];
 export const mealTypes = ["Mic dejun", "Prânz", "Cină", "Gustare", "Pachețel"] as const;
-export const declaredAllergens = ["Gluten", "Lapte", "Ouă", "Susan"] as const;
+export const declaredAllergens = ["Gluten", "Lapte", "Ouă", "Susan", "Pește"] as const;
 export const getRecipe = (slug: string) => recipes.find(r => r.slug === slug);
 export const getRecipeGroup = (age: string) => recipeGroups.find(g => g.id === age);

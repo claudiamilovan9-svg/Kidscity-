@@ -9,7 +9,7 @@ export const metadata = pageSeo("/bucataria-kids");
 export default function Page() {
   return <main className="recipe-page">
     <header className="recipe-hero">
-      <div><span className="recipe-kicker">GĂTIM ÎMPREUNĂ · KIDSCITY</span><h1>Bucătăria KidsCity</h1><p>40 de rețete și idei de mese pentru copii, de la diversificare până la pachețelul școlar.</p><a className="recipe-button" href="#retete">Descoperă rețetele ↓</a></div>
+      <div><span className="recipe-kicker">GĂTIM ÎMPREUNĂ · KIDSCITY</span><h1>Bucătăria KidsCity</h1><p>{recipes.length} de rețete și idei de mese pentru copii, de la diversificare până la pachețelul școlar.</p><a className="recipe-button" href="#retete">Descoperă rețetele ↓</a></div>
       <figure><Image src="/images/bucataria-kids.webp" alt="Prezentare ilustrativă cu idei de mic dejun, gustări și mese pentru familie" width={1000} height={667} sizes="(max-width: 700px) 100vw, 550px" priority/><figcaption>Imagine ilustrativă</figcaption></figure>
     </header>
     <Link className="party-cta" href="/bucataria-kids/planificator"><span aria-hidden="true">🛒</span><div><strong>Meniul și lista mea de cumpărături</strong><small>Planifică mesele, pachețelul școlar și bifează ingredientele la cumpărături.</small></div><b aria-hidden="true">→</b></Link>

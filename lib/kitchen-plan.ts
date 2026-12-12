@@ -9,7 +9,7 @@ export function normalizeIngredient(v:string){return v.trim().replace(/\s+/g," "
 export function restoreKitchenPlan(raw:unknown):KitchenPlan{
  const p=(raw&&typeof raw==="object"?raw:{}) as Partial<KitchenPlan>;
  const slug=(v:unknown)=>typeof v==="string"&&recipeMap.has(v)?v:"";
- return {days:weekdays.map((_,i)=>mealSlots.map((_,j)=>slug(p.days?.[i]?.[j]))),extras:Array.isArray(p.extras)?[...new Set(p.extras.map(slug).filter(Boolean))].slice(0,40):[],manual:Array.isArray(p.manual)?[...new Set(p.manual.filter((v):v is string=>typeof v==="string").map(v=>v.trim().slice(0,100)).filter(Boolean))].slice(0,100):[],checked:Array.isArray(p.checked)?p.checked.filter((v):v is string=>typeof v==="string").map(v=>v.slice(0,200)).slice(0,500):[]};
+ return {days:weekdays.map((_,i)=>mealSlots.map((_,j)=>slug(p.days?.[i]?.[j]))),extras:Array.isArray(p.extras)?[...new Set(p.extras.map(slug).filter(Boolean))].slice(0,recipes.length):[],manual:Array.isArray(p.manual)?[...new Set(p.manual.filter((v):v is string=>typeof v==="string").map(v=>v.trim().slice(0,100)).filter(Boolean))].slice(0,100):[],checked:Array.isArray(p.checked)?p.checked.filter((v):v is string=>typeof v==="string").map(v=>v.slice(0,200)).slice(0,500):[]};
 }
 export function getShoppingList(p:KitchenPlan){
  const list=new Map<string,{key:string;label:string;uses:number;manual:boolean}>();
