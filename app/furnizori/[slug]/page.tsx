@@ -34,7 +34,7 @@ function ActivityDetails({ entry, animus }: { entry: CatalogActivity; animus: bo
   const source = safeExternalUrl(entry.source_url);
   const phone = entry.contact_phone?.replace(/[^+0-9]/g, "");
   const ageKnown = entry.min_age_months !== null && entry.max_age_months !== null && !(entry.min_age_months === 0 && entry.max_age_months === 216);
-  return <article className="activity-card" style={{padding:18}}>
+  return <article id={"activity-"+entry.slug} className="activity-card" style={{padding:18,scrollMarginTop:180}}>
     <h3 style={{marginTop:0}}>{entry.activity_title}</h3>
     {entry.description && <p>{entry.description}</p>}
     <dl style={{display:"grid",gap:6,margin:"14px 0"}}>

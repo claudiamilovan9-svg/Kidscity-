@@ -3,16 +3,18 @@ import {useEffect,useState} from "react";
 import {createClient} from "@supabase/supabase-js";
 import {cinemaScreenings} from "@/lib/cinema-screenings";
 import {places} from "@/lib/weekend-places";
-import Link from "next/link";
-import {catalogMatches} from "@/lib/catalog-search";
+import {catalogMatches,cleanCatalogTerm,bucharestDayKey,eventDetailHref,eventAgeMatch,eventWithinBudget,freeCatalogLabel} from "@/lib/catalog-search";
+import {providerSlug} from "@/lib/provider-slug";
+
 type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
-type Hit={id:string;title:string;detail:string;href:string;external?:string};
+type Hit={id:string;title:string;detail:string;href:string;external?:string;externalLabel?:string;rank:number;time?:number;group?:string};
+type Group={name:string;hits:Hit[];error:boolean};
 const safeUrl=(v:unknown)=>{try{const u=new URL(String(v??""));return ["https:","http:"].includes(u.protocol)?u.href:undefined;}catch{return undefined;}};
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const day=(d:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bucharest",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-const freeLabel=(s:string)=>/^(gratuit[ae]?|intrare libera|acces liber|0\s*(lei|ron))\s*[.!]?$/.test(norm(s).trim());
+const day=bucharestDayKey;
+const dateTime=(d:Date)=>new Intl.DateTimeFormat("ro-RO",{timeZone:"Europe/Bucharest",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(d);
 
-// Only public catalog data is cached, in this browser tab's memory.
+// Only public catalog data is cached in this browser tab.
 function cached<T extends {error:unknown}>(load:()=>PromiseLike<T>,ttl:number){
  let value:T|undefined,expires=0,pending:Promise<T>|undefined;
  return ():Promise<T>=>{
@@ -26,12 +28,21 @@ function cached<T extends {error:unknown}>(load:()=>PromiseLike<T>,ttl:number){
  };
 }
 const client=createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co", "sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r", { auth: { persistSession: false, autoRefreshToken: false } });
-const loadActivities=cached(()=>client.from("activity_catalog_entries").select("id,activity_title,description,provider_name,address,provider_website,source_url,min_age_months,max_age_months,price_min_amount,price_max_amount,price_label,category:categories(name),location:localities(name)").eq("is_visible",true).neq("listing_status","closed").order("id").limit(1000),120000);
-const loadEvents=cached(()=>client.from("kidscity_events").select("id,title,organizer,locality,venue,category,starts_at,age_label,price_label,description,source_url,ticket_url").in("verification_status",["verified","pending"]).gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at").limit(1000),60000);
+const loadActivities=cached(()=>client.from("activity_catalog_entries").select("id,slug,activity_title,description,provider_name,address,provider_website,source_url,min_age_months,max_age_months,price_min_amount,price_max_amount,price_label,category:categories(name),location:localities(name)").eq("is_visible",true).neq("listing_status","closed").order("id").limit(1000),120000);
+const loadEvents=cached(()=>client.from("kidscity_events").select("id,title,organizer,locality,venue,category,starts_at,ends_at,age_label,price_label,description,source_url,ticket_url,verification_status").in("verification_status",["verified","pending"]).gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at").limit(1000),60000);
+const pageSize=6;
+const names=["Cursuri și activități","Evenimente","Cinema","Weekend în familie"];
+const groupDescriptions=["Activități regulate; verifică programul înainte de vizită.","Evenimente datate, cu acces direct la detalii.","Alege o proiecție și verifică biletele.","Idei de excursii; verifică programul."];
+function variedFirst(hits:Hit[]){
+ const categories=new Set<string>(),first:Hit[]=[],rest:Hit[]=[];
+ for(const h of hits){const key=h.group??h.id;if(categories.has(key))rest.push(h);else{categories.add(key);first.push(h);}}
+ return [...first,...rest];
+}
 
 export default function BusolaResults({criteria:c}:{criteria:Criteria}){
-const [groups,setGroups]=useState<{name:string;hits:Hit[];error?:boolean}[]|null>(null);
-useEffect(()=>{let active=true;const run=async()=>{
+const [groups,setGroups]=useState<Group[]|null>(null);
+const [limits,setLimits]=useState<Record<string,number>>({});
+useEffect(()=>{let active=true;setGroups(null);setLimits({});const run=async()=>{
 const now=new Date();const today=day(now);const base=new Date(today+"T12:00:00Z");const dates:string[]=[];
 if(c.period==="today")dates.push(today);
 if(c.period==="tomorrow"){base.setUTCDate(base.getUTCDate()+1);dates.push(day(base));}
@@ -41,22 +52,84 @@ const playgroundText=/\b(?:loc(?:uri)?\s+(?:de\s+)?joaca|spati(?:u|i)\s+(?:de\s+
 const query=norm(c.term);
 const rest=query.replace(playground," ").trim();
 const wantsPlayground=rest!==query.trim();
+const wantsCinema=/^(cinema|film|filme)$/.test(cleanCatalogTerm(rest));
+const isGeneral=!cleanCatalogTerm(rest)&&!wantsPlayground;
+const age=c.age!==undefined&&c.age!==""?Number(c.age):undefined;
+const budget=c.budget!==undefined&&c.budget!==""?Number(c.budget):undefined;
 const matches=(s:string,ignore:string[]=[])=>{
  const hay=norm(s);
  if(wantsPlayground&&!playgroundText.test(hay))return false;
  return catalogMatches(hay,rest.split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!ignore.includes(w)).join(" "));
 };
-const href=(name:string)=>c.links.find(l=>l.name===name)?.href??"/";
-const names=["Cursuri și activități","Evenimente","Cinema","Weekend în familie"];
+const groupHref=(name:string)=>c.links.find(l=>l.name===name)?.href??"/";
 const out=names.map(name=>({name,hits:[] as Hit[],error:false}));
-const [ar,er]=await Promise.all([loadActivities(),loadEvents()]);
+const results=await Promise.allSettled([loadActivities(),loadEvents()]);
+const ar=results[0].status==="fulfilled"?results[0].value:null;
+const er=results[1].status==="fulfilled"?results[1].value:null;
 const nameOf=(v:unknown)=>{const x=Array.isArray(v)?v[0]:v;return x&&typeof x==="object"&&"name" in x?String(x.name):"";};
-out[0].error=!!ar.error;out[1].error=!!er.error;out[2].error=!!er.error;
-for(const a of ar.data??[]){const loc=nameOf(a.location);if(c.period||!matches([a.activity_title,a.description,a.provider_name,nameOf(a.category)].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;if(c.age!==undefined&&(!(a.min_age_months===0&&a.max_age_months===216)&&(a.min_age_months>Number(c.age)*12+11||a.max_age_months<Number(c.age)*12)))continue;if(c.free&&!((a.price_min_amount===0&&a.price_max_amount===0)||freeLabel(a.price_label??"")))continue;if(c.budget&&(a.price_max_amount===null||Number(a.price_max_amount)>Number(c.budget)))continue;out[0].hits.push({id:a.id,title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label,c.age!==undefined&&a.min_age_months===0&&a.max_age_months===216?"Vârsta: confirmă la organizator":""].filter(Boolean).join(" · "),href:href(names[0]),external:safeUrl(a.provider_website)||safeUrl(a.source_url)});}
-const seen=new Set<string>();for(const e of [...(er.data??[]),...cinemaScreenings]){const d=new Date(e.starts_at);if(day(d)<today||dates.length&&!dates.includes(day(d))||c.town&&norm(e.locality??"")!==norm(c.town))continue;const cinema=norm(e.category??"").includes("cinema");if(!matches([e.title,e.organizer,e.venue,e.category,e.description].join(" "),cinema?["film","filme","cinema"]:[]))continue;if(c.free&&!freeLabel(e.price_label??""))continue;if(c.budget&&!freeLabel(e.price_label??"")&&!/^\d+\s*lei$/.test(e.price_label??""))continue;if(c.budget&&!freeLabel(e.price_label??"")&&Number(parseInt(e.price_label??""))>Number(c.budget))continue;if(c.age!==undefined){const m=(e.age_label??"").match(/^(\d+)\s*[-–]\s*(\d+)\s*ani$/);const label=norm(e.age_label??"");const min=label.match(/^(\d+)\s*\+/);if(m&&(Number(c.age)<Number(m[1])||Number(c.age)>Number(m[2])))continue;if(min&&Number(c.age)<Number(min[1]))continue;if(!m&&!min&&!/famil|toate varstele|orice varsta/.test(label)&&label&&/\d/.test(label))continue;}const key=norm(e.title)+"|"+d.toISOString()+"|"+norm(e.venue??"");if(seen.has(key))continue;seen.add(key);out[cinema?2:1].hits.push({id:e.id,title:e.title,detail:[d.toLocaleString("ro-RO",{timeZone:"Europe/Bucharest",dateStyle:"short",timeStyle:"short"}),e.venue,e.price_label,c.age!==undefined&&!e.age_label?"Vârsta: confirmă la organizator":e.age_label].filter(Boolean).join(" · "),href:href(names[cinema?2:1]),external:safeUrl("ticket_url" in e?e.ticket_url:undefined)||safeUrl("source_url" in e?e.source_url:undefined)});}
-if(!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.period==="weekend"))for(const p of places){if(matches([p.name,p.town,p.country,p.type,p.description].join(" "),["excursii","familie"]))out[3].hits.push({id:p.name,title:p.name,detail:p.town+" · "+p.country+" · Confirmă programul",href:href(names[3])});}
-if(active)setGroups(out);
+out[0].error=!ar||!!ar.error;out[1].error=!er||!!er.error;out[2].error=!er||!!er.error;
+if(!wantsCinema&&!c.period)for(const a of ar?.data??[]){
+ const loc=nameOf(a.location),category=nameOf(a.category);
+ if(!matches([a.activity_title,a.description,a.provider_name,category].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;
+ const ageKnown=a.min_age_months!=null&&a.max_age_months!=null&&!(a.min_age_months===0&&a.max_age_months===216);
+ if(age!==undefined&&ageKnown&&(a.min_age_months>age*12+11||a.max_age_months<age*12))continue;
+ if(c.free&&!((a.price_min_amount===0&&a.price_max_amount===0)||freeCatalogLabel(a.price_label??"")))continue;
+ if(budget!==undefined&&(a.price_max_amount==null||Number(a.price_max_amount)>budget)&&!freeCatalogLabel(a.price_label??""))continue;
+ const label=ageKnown?Math.floor(a.min_age_months/12)+"–"+Math.floor(a.max_age_months/12)+" ani":"Vârsta: confirmă la organizator";
+ const href="/furnizori/"+providerSlug(a.provider_name)+"#"+encodeURIComponent("activity-"+a.slug);
+ out[0].hits.push({id:String(a.id),title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label||"Preț de confirmat",label].filter(Boolean).join(" · "),href,external:safeUrl(a.provider_website)||safeUrl(a.source_url),externalLabel:"Organizator ↗",rank:(age!==undefined&&ageKnown?4:0)+(a.price_label?1:0),group:category||a.provider_name});
+}
+out[0].hits.sort((a,b)=>b.rank-a.rank||a.title.localeCompare(b.title,"ro"));
+if(isGeneral)out[0].hits=variedFirst(out[0].hits);
+const seen=new Set<string>();
+for(const e of [...(er?.data??[]),...cinemaScreenings]){
+ const d=new Date(e.starts_at);if(!Number.isFinite(d.getTime()))continue;
+ const date=day(d);
+ if(date<today||(dates.length&&!dates.includes(date))||(c.town&&norm(e.locality??"")!==norm(c.town)))continue;
+ // For open-ended suggestions show future sessions, not sessions already ended.
+ if(!dates.length&&d<now&&(!e.ends_at||new Date(e.ends_at)<=now))continue;
+ const cinema=norm(e.category??"").includes("cinema");
+ if(wantsCinema&&!cinema)continue;
+ if(!matches([e.title,e.organizer,e.venue,e.category,e.description].join(" "),cinema?["film","filme","cinema"]:[]))continue;
+ if(c.free&&!freeCatalogLabel(e.price_label??""))continue;
+ if(budget!==undefined&&!eventWithinBudget(e.price_label??"",budget))continue;
+ const ageFit=age!==undefined?eventAgeMatch(e.age_label??"",age):"unknown";
+ if(ageFit==="no")continue;
+ const key=norm(e.title)+"|"+d.toISOString()+"|"+norm(e.venue??"");if(seen.has(key))continue;seen.add(key);
+ const external=safeUrl(e.ticket_url)||safeUrl(e.source_url);
+ const pending="verification_status" in e&&e.verification_status==="pending";
+ const ageText=age!==undefined&&ageFit==="unknown"?"Vârsta: confirmă la organizator":e.age_label;
+ out[cinema?2:1].hits.push({id:String(e.id),title:e.title,detail:[dateTime(d),e.venue||e.organizer,e.locality,e.price_label||"Preț de confirmat",ageText,pending?"Program de reconfirmat":""].filter(Boolean).join(" · "),href:eventDetailHref(String(e.id),date,cinema),external,externalLabel:e.ticket_url?"Bilete / rezervare ↗":"Organizator ↗",rank:(ageFit==="yes"?4:0)+(pending?0:1),time:d.getTime()});
+}
+for(const i of [1,2])out[i].hits.sort((a,b)=>b.rank-a.rank||(a.time??0)-(b.time??0));
+if(!wantsCinema&&!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.period==="weekend"))for(const p of places){
+ if(matches([p.name,p.town,p.country,p.type,p.description].join(" "),["excursii","familie"]))out[3].hits.push({id:p.name,title:p.name,detail:p.town+" · "+p.country+" · Confirmă programul",href:groupHref(names[3]),external:safeUrl(p.booking)||safeUrl(p.url),externalLabel:"Informații / rezervare ↗",rank:0});
+}
+if(active)setGroups((wantsCinema?[out[2]]:isGeneral||c.period?[out[1],out[2],out[0],out[3]]:out).filter(g=>g.hits.length||g.error&&!(g.name===names[0]&&c.period)));
 };run().catch(()=>{if(active)setGroups([{name:"Căutare",hits:[],error:true}]);});return()=>{active=false;};},[c]);
 if(!groups)return <p role="status">Căutăm în KidsCity…</p>;
-return <div style={{display:"grid",gap:12,marginTop:12}}>{!groups.some(g=>g.hits.length||g.error)&&<p>Nu am găsit rezultate. Încearcă un termen mai general sau schimbă localitatea.</p>}{groups.filter(g=>g.hits.length||g.error).map(g=><section key={g.name} style={{background:"white",borderRadius:14,padding:12,minWidth:0}}><h3 style={{margin:"0 0 8px",fontSize:17}}>{g.name} · {g.hits.length}</h3>{g.error&&<p role="status">O parte din rezultate nu a putut fi încărcată.</p>}{!g.hits.length&&!g.error&&<p>Nu am găsit rezultate cu aceste criterii.</p>}{g.hits.slice(0,4).map(h=><article key={h.id} style={{padding:"8px 0",borderTop:"1px solid #eee9ff"}}><strong>{h.title}</strong><p style={{fontSize:13,margin:"4px 0"}}>{h.detail}</p>{h.external?<a href={h.external} target="_blank" rel="noopener noreferrer">Vezi pagina sursă ↗</a>:<Link href={h.href}>Vezi în KidsCity →</Link>}</article>)}{g.hits.length>4&&<Link href={c.links.find(l=>l.name===g.name)?.href??"/"}>Vezi mai multe →</Link>}</section>)}<small>Evenimentele fără vârstă precizată pot apărea cu mențiunea de confirmare; tarifele necunoscute sunt excluse dacă ai stabilit un buget. Confirmă programul la organizator.</small></div>;
+const total=groups.reduce((n,g)=>n+g.hits.length,0);
+return <div style={{display:"grid",gap:12,marginTop:12}}>
+ {total>0&&<p style={{margin:0,fontWeight:750,color:"#493799"}}>{total} rezultate în catalog</p>}
+ {!total&&!groups.some(g=>g.error)&&<div style={{background:"white",padding:12,borderRadius:12}}><strong>Nu am găsit rezultate cu aceste filtre.</strong><p>Încearcă o altă dată, localitate sau un termen mai general.</p><a href="/evenimente">Vezi calendarul complet →</a></div>}
+ {groups.map(g=>{
+  const limit=limits[g.name]??pageSize;
+  return <section key={g.name} style={{background:"white",borderRadius:14,padding:12,minWidth:0}}>
+   <h3 style={{margin:"0 0 4px",fontSize:17}}>{g.name} · {g.hits.length}</h3>
+   {g.hits.length>0&&<p style={{fontSize:12,color:"#62596e",margin:"0 0 8px"}}>{groupDescriptions[names.indexOf(g.name)]}</p>}
+   {g.error&&<p role="status">O parte din rezultate nu a putut fi încărcată. <a href={c.links.find(l=>l.name===g.name)?.href??"/evenimente"}>Deschide catalogul →</a></p>}
+   {g.hits.slice(0,limit).map(h=><article key={h.id} style={{padding:"12px 0",borderTop:"1px solid #eee9ff"}}>
+    <a href={h.href} style={{fontSize:15,fontWeight:800,color:"#352878",textDecoration:"none",display:"block"}}>{h.title} →</a>
+    <p style={{fontSize:13,margin:"5px 0 9px",lineHeight:1.5}}>{h.detail}</p>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center"}}>
+     <a href={h.href} style={{display:"inline-block",background:"#f0ebff",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:750,color:"#493799",textDecoration:"none"}}>Detalii în KidsCity →</a>
+     {h.external&&<a href={h.external} target="_blank" rel="noopener noreferrer" style={{fontSize:13,fontWeight:700,color:"#493799"}}>{h.externalLabel}</a>}
+    </div>
+   </article>)}
+   {g.hits.length>limit&&<button type="button" onClick={()=>setLimits(old=>({...old,[g.name]:limit+pageSize}))} style={{border:"1px solid #ded6f4",background:"#f7f4ff",color:"#493799",fontWeight:700,padding:10,borderRadius:10,width:"100%"}}>Mai arată {Math.min(pageSize,g.hits.length-limit)} rezultate · {g.hits.length-limit} rămase</button>}
+   {g.hits.length>0&&<a href={c.links.find(l=>l.name===g.name)?.href??"/"} style={{display:"block",paddingTop:10,fontSize:13,color:"#493799"}}>Deschide lista completă →</a>}
+  </section>;
+ })}
+ {total>0&&<small>Vârsta și prețul neprecizate trebuie confirmate la organizator. Opțiunile cu tarife neclare nu sunt incluse când ai ales un buget.</small>}
+ </div>;
 }

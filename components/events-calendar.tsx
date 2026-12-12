@@ -1,7 +1,8 @@
 "use client";
 import LocalText from "@/components/local-text";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { bucharestDayKey, validDayKey, cleanCatalogTerm, catalogMatches, eventAgeMatch, eventWithinBudget } from "@/lib/catalog-search";
 import Link from "next/link";
 import { cinemaScreenings } from "@/lib/cinema-screenings";
 import { createClient } from "@supabase/supabase-js";
@@ -13,7 +14,7 @@ type EventItem = {
   price_label: string | null; description: string | null; source_url: string; ticket_url: string | null;
 };
 const zone = "Europe/Bucharest";
-const dayKey = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+const dayKey = bucharestDayKey;
 const localTime = (iso: string) => new Intl.DateTimeFormat("ro-RO", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const todayKey = () => dayKey(new Date());
 const monthTitle = (year: number, month: number) => new Intl.DateTimeFormat("ro-RO", { month: "long", year: "numeric" }).format(new Date(Date.UTC(year, month, 1)));
@@ -37,7 +38,7 @@ function FilmCards({items}:{items:EventItem[]}) {
  for(const event of screenings){const key=event.venue??event.organizer;venues.set(key,[...(venues.get(key)??[]),event]);}
  return <article key={title} style={{background:"white",border:"1px solid #e9e3ed",borderRadius:17,padding:16}}>
  <div style={{display:"flex",gap:16,alignItems:"flex-start"}}><FilmPoster title={title}/><div style={{minWidth:0}}><h3 style={{margin:"4px 0 8px"}}>{title}</h3><p>{Array.from(new Set(screenings.map(e=>e.age_label).filter(Boolean))).join(" · ")}</p>{approvedPosters[title]&&<small>{approvedPosters[title].credit}</small>}</div></div>
- {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}><LocalText>Vezi bilete ↗</LocalText></a></section>)}
+ {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id} id={"event-"+e.id} style={{scrollMarginTop:180}}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}><LocalText>Vezi bilete ↗</LocalText></a></section>)}
  </article>})}</div>;
 }
 
@@ -69,6 +70,10 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [month, setMonth] = useState(christmasOnly ? 11 : Number(today.slice(5, 7)) - 1);
   const [smartQuery,setSmartQuery]=useState("");
+  const [ageFilter,setAgeFilter]=useState("");
+  const [budgetFilter,setBudgetFilter]=useState("");
+  const [focusEvent,setFocusEvent]=useState("");
+  const focusedEvent=useRef("");
   const [locality, setLocality] = useState("");
   const [freeOnly, setFreeOnly] = useState(false);
   const [weekendOnly, setWeekendOnly] = useState(false);
@@ -96,31 +101,50 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     load();
     return () => { mounted = false; };
   }, [year, month]);
-  useEffect(()=>{if(compact || christmasOnly || lockedFree)return;const p=new URLSearchParams(window.location.search);setSmartQuery(p.get("q")??"");setLocality(p.get("locality")??"");setFreeOnly(p.get("free")==="1");const period=p.get("period");const d=new Date(today+"T12:00:00Z");if(period==="tomorrow")d.setUTCDate(d.getUTCDate()+1);if(period==="weekend"){const w=d.getUTCDay();d.setUTCDate(d.getUTCDate()+(w===0?-1:(6-w+7)%7));setWeekendOnly(true);}if(period==="tomorrow"||period==="weekend"||period==="today"){const k=dayKey(d);setSelected(k);setYear(Number(k.slice(0,4)));setMonth(Number(k.slice(5,7))-1);}},[compact,christmasOnly,lockedFree,today]);
+  useEffect(()=>{
+    if(compact || christmasOnly || lockedFree)return;
+    const p=new URLSearchParams(window.location.search);
+    setSmartQuery(cleanCatalogTerm(p.get("q")??""));
+    setLocality(p.get("locality")??"");
+    setFreeOnly(p.get("free")==="1");
+    const age=p.get("exactAge"),budget=p.get("maxPrice");
+    setAgeFilter(age&&/^\d{1,2}$/.test(age)&&Number(age)<=18?age:"");
+    setBudgetFilter(budget&&/^\d+(?:\.\d+)?$/.test(budget)?budget:"");
+    const eventId=p.get("event");if(eventId)setFocusEvent(eventId);
+    const date=p.get("date");
+    if(validDayKey(date)){setSelected(date);setYear(Number(date.slice(0,4)));setMonth(Number(date.slice(5,7))-1);return;}
+    const period=p.get("period");const d=new Date(today+"T12:00:00Z");
+    if(period==="tomorrow")d.setUTCDate(d.getUTCDate()+1);
+    if(period==="weekend"){const w=d.getUTCDay();d.setUTCDate(d.getUTCDate()+(w===0?-1:(6-w+7)%7));setWeekendOnly(true);}
+    if(period==="tomorrow"||period==="weekend"||period==="today"){const k=dayKey(d);setSelected(k);setYear(Number(k.slice(0,4)));setMonth(Number(k.slice(5,7))-1);}
+  },[compact,christmasOnly,lockedFree,today]);
   const visible = useMemo(() => {
     const combined: EventItem[] = cinemaOnly ? [...events, ...cinemaScreenings] : events;
     const seen = new Set<string>();
     return combined.filter(event => {
       if (christmasOnly && !/craciun|christmas|mos nicolae|sfantul nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci|nuielusa|advent/i.test(`${event.title} ${event.category} ${event.description ?? ""} ${event.source_url}`.replace(/[-_]/g, " ").normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
       const norm=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-      if(smartQuery && !norm(smartQuery).split(/\s+/).filter(w=>w && !["cinema","film","filme"].includes(w)).every(w=>norm([event.title,event.category,event.description,event.venue,event.organizer].join(" ")).includes(w)))return false;
-      if (locality && event.locality !== locality) return false;
+      const query=smartQuery.split(/\s+/).filter(w=>w && !(cinemaOnly&&["cinema","film","filme"].includes(w))).join(" ");
+      if(query && !catalogMatches([event.title,event.category,event.description,event.venue,event.organizer].join(" "),query))return false;
+      if (locality && norm(event.locality) !== norm(locality)) return false;
+      if (ageFilter && eventAgeMatch(event.age_label??"",Number(ageFilter))==="no") return false;
+      if (budgetFilter && !eventWithinBudget(event.price_label??"",Number(budgetFilter))) return false;
       if ((freeOnly || lockedFree) && !/^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\b/i.test((event.price_label ?? "").trim())) return false;
       if (cinemaOnly && !event.category.toLocaleLowerCase("ro-RO").includes("cinema")) return false;
-      const key = `${event.title.toLocaleLowerCase("ro-RO")}|${event.starts_at.slice(0, 16)}|${event.venue ?? ""}`;
+      const key = `${norm(event.title)}|${new Date(event.starts_at).getTime()}|${norm(event.venue ?? "")}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     }).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery]);
+  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery, ageFilter, budgetFilter]);
   const days = useMemo(() => {
     const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     return [...Array(mondayOffset(year, month)).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
   }, [year, month]);
   const dateOf = (day: number) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  const onDay = (key: string) => { setWeekendOnly(false); setSelected(key); setYear(Number(key.slice(0, 4))); setMonth(Number(key.slice(5, 7)) - 1); };
+  const onDay = (key: string) => { setFocusEvent(""); setWeekendOnly(false); setSelected(key); setYear(Number(key.slice(0, 4))); setMonth(Number(key.slice(5, 7)) - 1); };
   const shiftMonth = (delta: number) => {
-    setWeekendOnly(false);
+    setFocusEvent(""); setWeekendOnly(false);
     const date = new Date(Date.UTC(year, month + delta, 1));
     const y = date.getUTCFullYear(), m = date.getUTCMonth();
     setYear(y); setMonth(m); setSelected(`${y}-${String(m + 1).padStart(2, "0")}-01`);
@@ -132,6 +156,13 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const selectedEvents = visible.filter(event => { const key=dayKey(new Date(event.starts_at)); return weekendOnly ? key===dayKey(saturday)||key===sundayKey : key===selected; });
   const eventsByDay = new Map<string,number>(); for(const event of visible){const key=dayKey(new Date(event.starts_at));eventsByDay.set(key,(eventsByDay.get(key)??0)+1);}
   const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, christmasOnly ? undefined : 12);
+  const filtered=!!(smartQuery||locality||freeOnly||ageFilter||budgetFilter);
+  const clearFilters=()=>{setSmartQuery("");setLocality("");setFreeOnly(false);setAgeFilter("");setBudgetFilter("");};
+  useEffect(()=>{
+    if(loading||!focusEvent||focusedEvent.current===focusEvent||!selectedEvents.some(event=>event.id===focusEvent))return;
+    const element=document.getElementById("event-"+focusEvent);
+    if(element){focusedEvent.current=focusEvent;element.scrollIntoView({block:"start",behavior:"smooth"});}
+  },[loading,focusEvent,selectedEvents]);
   return (
     <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: "32px auto", padding: "24px 18px" }}>
       <div className="section-heading">
@@ -144,6 +175,8 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}><LocalText>Mâine</LocalText></button>
         <button className="filter-reset" onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
         {!lockedFree && <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
+        {(ageFilter||budgetFilter)&&<div style={{gridColumn:"1 / -1",fontSize:13,color:"#493799"}}>Filtre Kiki: {ageFilter?ageFilter+" ani":""}{ageFilter&&budgetFilter?" · ":""}{budgetFilter?"până la "+budgetFilter+" lei":""}</div>}
+        {filtered&&<button type="button" className="filter-reset" style={{gridColumn:"1 / -1"}} onClick={clearFilters}>Vezi toate evenimentele · elimină filtrele ×</button>}
         <label style={{ gridColumn:"1 / -1", display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option></select></label>
       </div>
       {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}><LocalText>＋ Propune un eveniment</LocalText></a>}
@@ -155,21 +188,22 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5, textAlign: "center" }}>
           {["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(d => <span key={d} style={{ fontSize: 12, color: "#7a718c" }}>{d}</span>)}
-          {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => { setWeekendOnly(false); setSelected(dateOf(d)); }} aria-pressed={selected === dateOf(d)} aria-label={dateOf(d)+": "+(eventsByDay.get(dateOf(d))??0)+" evenimente"} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : i%7>=5?"#f0eafa":"white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}><span style={{display:"block"}}>{d}</span>{eventsByDay.has(dateOf(d)) && <span style={{display:"block",fontSize:10,lineHeight:1.2}}>{eventsByDay.get(dateOf(d))}</span>}</button>)}
+          {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => onDay(dateOf(d))} aria-pressed={selected === dateOf(d)} aria-label={dateOf(d)+": "+(eventsByDay.get(dateOf(d))??0)+" evenimente"} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : i%7>=5?"#f0eafa":"white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}><span style={{display:"block"}}>{d}</span>{eventsByDay.has(dateOf(d)) && <span style={{display:"block",fontSize:10,lineHeight:1.2}}>{eventsByDay.get(dateOf(d))}</span>}</button>)}
         </div>
       </div>
       <div style={{ marginTop: 20 }}>
         <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
-        {loading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : error && selectedEvents.length === 0 ? <p role="alert">Nu am putut încărca evenimentele: {error}</p> : selectedEvents.length === 0 ? <p><LocalText>Nu avem evenimente listate pentru această zi și localitate. Încearcă o altă dată.</LocalText></p> :
+        {!loading&&!error&&selectedEvents.length>0&&<p style={{fontWeight:700,color:"#5843a8",margin:"0 0 12px"}}>{selectedEvents.length} {selectedEvents.length===1?"eveniment":"evenimente"} în listă</p>}
+        {loading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : error && selectedEvents.length === 0 ? <p role="alert">Nu am putut încărca evenimentele: {error}</p> : selectedEvents.length === 0 ? <div><p>{filtered?"Nu am găsit evenimente cu filtrele selectate pentru această zi.":"Nu avem evenimente listate pentru această zi. Încearcă o altă dată."}</p>{filtered&&<button type="button" className="filter-reset" onClick={clearFilters}>Arată toate evenimentele din ziua aceasta</button>}{upcoming.length>0&&<button type="button" className="filter-reset" onClick={()=>onDay(dayKey(new Date(upcoming[0].starts_at)))}>Următoarea zi cu evenimente →</button>}</div> :
           cinemaOnly ? <FilmCards items={selectedEvents}/> : <div style={{ display: "grid", gap: 12 }}>
-            {selectedEvents.map(event => <article key={event.id} style={{ background: "white", border: "1px solid #e9e3ed", borderRadius: 17, padding: 17 }}>
+            {selectedEvents.map(event => <article key={event.id} id={"event-"+event.id} style={{ background: "white", border: focusEvent===event.id?"2px solid #7356d5":"1px solid #e9e3ed", scrollMarginTop:180, borderRadius: 17, padding: 17 }}>
               <span style={{ color: "#7557d5", fontWeight: 700 }}>{weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{localTime(event.starts_at)} · {event.category}</span>
               <h3 style={{ margin: "8px 0" }}>{event.title}</h3>
               <p>{event.organizer}</p>
               <p style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={16}/>{event.venue ? `${event.venue}, ` : ""}{event.locality}</p>
               <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>
               {event.description && <p>{event.description}</p>}
-              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7356d5", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>Verifică la organizator <ExternalLink size={15}/></a><ShareEvent event={event}/><AddToCalendar event={event}/>
+              {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7356d5", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>Verifică la organizator <ExternalLink size={15}/></a><ShareEvent event={event}/><AddToCalendar event={event}/>
             </article>)}
           </div>}
       </div>
@@ -183,7 +217,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
               <p>{event.organizer} · {event.locality}{event.venue ? ` · ${event.venue}` : ""}</p>
               {event.description && <p>{event.description}</p>}
               {(event.age_label || event.price_label) && <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>}
-              <a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}><LocalText>Sursa organizatorului ↗</LocalText></a><ShareEvent event={event}/><AddToCalendar event={event}/>
+              {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}><LocalText>Sursa organizatorului ↗</LocalText></a><ShareEvent event={event}/><AddToCalendar event={event}/>
             </article>)}
           </div>}
       </div>
