@@ -1,7 +1,7 @@
 "use client";
 import LocalText from "@/components/local-text";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { bucharestDayKey, validDayKey, cleanCatalogTerm, catalogMatches, eventAgeMatch, eventWithinBudget } from "@/lib/catalog-search";
 import Link from "next/link";
 import { cinemaScreenings } from "@/lib/cinema-screenings";
@@ -64,7 +64,7 @@ function ShareEvent({event}:{event:EventItem}) {
  return <a href={"https://wa.me/?text="+encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",margin:"8px 0 0 12px",color:"#276749",fontWeight:700}}><LocalText>Distribuie pe WhatsApp</LocalText></a>;
 }
 
-export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean }) {
+export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false, streamlined = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean; streamlined?: boolean }) {
   const [today] = useState(todayKey);
   const [selected, setSelected] = useState(christmasOnly && today < `${today.slice(0,4)}-12-01` ? `${today.slice(0,4)}-12-01` : today);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -163,23 +163,25 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     const element=document.getElementById("event-"+focusEvent);
     if(element){focusedEvent.current=focusEvent;element.scrollIntoView({block:"start",behavior:"smooth"});}
   },[loading,focusEvent,selectedEvents]);
+  const quickFilterStyle: CSSProperties|undefined = streamlined ? {gridColumn:"auto",minWidth:0,width:"100%",whiteSpace:"normal",padding:"0 4px",fontSize:12} : undefined;
+  const proposeEvent = <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}><LocalText>＋ Propune un eveniment</LocalText></a>;
   return (
-    <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: "32px auto", padding: "24px 18px" }}>
-      <div className="section-heading">
-        <div><span className="eyebrow">KIDSCITY · ÎN ORAȘUL TĂU</span><h2>{compact ? <>Ce facem <span>cu cei mici?</span></> : <>{christmasOnly ? <>Magia <span>Crăciunului</span></> : cinemaOnly ? <>Cinema <span>pentru copii</span></> : <>Evenimente <span>în oraș</span></>}</>}</h2><p>{compact ? "Evenimente în oraș · Timișoara, Dumbrăvița și împrejurimi. Alege o zi și descoperă ce se întâmplă." : (cinemaOnly ? "Proiecții pentru copii în Timișoara și împrejurimi. Afișăm doar programările confirmate." : "Calendarul evenimentelor pentru copii din Timișoara, Dumbrăvița și împrejurimi, cu surse publice verificate.")}</p></div>
+    <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: streamlined ? "0 auto" : "32px auto", padding: streamlined ? "18px 16px 26px" : "24px 18px" }}>
+      <div className="section-heading" style={streamlined?{marginBottom:12}:undefined}>
+        <div><span className="eyebrow">KIDSCITY · ÎN ORAȘUL TĂU</span><h2 style={streamlined?{margin:"6px 0"}:undefined}>{compact ? <>Ce facem <span>cu cei mici?</span></> : <>{christmasOnly ? <>Magia <span>Crăciunului</span></> : cinemaOnly ? <>Cinema <span>pentru copii</span></> : <>Evenimente <span>în oraș</span></>}</>}</h2><p style={streamlined?{margin:"6px 0 0",lineHeight:1.5,fontSize:14}:undefined}>{compact ? "Evenimente în oraș · Timișoara, Dumbrăvița și împrejurimi. Alege o zi și descoperă ce se întâmplă." : (cinemaOnly ? "Proiecții pentru copii în Timișoara și împrejurimi. Afișăm doar programările confirmate." : streamlined ? "Alege o zi și descoperă evenimentele pentru copii din Timișoara și împrejurimi." : "Calendarul evenimentelor pentru copii din Timișoara, Dumbrăvița și împrejurimi, cu surse publice verificate.")}</p></div>
         {compact && <Link className="text-link" href="/evenimente">Calendar complet <ArrowRight size={16}/></Link>}
       </div>
-      {!cinemaOnly && !christmasOnly && <Link href="/evenimente-speciale" className="text-link">🎄 Evenimente speciale – Magia Crăciunului <ArrowRight size={16}/></Link>}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 9, margin: "18px 0" }}>
-        {smartQuery && <button style={{gridColumn:"1 / -1",minWidth:0}} className="filter-reset" onClick={()=>setSmartQuery("")}>Căutare: {smartQuery} ×</button>}<button className="filter-reset" onClick={() => onDay(today)}>Astăzi</button>
-        <button className="filter-reset" onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}><LocalText>Mâine</LocalText></button>
-        <button className="filter-reset" onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
-        {!lockedFree && <button className="filter-reset" aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
+      {!streamlined && !cinemaOnly && !christmasOnly && <Link href="/evenimente-speciale" className="text-link">🎄 Evenimente speciale – Magia Crăciunului <ArrowRight size={16}/></Link>}
+      <div style={{ display: "grid", gridTemplateColumns: streamlined?"repeat(4, minmax(0, 1fr))":"repeat(2, minmax(0, 1fr))", gap: streamlined?6:9, margin: streamlined?"12px 0":"18px 0" }}>
+        {smartQuery && <button style={{gridColumn:"1 / -1",minWidth:0}} className="filter-reset" onClick={()=>setSmartQuery("")}>Căutare: {smartQuery} ×</button>}<button className="filter-reset" style={quickFilterStyle} onClick={() => onDay(today)}>Astăzi</button>
+        <button className="filter-reset" style={quickFilterStyle} onClick={() => { const d = new Date(todayDate.getTime() + 86400000); onDay(dayKey(d)); }}><LocalText>Mâine</LocalText></button>
+        <button className="filter-reset" style={quickFilterStyle} onClick={() => { onDay(dayKey(saturday)); setWeekendOnly(true); }}>Weekend</button>
+        {!lockedFree && <button className="filter-reset" style={quickFilterStyle} aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
         {(ageFilter||budgetFilter)&&<div style={{gridColumn:"1 / -1",fontSize:13,color:"#493799"}}>Filtre Kiki: {ageFilter?ageFilter+" ani":""}{ageFilter&&budgetFilter?" · ":""}{budgetFilter?"până la "+budgetFilter+" lei":""}</div>}
         {filtered&&<button type="button" className="filter-reset" style={{gridColumn:"1 / -1"}} onClick={clearFilters}>Vezi toate evenimentele · elimină filtrele ×</button>}
         <label style={{ gridColumn:"1 / -1", display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option></select></label>
       </div>
-      {!cinemaOnly && <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}><LocalText>＋ Propune un eveniment</LocalText></a>}
+      {!streamlined && !cinemaOnly && proposeEvent}
       <div style={{ background: "#fbf5ff", border: "1px solid #eee4f5", borderRadius: 22, padding: 16 }}>
         <div style={{ display: "grid", gridTemplateColumns:"44px minmax(0,1fr) 44px", gridTemplateRows:"auto", width:"100%", minWidth:0, gap:8, alignItems: "center", marginBottom: 12 }}>
           <button aria-label="Luna anterioară" onClick={() => shiftMonth(-1)} style={{gridColumn:1,gridRow:1,width:44,minWidth:0,height:44,padding:0,display:"grid",placeItems:"center",border:"1px solid #e5d9f3",borderRadius:12,background:"white",color:"#7257d8",cursor:"pointer"}}><ArrowLeft size={18}/></button>
@@ -191,6 +193,10 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
           {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => onDay(dateOf(d))} aria-pressed={selected === dateOf(d)} aria-label={dateOf(d)+": "+(eventsByDay.get(dateOf(d))??0)+" evenimente"} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : i%7>=5?"#f0eafa":"white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}><span style={{display:"block"}}>{d}</span>{eventsByDay.has(dateOf(d)) && <span style={{display:"block",fontSize:10,lineHeight:1.2}}>{eventsByDay.get(dateOf(d))}</span>}</button>)}
         </div>
       </div>
+      {streamlined && <nav aria-label="Mai multe evenimente" style={{display:"flex",flexWrap:"wrap",gap:"8px 16px",padding:"12px 0 0",fontSize:13}}>
+        <Link className="text-link" href="/cinema-pentru-copii">🎬 Cinema pentru copii <ArrowRight size={14}/></Link>
+        <Link className="text-link" href="/evenimente-speciale">🎄 Evenimente speciale <ArrowRight size={14}/></Link>
+      </nav>}
       <div style={{ marginTop: 20 }}>
         <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
         {!loading&&!error&&selectedEvents.length>0&&<p style={{fontWeight:700,color:"#5843a8",margin:"0 0 12px"}}>{selectedEvents.length} {selectedEvents.length===1?"eveniment":"evenimente"} în listă</p>}
@@ -221,6 +227,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
             </article>)}
           </div>}
       </div>
+      {streamlined && !cinemaOnly && <div style={{marginTop:20}}>{proposeEvent}</div>}
       <p style={{ marginTop: 14, fontSize: 13, color: "#767181" }}>Afișăm numai evenimente cu sursă și dată verificate. Programul, biletele și disponibilitatea pot suferi modificări: confirmă direct cu organizatorul.</p>
     </section>
   );
