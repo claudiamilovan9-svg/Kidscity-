@@ -1,0 +1,1 @@
+ALTER TABLE public.kidscity_events DROP CONSTRAINT kidscity_events_locality_check, ADD CONSTRAINT kidscity_events_locality_check CHECK (locality IN ('Timișoara','Dumbrăvița','Giroc','Moșnița Nouă','Ghiroda','Murani'));

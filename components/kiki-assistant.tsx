@@ -8,7 +8,7 @@ type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;
 type Reply={text:string;links?:{name:string;href:string}[];criteria?:Criteria};
 type Message={question:string;reply:Reply};
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const towns=["Timișoara","Dumbrăvița","Giroc","Moșnița Nouă","Ghiroda","Chișoda","Giarmata","Săcălaz"];
+const towns=["Timișoara","Dumbrăvița","Giroc","Moșnița Nouă","Ghiroda","Chișoda","Giarmata","Săcălaz","Murani"];
 const examples=["Robotică și IT pentru copii","Ce fac cu un copil de 7 ani?","Ce facem în weekend?","Activități gratuite astăzi","Stomatolog pentru copii","Teste COMPER"];
 const links=(name:string,href:string)=>[{name,href}];
 function answer(question:string,previous?:Criteria):Reply{
