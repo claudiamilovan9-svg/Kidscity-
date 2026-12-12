@@ -53,7 +53,11 @@ const query=norm(c.term);
 const rest=query.replace(playground," ").trim();
 const wantsPlayground=rest!==query.trim();
 const wantsCinema=/^(cinema|film|filme)$/.test(cleanCatalogTerm(rest));
-const isGeneral=!cleanCatalogTerm(rest)&&!wantsPlayground;
+const meaningfulWords=cleanCatalogTerm(rest).split(/\s+/).filter(Boolean);
+const isGeneral=!meaningfulWords.length&&!wantsPlayground;
+// Exact title/provider matches outrank broad category matches (e.g. robotics vs generic STEM).
+const directScore=(text:string)=>{const tokens=norm(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);return meaningfulWords.reduce((n,w)=>n+Number(tokens.some(t=>t===w||(w.length>=5&&t.startsWith(w.slice(0,-1))))),0);};
+const relevance=(title:string,organizer:string,description:string)=>12*directScore(title)+7*directScore(organizer)+2*directScore(description);
 const age=c.age!==undefined&&c.age!==""?Number(c.age):undefined;
 const budget=c.budget!==undefined&&c.budget!==""?Number(c.budget):undefined;
 const matches=(s:string,ignore:string[]=[])=>{
@@ -77,7 +81,7 @@ if(!wantsCinema&&!c.period)for(const a of ar?.data??[]){
  if(budget!==undefined&&(a.price_max_amount==null||Number(a.price_max_amount)>budget)&&!freeCatalogLabel(a.price_label??""))continue;
  const label=ageKnown?Math.floor(a.min_age_months/12)+"–"+Math.floor(a.max_age_months/12)+" ani":"Vârsta: confirmă la organizator";
  const href="/furnizori/"+providerSlug(a.provider_name)+"#"+encodeURIComponent("activity-"+a.slug);
- out[0].hits.push({id:String(a.id),title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label||"Preț de confirmat",label].filter(Boolean).join(" · "),href,external:safeUrl(a.provider_website)||safeUrl(a.source_url),externalLabel:"Organizator ↗",rank:(age!==undefined&&ageKnown?4:0)+(a.price_label?1:0),group:category||a.provider_name});
+ out[0].hits.push({id:String(a.id),title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label||"Preț de confirmat",label].filter(Boolean).join(" · "),href,external:safeUrl(a.provider_website)||safeUrl(a.source_url),externalLabel:"Organizator ↗",rank:relevance(a.activity_title,a.provider_name,a.description??"")+(age!==undefined&&ageKnown?4:0)+(a.price_label?1:0),group:category||a.provider_name});
 }
 out[0].hits.sort((a,b)=>b.rank-a.rank||a.title.localeCompare(b.title,"ro"));
 if(isGeneral)out[0].hits=variedFirst(out[0].hits);
@@ -99,7 +103,7 @@ for(const e of [...(er?.data??[]),...cinemaScreenings]){
  const external=safeUrl(e.ticket_url)||safeUrl(e.source_url);
  const pending="verification_status" in e&&e.verification_status==="pending";
  const ageText=age!==undefined&&ageFit==="unknown"?"Vârsta: confirmă la organizator":e.age_label;
- out[cinema?2:1].hits.push({id:String(e.id),title:e.title,detail:[dateTime(d),e.venue||e.organizer,e.locality,e.price_label||"Preț de confirmat",ageText,pending?"Program de reconfirmat":""].filter(Boolean).join(" · "),href:eventDetailHref(String(e.id),date,cinema),external,externalLabel:e.ticket_url?"Bilete / rezervare ↗":"Organizator ↗",rank:(ageFit==="yes"?4:0)+(pending?0:1),time:d.getTime()});
+ out[cinema?2:1].hits.push({id:String(e.id),title:e.title,detail:[dateTime(d),e.venue||e.organizer,e.locality,e.price_label||"Preț de confirmat",ageText,pending?"Program de reconfirmat":""].filter(Boolean).join(" · "),href:eventDetailHref(String(e.id),date,cinema),external,externalLabel:e.ticket_url?"Bilete / rezervare ↗":"Organizator ↗",rank:relevance(e.title,e.organizer,e.description??"")+(ageFit==="yes"?4:0)+(pending?0:1),time:d.getTime()});
 }
 for(const i of [1,2])out[i].hits.sort((a,b)=>b.rank-a.rank||(a.time??0)-(b.time??0));
 if(!wantsCinema&&!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.period==="weekend"))for(const p of places){
