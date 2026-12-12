@@ -6,8 +6,8 @@ import ActivityDirectory from "@/components/activity-directory";
 export default function ActivitiesPage() {
   return (
     <main className="listing-page">
-      <ThemeLinks parent="/activitati"/>
       <ActivityDirectory />
+      <ThemeLinks parent="/activitati"/>
     </main>
   );
 }
