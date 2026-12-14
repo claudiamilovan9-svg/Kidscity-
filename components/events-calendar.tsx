@@ -113,7 +113,13 @@ type EventGroup = { key: string; items: EventItem[] };
 function groupEventSessions(items: EventItem[]): EventGroup[] {
   const groups = new Map<string, EventItem[]>();
   for (const event of items) {
-    const key = JSON.stringify([event.title, event.organizer, event.locality, event.venue ?? ""].map(value => normalizeCatalog(value).trim().replace(/\s+/g," ")));
+    const normalize = (value:string) => normalizeCatalog(value).trim().replace(/\s+/g," ");
+    const locality=normalize(event.locality);
+    const organizer=normalize(event.organizer);
+    // Same provider with/without the locality suffix (e.g. MINA / MINA Timișoara).
+    // Title and venue must also match, so events in different places stay separate.
+    const organizerKey=locality&&organizer.endsWith(" "+locality)?organizer.slice(0,-locality.length-1):organizer;
+    const key = JSON.stringify([normalize(event.title),organizerKey,locality,normalize(event.venue??"")]);
     const group = groups.get(key);
     if (group) group.push(event); else groups.set(key,[event]);
   }
@@ -356,7 +362,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5, textAlign: "center" }}>
           {["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(d => <span key={d} style={{ fontSize: 12, color: "#7a718c" }}>{d}</span>)}
-          {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => onDay(dateOf(d))} aria-pressed={selected === dateOf(d)} aria-label={dateOf(d)+": "+(eventsByDay.get(dateOf(d))??0)+" evenimente"} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : i%7>=5?"#f0eafa":"white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}><span style={{display:"block"}}>{d}</span>{eventsByDay.has(dateOf(d)) && <span style={{display:"block",fontSize:10,lineHeight:1.2}}>{eventsByDay.get(dateOf(d))}</span>}</button>)}
+          {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => onDay(dateOf(d))} aria-pressed={selected === dateOf(d)} aria-label={dateOf(d)+": "+(eventsByDay.get(dateOf(d))??0)+(streamlined?" programări":" evenimente")} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : i%7>=5?"#f0eafa":"white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}><span style={{display:"block"}}>{d}</span>{eventsByDay.has(dateOf(d)) && <span style={{display:"block",fontSize:10,lineHeight:1.2}}>{eventsByDay.get(dateOf(d))}</span>}</button>)}
         </div>
       </div>
       {streamlined && <div role="search" aria-label="Caută evenimente" style={{marginTop:14}}>
