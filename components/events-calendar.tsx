@@ -164,7 +164,8 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       const query=smartQuery.split(/\s+/).filter(w=>w && !(cinemaOnly&&["cinema","film","filme"].includes(w))).join(" ");
       if(query && !catalogMatches([event.title,event.category,event.description,event.venue,event.organizer,event.locality].join(" "),query))return false;
       const searchable = normalizeSearch([event.title,event.category,event.description,event.venue,event.organizer,event.locality].filter(Boolean).join(" "));
-      if (manualWords.some(word => !searchable.includes(word))) return false;
+      const searchableWords = searchable.split(" ").filter(Boolean);
+      if (manualWords.some(word => !searchableWords.some(candidate => candidate.startsWith(word)))) return false;
       if (locality && norm(event.locality) !== norm(locality)) return false;
       if (ageFilter && eventAgeMatch(event.age_label??"",Number(ageFilter))==="no") return false;
       if (budgetFilter && !eventWithinBudget(event.price_label??"",Number(budgetFilter))) return false;
