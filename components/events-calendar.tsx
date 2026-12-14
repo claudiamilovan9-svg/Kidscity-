@@ -2,11 +2,11 @@
 import LocalText from "@/components/local-text";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { bucharestDayKey, validDayKey, cleanCatalogTerm, catalogMatches, eventAgeMatch, eventWithinBudget } from "@/lib/catalog-search";
+import { bucharestDayKey, validDayKey, cleanCatalogTerm, catalogMatches, eventAgeMatch, eventWithinBudget, normalizeCatalog } from "@/lib/catalog-search";
 import Link from "next/link";
 import { cinemaScreenings } from "@/lib/cinema-screenings";
 import { createClient } from "@supabase/supabase-js";
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, MapPin, ExternalLink, Search, X } from "lucide-react";
 
 type EventItem = {
   id: string; title: string; organizer: string; locality: string; venue: string | null;
@@ -70,6 +70,11 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [month, setMonth] = useState(christmasOnly ? 11 : Number(today.slice(5, 7)) - 1);
   const [smartQuery,setSmartQuery]=useState("");
+  const [eventSearch,setEventSearch]=useState("");
+  const [searchAllDates,setSearchAllDates]=useState(true);
+  const [futureEvents,setFutureEvents]=useState<EventItem[] | null>(null);
+  const [searchError,setSearchError]=useState("");
+  const searchingAll = streamlined && searchAllDates && Boolean(eventSearch.trim());
   const [ageFilter,setAgeFilter]=useState("");
   const [budgetFilter,setBudgetFilter]=useState("");
   const [focusEvent,setFocusEvent]=useState("");
@@ -101,6 +106,36 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     load();
     return () => { mounted = false; };
   }, [year, month]);
+  // Search across all upcoming dates, not only the month displayed in the calendar.
+  useEffect(() => {
+    if (!searchingAll) return;
+    let mounted = true;
+    async function loadFutureEvents() {
+      setFutureEvents(null); setSearchError("");
+      try {
+        const client = createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co", "sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r", { auth: { persistSession: false, autoRefreshToken: false } });
+        const start = new Date(Date.parse(today + "T00:00:00Z") - 86400000).toISOString();
+        const items: EventItem[] = [];
+        const pageSize = 500;
+        for (let offset = 0; mounted; offset += pageSize) {
+          const result = await client.from("kidscity_events")
+            .select("id,title,organizer,locality,venue,category,starts_at,ends_at,age_label,price_label,description,source_url,ticket_url")
+            .in("verification_status", ["verified","pending"]).gte("starts_at", start)
+            .order("starts_at", { ascending: true }).order("id", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+          if (result.error) throw result.error;
+          const batch = (result.data ?? []) as EventItem[];
+          items.push(...batch);
+          if (batch.length < pageSize) break;
+        }
+        if (mounted) setFutureEvents(items.filter(event => dayKey(new Date(event.starts_at)) >= today));
+      } catch {
+        if (mounted) setSearchError("Nu am putut încărca evenimentele viitoare. Încearcă din nou.");
+      }
+    }
+    loadFutureEvents();
+    return () => { mounted = false; };
+  }, [searchingAll, today]);
   useEffect(()=>{
     if(compact || christmasOnly || lockedFree)return;
     const p=new URLSearchParams(window.location.search);
@@ -119,13 +154,17 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     if(period==="tomorrow"||period==="weekend"||period==="today"){const k=dayKey(d);setSelected(k);setYear(Number(k.slice(0,4)));setMonth(Number(k.slice(5,7))-1);}
   },[compact,christmasOnly,lockedFree,today]);
   const visible = useMemo(() => {
-    const combined: EventItem[] = cinemaOnly ? [...events, ...cinemaScreenings] : events;
+    const combined: EventItem[] = searchingAll ? futureEvents ?? [] : cinemaOnly ? [...events, ...cinemaScreenings] : events;
+    const normalizeSearch = (value: string) => normalizeCatalog(value).replace(/[^\p{L}\p{N}]+/gu, " ");
+    const manualWords = normalizeSearch(eventSearch).trim().split(/\s+/).filter(Boolean);
     const seen = new Set<string>();
     return combined.filter(event => {
       if (christmasOnly && !/craciun|christmas|mos nicolae|sfantul nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci|nuielusa|advent/i.test(`${event.title} ${event.category} ${event.description ?? ""} ${event.source_url}`.replace(/[-_]/g, " ").normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
       const norm=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       const query=smartQuery.split(/\s+/).filter(w=>w && !(cinemaOnly&&["cinema","film","filme"].includes(w))).join(" ");
-      if(query && !catalogMatches([event.title,event.category,event.description,event.venue,event.organizer].join(" "),query))return false;
+      if(query && !catalogMatches([event.title,event.category,event.description,event.venue,event.organizer,event.locality].join(" "),query))return false;
+      const searchable = normalizeSearch([event.title,event.category,event.description,event.venue,event.organizer,event.locality].filter(Boolean).join(" "));
+      if (manualWords.some(word => !searchable.includes(word))) return false;
       if (locality && norm(event.locality) !== norm(locality)) return false;
       if (ageFilter && eventAgeMatch(event.age_label??"",Number(ageFilter))==="no") return false;
       if (budgetFilter && !eventWithinBudget(event.price_label??"",Number(budgetFilter))) return false;
@@ -136,15 +175,15 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       seen.add(key);
       return true;
     }).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery, ageFilter, budgetFilter]);
+  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery, ageFilter, budgetFilter, eventSearch, searchingAll, futureEvents]);
   const days = useMemo(() => {
     const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     return [...Array(mondayOffset(year, month)).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
   }, [year, month]);
   const dateOf = (day: number) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  const onDay = (key: string) => { setFocusEvent(""); setWeekendOnly(false); setSelected(key); setYear(Number(key.slice(0, 4))); setMonth(Number(key.slice(5, 7)) - 1); };
+  const onDay = (key: string) => { setFocusEvent(""); setSearchAllDates(false); setWeekendOnly(false); setSelected(key); setYear(Number(key.slice(0, 4))); setMonth(Number(key.slice(5, 7)) - 1); };
   const shiftMonth = (delta: number) => {
-    setFocusEvent(""); setWeekendOnly(false);
+    setFocusEvent(""); setSearchAllDates(false); setWeekendOnly(false);
     const date = new Date(Date.UTC(year, month + delta, 1));
     const y = date.getUTCFullYear(), m = date.getUTCMonth();
     setYear(y); setMonth(m); setSelected(`${y}-${String(m + 1).padStart(2, "0")}-01`);
@@ -153,11 +192,13 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const weekday = todayDate.getUTCDay();
   const saturday = new Date(todayDate.getTime() + (weekday===0 ? -1 : (6 - weekday + 7) % 7) * 86400000);
   const sundayKey = dayKey(new Date(saturday.getTime()+86400000));
-  const selectedEvents = visible.filter(event => { const key=dayKey(new Date(event.starts_at)); return weekendOnly ? key===dayKey(saturday)||key===sundayKey : key===selected; });
+  const selectedEvents = searchingAll ? visible : visible.filter(event => { const key=dayKey(new Date(event.starts_at)); return weekendOnly ? key===dayKey(saturday)||key===sundayKey : key===selected; });
   const eventsByDay = new Map<string,number>(); for(const event of visible){const key=dayKey(new Date(event.starts_at));eventsByDay.set(key,(eventsByDay.get(key)??0)+1);}
   const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, christmasOnly ? undefined : 12);
-  const filtered=!!(smartQuery||locality||freeOnly||ageFilter||budgetFilter);
-  const clearFilters=()=>{setSmartQuery("");setLocality("");setFreeOnly(false);setAgeFilter("");setBudgetFilter("");};
+  const filtered=!!(smartQuery||eventSearch.trim()||locality||freeOnly||ageFilter||budgetFilter);
+  const clearFilters=()=>{setSmartQuery("");setEventSearch("");setSearchAllDates(true);setLocality("");setFreeOnly(false);setAgeFilter("");setBudgetFilter("");};
+  const displayLoading=searchingAll ? futureEvents===null && !searchError : loading;
+  const displayError=searchingAll ? searchError : error;
   useEffect(()=>{
     if(loading||!focusEvent||focusedEvent.current===focusEvent||!selectedEvents.some(event=>event.id===focusEvent))return;
     const element=document.getElementById("event-"+focusEvent);
@@ -193,17 +234,29 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
           {days.map((d, i) => d === null ? <span key={`empty-${i}`}/> : <button key={d} onClick={() => onDay(dateOf(d))} aria-pressed={selected === dateOf(d)} aria-label={dateOf(d)+": "+(eventsByDay.get(dateOf(d))??0)+" evenimente"} style={{ minHeight: 43, border: selected === dateOf(d) ? "2px solid #7356d5" : "1px solid #e5d9f3", borderRadius: 11, background: selected === dateOf(d) ? "#7356d5" : i%7>=5?"#f0eafa":"white", color: selected === dateOf(d) ? "white" : "#28324b", fontWeight: eventsByDay.has(dateOf(d)) ? 800 : 400, cursor: "pointer" }}><span style={{display:"block"}}>{d}</span>{eventsByDay.has(dateOf(d)) && <span style={{display:"block",fontSize:10,lineHeight:1.2}}>{eventsByDay.get(dateOf(d))}</span>}</button>)}
         </div>
       </div>
+      {streamlined && <div role="search" aria-label="Caută evenimente" style={{marginTop:14}}>
+        <label htmlFor="event-search" style={{display:"block",fontWeight:700,marginBottom:7}}>Caută evenimente</label>
+        <div style={{display:"flex",alignItems:"center",gap:8,background:"white",border:"1px solid #dcd2ef",borderRadius:12,padding:"0 12px",minHeight:48}}>
+          <Search size={20} aria-hidden="true" style={{flexShrink:0,color:"#7356d5"}}/>
+          <input id="event-search" type="text" enterKeyHint="search" value={eventSearch} onChange={e=>{setEventSearch(e.target.value);setSearchAllDates(true);setSmartQuery("");setFocusEvent("");}} placeholder="Ex. MINA, atelier, Crăciun..." style={{flex:1,minWidth:0,width:"100%",fontSize:16,background:"transparent",border:0,padding:"12px 0",color:"#28324b"}}/>
+          {eventSearch && <button type="button" aria-label="Șterge căutarea" onClick={()=>{setEventSearch("");setSearchAllDates(true);}} style={{display:"grid",placeItems:"center",padding:8,border:0,background:"transparent",color:"#7356d5",cursor:"pointer",flexShrink:0}}><X size={18}/></button>}
+        </div>
+        {eventSearch.trim() ? <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:8,alignItems:"center"}}>
+          <button type="button" className="filter-reset" aria-pressed={searchingAll} style={searchingAll?{background:"#7356d5",color:"white",borderColor:"#7356d5"}:undefined} onClick={()=>setSearchAllDates(true)}>Toate datele viitoare</button>
+          <button type="button" className="filter-reset" aria-pressed={!searchingAll} style={!searchingAll?{background:"#7356d5",color:"white",borderColor:"#7356d5"}:undefined} onClick={()=>setSearchAllDates(false)}>{weekendOnly?"Weekendul ales":"Ziua aleasă"}</button>
+        </div> : <p style={{fontSize:13,color:"#767181",margin:"6px 0 0"}}>Caută după nume, organizator sau locație în toate datele viitoare.</p>}
+      </div>}
       {streamlined && <nav aria-label="Mai multe evenimente" style={{display:"flex",flexWrap:"wrap",gap:"8px 16px",padding:"12px 0 0",fontSize:13}}>
         <Link className="text-link" href="/cinema-pentru-copii">🎬 Cinema pentru copii <ArrowRight size={14}/></Link>
         <Link className="text-link" href="/evenimente-speciale">🎄 Evenimente speciale <ArrowRight size={14}/></Link>
       </nav>}
       <div style={{ marginTop: 20 }}>
-        <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
-        {!loading&&!error&&selectedEvents.length>0&&<p style={{fontWeight:700,color:"#5843a8",margin:"0 0 12px"}}>{selectedEvents.length} {selectedEvents.length===1?"eveniment":"evenimente"} în listă</p>}
-        {loading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : error && selectedEvents.length === 0 ? <p role="alert">Nu am putut încărca evenimentele: {error}</p> : selectedEvents.length === 0 ? <div><p>{filtered?"Nu am găsit evenimente cu filtrele selectate pentru această zi.":"Nu avem evenimente listate pentru această zi. Încearcă o altă dată."}</p>{filtered&&<button type="button" className="filter-reset" onClick={clearFilters}>Arată toate evenimentele din ziua aceasta</button>}{upcoming.length>0&&<button type="button" className="filter-reset" onClick={()=>onDay(dayKey(new Date(upcoming[0].starts_at)))}>Următoarea zi cu evenimente →</button>}</div> :
+        <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {searchingAll ? "Rezultatele căutării" : weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
+        {!displayLoading&&!displayError&&<p role="status" style={{fontWeight:700,color:"#5843a8",margin:"0 0 12px"}}>{selectedEvents.length} {selectedEvents.length===1?"eveniment":"evenimente"} {searchingAll?"găsite":"în listă"}</p>}
+        {displayLoading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : displayError && selectedEvents.length === 0 ? <p role="alert">{displayError}</p> : selectedEvents.length === 0 ? <div><p>{searchingAll?"Nu am găsit evenimente viitoare pentru această căutare. Încearcă un alt cuvânt sau elimină filtrele.":filtered?"Nu am găsit evenimente cu filtrele selectate pentru această zi.":"Nu avem evenimente listate pentru această zi. Încearcă o altă dată."}</p>{filtered&&<button type="button" className="filter-reset" onClick={clearFilters}>Elimină filtrele</button>}{!searchingAll&&upcoming.length>0&&<button type="button" className="filter-reset" onClick={()=>onDay(dayKey(new Date(upcoming[0].starts_at)))}>Următoarea zi cu evenimente →</button>}</div> :
           cinemaOnly ? <FilmCards items={selectedEvents}/> : <div style={{ display: "grid", gap: 12 }}>
             {selectedEvents.map(event => <article key={event.id} id={"event-"+event.id} style={{ background: "white", border: focusEvent===event.id?"2px solid #7356d5":"1px solid #e9e3ed", scrollMarginTop:180, borderRadius: 17, padding: 17 }}>
-              <span style={{ color: "#7557d5", fontWeight: 700 }}>{weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{localTime(event.starts_at)} · {event.category}</span>
+              <span style={{ color: "#7557d5", fontWeight: 700 }}>{searchingAll ? new Intl.DateTimeFormat("ro-RO", {timeZone:zone, day:"numeric",month:"long",year:"numeric"}).format(new Date(event.starts_at))+" · " : weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{localTime(event.starts_at)} · {event.category}</span>
               <h3 style={{ margin: "8px 0" }}>{event.title}</h3>
               <p>{event.organizer}</p>
               <p style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={16}/>{event.venue ? `${event.venue}, ` : ""}{event.locality}</p>
@@ -213,7 +266,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
             </article>)}
           </div>}
       </div>
-      <div style={{ marginTop: 28 }}>
+      {!searchingAll && <div style={{ marginTop: 28 }}>
         <h3 style={{ marginBottom: 14 }}><LocalText>Următoarele evenimente confirmate</LocalText></h3>
         {loading && upcoming.length === 0 ? <p><LocalText>Se încarcă...</LocalText></p> : error && upcoming.length === 0 ? <p role="alert">Nu am putut încărca lista: {error}</p> : upcoming.length === 0 ? <p><LocalText>Nu sunt încă evenimente confirmate pentru perioada următoare.</LocalText></p> :
           <div style={{ display: "grid", gap: 12 }}>
@@ -226,7 +279,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
               {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}><LocalText>Sursa organizatorului ↗</LocalText></a><ShareEvent event={event}/><AddToCalendar event={event}/>
             </article>)}
           </div>}
-      </div>
+      </div>}
       {streamlined && !cinemaOnly && <div style={{marginTop:20}}>{proposeEvent}</div>}
       <p style={{ marginTop: 14, fontSize: 13, color: "#767181" }}>Afișăm numai evenimente cu sursă și dată verificate. Programul, biletele și disponibilitatea pot suferi modificări: confirmă direct cu organizatorul.</p>
     </section>
