@@ -13,6 +13,14 @@ const unique = (values: (string | null | undefined)[]) => Array.from(new Set(val
 // Photographs supplied by ANIMUS Arena for KidsCity publication in 2026.
 const animusPhotos = [{ file: "animus-led-arena.webp", alt: "Arena de jocuri interactive cu podea LED ANIMUS Arena" }, { file: "animus-led-floor.webp", alt: "Podeaua LED interactivă ANIMUS Arena" }, { file: "animus-lounge-5.webp", alt: "Canapele și fotolii în zona de relaxare ANIMUS Arena" }, { file: "animus-lounge-4.webp", alt: "Masă și perne în zona de socializare ANIMUS Arena" }];
 function isAnimus(provider: CatalogProvider) { return provider.slug === "animus-arena"; }
+// Photos from the official D’ Point Studio gallery, authorized by the studio on 14 December 2026.
+const dpointPhotos = [
+  { file: "dpoint-sala.webp", alt: "Sala de antrenament D’ Point Studio", height: 683 },
+  { file: "dpoint-echipamente.webp", alt: "Echipamente sportive la D’ Point Studio", height: 683 },
+  { file: "dpoint-receptie.webp", alt: "Recepția D’ Point Studio", height: 695 },
+  { file: "dpoint-vestiare.webp", alt: "Vestiarele D’ Point Studio", height: 683 },
+];
+function isDpoint(provider: CatalogProvider) { return provider.slug === "d-point-studio"; }
 function seo(provider: CatalogProvider) {
   const localities = unique(provider.activities.map(a => relationName(a.location)));
   const first = provider.activities[0];
@@ -25,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!provider) return { title: "Furnizorul nu a fost găsit | KidsCity", robots: { index: false, follow: true } };
   const { title, description } = seo(provider);
   const path = `/furnizori/${provider.slug}`;
-  return { title, description, alternates: { canonical: path }, robots: { index: provider.indexable, follow: true }, openGraph: { type: "website", locale: "ro_RO", siteName: "KidsCity", url: new URL(path, SITE_ORIGIN), title, description, ...(isAnimus(provider) ? { images: [{ url: "/images/playgrounds/animus-lounge-5.webp", alt: animusPhotos[0].alt }] } : {}) }, twitter: { card: isAnimus(provider) ? "summary_large_image" : "summary", title, description, ...(isAnimus(provider) ? { images: ["/images/playgrounds/animus-lounge-5.webp"] } : {}) } };
+  return { title, description, alternates: { canonical: path }, robots: { index: provider.indexable, follow: true }, openGraph: { type: "website", locale: "ro_RO", siteName: "KidsCity", url: new URL(path, SITE_ORIGIN), title, description, ...(isAnimus(provider) ? { images: [{ url: "/images/playgrounds/animus-lounge-5.webp", alt: animusPhotos[0].alt }] } : isDpoint(provider) ? { images: [{ url: "/images/providers/dpoint-sala.webp", alt: dpointPhotos[0].alt }] } : {}) }, twitter: { card: isAnimus(provider) || isDpoint(provider) ? "summary_large_image" : "summary", title, description, ...(isAnimus(provider) ? { images: ["/images/playgrounds/animus-lounge-5.webp"] } : isDpoint(provider) ? { images: ["/images/providers/dpoint-sala.webp"] } : {}) } };
 }
 function ActivityDetails({ entry, animus }: { entry: CatalogActivity; animus: boolean }) {
   const locality = relationName(entry.location);
@@ -66,6 +74,19 @@ export default async function ProviderPage({ params }: { params: Promise<{ slug:
     <nav aria-label="Navigare în catalog" style={{display:"flex",gap:12,flexWrap:"wrap",paddingBottom:12}}><Link href="/">Acasă</Link><span aria-hidden="true">›</span><Link href="/furnizori">Furnizori</Link></nav>
     <header className="listing-intro" style={{padding:"24px 0"}}><span className="eyebrow">CATALOG KIDSCITY · FURNIZOR LOCAL</span><h1>{provider.name}</h1>{localities.length > 0 && <p><strong>{localities.join(" · ")}</strong></p>}<p>{animus ? "Arenă indoor de jocuri interactive pe podea LED, pentru familii, copii de la 7 ani și grupuri. Sunt disponibile și pachete pentru evenimente private; verifică oferta direct la arenă." : categories.length ? categories.join(" · ") : "Activități din catalogul KidsCity."}</p><p style={{fontSize:14}}>Listare informativă din surse publice. Confirmă direct la organizator programul, tarifele, accesul și disponibilitatea.</p></header>
     {animus && <section aria-label="Fotografii aprobate ANIMUS Arena" style={{padding:"0 0 24px"}}><h2>Fotografii reale ale locației</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>{animusPhotos.map(photo=><figure key={photo.file} style={{margin:0}}><a href={`/images/playgrounds/${photo.file}`} target="_blank" rel="noopener noreferrer"><Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} width={photo.file === "animus-led-arena.webp" ? 884 : photo.file === "animus-led-floor.webp" ? 1200 : 1080} height={photo.file === "animus-led-arena.webp" ? 1200 : photo.file === "animus-led-floor.webp" ? 800 : 811} sizes="(max-width: 700px) 100vw, 50vw" style={{width:"100%",height:"auto",borderRadius:16}}/></a><figcaption style={{fontSize:13}}>{photo.alt}</figcaption></figure>)}</div><p><a className="text-link" href="https://animusarena.ro/" target="_blank" rel="noopener noreferrer">Site oficial ANIMUS Arena și rezervări ↗</a>{" · "}<a className="text-link" href="https://animusarena.ro/preturi" target="_blank" rel="noopener noreferrer">Tarife și pachete ↗</a></p></section>}
+    {isDpoint(provider) && <section aria-label="Fotografii aprobate D’ Point Studio" style={{padding:"0 0 24px"}}>
+      <h2>Fotografii reale ale studioului</h2>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>
+        {dpointPhotos.map(photo=><figure key={photo.file} style={{margin:0}}>
+          <a href={`/images/providers/${photo.file}`} target="_blank" rel="noopener noreferrer">
+            <Image src={`/images/providers/${photo.file}`} alt={photo.alt} width={1024} height={photo.height} sizes="(max-width: 700px) 100vw, 50vw" style={{width:"100%",height:"auto",borderRadius:16}}/>
+          </a>
+          <figcaption style={{fontSize:13}}>{photo.alt}</figcaption>
+        </figure>)}
+      </div>
+      <p>Fotografii publicate cu acordul D’ Point Studio. <a className="text-link" href="https://dpointstudio.ro/exploreaza-studio-ul/" target="_blank" rel="noopener noreferrer">Galeria oficială ↗</a></p>
+      <p><a className="text-link" href="https://dpointstudio.ro/clase-de-grup/clase-copii/" target="_blank" rel="noopener noreferrer">Program și înscrieri pentru copii ↗</a>{" · "}<a className="text-link" href="https://dpointstudio.ro/investitia-ta/" target="_blank" rel="noopener noreferrer">Tarife publicate de studio ↗</a></p>
+    </section>}
     <section><h2>Activități și informații utile pentru părinți</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:16}}>{provider.activities.map(entry=><ActivityDetails key={entry.slug} entry={entry} animus={animus}/>)}</div></section>
     <section style={{marginTop:24}}><h2>Descoperă și alte activități</h2><div style={{display:"flex",flexWrap:"wrap",gap:10}}><Link className="filter-reset" href="/locuri-de-joaca">Locuri de joacă</Link><Link className="filter-reset" href="/activitati">Toate activitățile</Link><Link className="filter-reset" href="/aniversari">Aniversări</Link><Link className="filter-reset" href="/furnizori">Toți furnizorii</Link></div></section>
   </main>;
