@@ -103,6 +103,7 @@ export default function SignUpPage() {
         <span className="eyebrow">BUN VENIT ÎN COMUNITATE</span>
         <h1>Creează un cont</h1>
         <p>Începe cu un cont de părinte. Profilurile de furnizor vor avea un proces separat de verificare.</p>
+        <p style={{fontSize:13}}>Înainte să creezi un cont, consultă <Link href="/confidentialitate">informarea despre confidențialitate</Link> și <Link href="/termeni-si-conditii">condițiile de utilizare în curs de validare</Link>.</p>
         <button type="button" className="button auth-submit" onClick={handleGoogle} disabled={loading || googleLoading}>{googleLoading ? "Se deschide Google..." : "Continuă cu Google"}</button>
         <p className="auth-switch">sau creează un cont cu email și parolă</p>
         <form onSubmit={handleSubmit} className="auth-form">

@@ -63,6 +63,7 @@ export default function AccountPage() {
         <Link href="/calendar-familie" className="party-cta"><span aria-hidden="true">📅</span><div><strong>Familia mea – Calendar comun</strong><small>Invită părinții și organizează programul copiilor</small></div><b aria-hidden="true">→</b></Link>
         <Link href="/favorite" className="text-link">❤️ Favoritele mele</Link>
         <Link href="/activitati" className="button auth-submit">Descoperă activități</Link>
+        <p style={{fontSize:13}}><Link href="/confidentialitate">Confidențialitate și drepturile tale</Link> · <a href="mailto:contact@kidscityapp.ro?subject=Solicitare%20privind%20datele%20contului%20KidsCity">Solicită accesul sau ștergerea datelor contului</a>.</p>
         <button className="back-home signout-button" onClick={signOut}>Ieșire din cont</button>
       </section>
     </main>
