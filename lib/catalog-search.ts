@@ -46,3 +46,18 @@ export function eventWithinBudget(label: string, budget: number) {
  const price=normalizeCatalog(label).trim().match(/^(\d+(?:[.,]\d+)?)\s*(lei|ron)$/);
  return !!price&&Number(price[1].replace(",","."))<=budget;
 }
+
+
+// Catalog ranges 0–216 months with no more precise age are an unknown, not a match
+// for every child. Unknowns can be displayed separately from confirmed matches.
+export type CatalogFit = "yes" | "no" | "unknown";
+export function catalogAgeFit(min: number | null, max: number | null, requestedMin: number, requestedMax: number): CatalogFit {
+  if (min == null || max == null || !Number.isFinite(min) || !Number.isFinite(max) || (min === 0 && max === 216)) return "unknown";
+  return min <= requestedMax && max >= requestedMin ? "yes" : "no";
+}
+export function catalogBudgetFit(min: number | null, max: number | null, label: string, budget: number): CatalogFit {
+  if ((min === 0 && max === 0) || freeCatalogLabel(label)) return "yes";
+  if (min != null && Number(min) > budget) return "no";
+  if (max == null || !Number.isFinite(Number(max))) return "unknown";
+  return Number(max) <= budget ? "yes" : "no";
+}

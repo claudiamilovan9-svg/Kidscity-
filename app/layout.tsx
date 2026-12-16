@@ -44,7 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <GlobalNavigation />
         </div>
         {children}
-        <footer aria-label="Informații juridice" style={{borderTop:'1px solid #eee9ff',padding:'24px 16px',display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'16px',fontSize:'13px',color:'#5843a8'}}><Link href="/confidentialitate">Confidențialitate (în pregătire)</Link><Link href="/termeni-si-conditii">Termeni și condiții</Link><Link href="/cookies">Cookies</Link><a href="mailto:contact@kidscityapp.ro">Contact</a></footer>
+        <footer aria-label="Informații juridice" style={{borderTop:'1px solid #eee9ff',padding:'24px 16px',display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'16px',fontSize:'13px',color:'#5843a8'}}><Link href="/confidentialitate">Confidențialitate (informare provizorie)</Link><Link href="/termeni-si-conditii">Termeni și condiții</Link><Link href="/cookies">Cookies</Link><a href="mailto:contact@kidscityapp.ro">Contact</a></footer>
         <Kiki />
         <SiteAnalytics />
       </body>

@@ -1,7 +1,7 @@
 "use client";
 import LocalText from "@/components/local-text";
 import { providerSlug } from "@/lib/provider-slug";
-import {catalogMatches} from "@/lib/catalog-search";
+import {catalogMatches,catalogAgeFit,catalogBudgetFit} from "@/lib/catalog-search";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -350,20 +350,33 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const remaining = playQuery ? term.replace(playPattern,"").trim() : term;
     const matchesSearch = (!playQuery || playPattern.test(hay)) && catalogMatches(hay,remaining);
     const matchesPlayType = !playgroundOnly || !playType || (playType==="indoor" ? /\b(interior|indoor)\b/.test(hay) : playType==="outdoor" ? /\b(exterior|aer liber|outdoor)\b/.test(hay) : playType==="private" ? /petreceri private|exclusiv|rezervare privata/.test(hay) : playType==="free" ? /^(gratuit[ăe]?|intrare liberă|acces liber)$/i.test((a.price_label??"").trim()) || (a.price_min_amount===0&&a.price_max_amount===0) : /aventura|escalada|trambulin/.test(hay));
-    const matchesAge = !age || (() => { const option = ageOptions.find(o => o.label === age); return !!option && !(a.min_age_months === 0 && a.max_age_months === 216) && a.min_age_months <= option.max && a.max_age_months >= option.min; })();
+    const option = ageOptions.find(o => o.label === age);
+    const matchesAge = !option || catalogAgeFit(a.min_age_months,a.max_age_months,option.min,option.max) !== "no";
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
-    const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || (a.price_max_amount !== null && a.price_max_amount <= Number(maxPrice)));
-    return matchesPlayType && (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente" || /\b(?:petreceri (?:private|aniversare|pentru copii|de copii)|pachete (?:de petrecere|aniversare)|aniversari (?:pentru copii|de copii)|organiz\w* (?:de )?(?:petreceri|aniversari))\b/.test(normalizeSearch([a.title,a.description].join(" ")))) && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || ((a.min_age_months===0 && a.max_age_months===216) || (a.min_age_months<=Number(exactAge)*12+11 && a.max_age_months>=Number(exactAge)*12))) && matchesPrice;
+    const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || catalogBudgetFit(a.price_min_amount,a.price_max_amount,a.price_label,Number(maxPrice)) !== "no");
+    return matchesPlayType && (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente" || /\b(?:petreceri (?:private|aniversare|pentru copii|de copii)|pachete (?:de petrecere|aniversare)|aniversari (?:pentru copii|de copii)|organiz\w* (?:de )?(?:petreceri|aniversari))\b/.test(normalizeSearch([a.title,a.description].join(" ")))) && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || catalogAgeFit(a.min_age_months,a.max_age_months,Number(exactAge)*12,Number(exactAge)*12+11) !== "no") && matchesPrice;
   }).sort((a, b) => (playgroundOnly ? Number(b.slug === "animus-arena") - Number(a.slug === "animus-arena") : 0) || (freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0)), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, displayedFavorites, exactAge, smartFree]);
+
+  const { confirmed, toConfirm } = useMemo(() => {
+    const confirmed: Activity[] = [], toConfirm: Activity[] = [];
+    const option = ageOptions.find(o => o.label === age);
+    const ageRange = exactAge ? {min:Number(exactAge)*12,max:Number(exactAge)*12+11} : option;
+    for (const activity of filtered) {
+      const ageUnknown = !!ageRange && catalogAgeFit(activity.min_age_months,activity.max_age_months,ageRange.min,ageRange.max) === "unknown";
+      const priceUnknown = !!maxPrice && catalogBudgetFit(activity.price_min_amount,activity.price_max_amount,activity.price_label,Number(maxPrice)) === "unknown";
+      (ageUnknown || priceUnknown ? toConfirm : confirmed).push(activity);
+    }
+    return { confirmed, toConfirm };
+  },[filtered,age,exactAge,maxPrice]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Activity[]>();
-    filtered.forEach(activity => {
+    confirmed.forEach(activity => {
       const name = activity.category?.name ?? "Alte activități";
       groups.set(name, [...(groups.get(name) ?? []), activity]);
     });
     return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, "ro"));
-  }, [filtered]);
+  }, [confirmed]);
 
   const renderActivityCard = (activity: Activity) => (
     <article className="activity-card" key={activity.id}>
@@ -430,17 +443,22 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
 
       {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
-      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate" : "activități"} găsite`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>
+      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate găsită" : "activități găsite"}`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>{!loading && !error && toConfirm.length > 0 && <p role="status" style={{margin:"8px 0 16px"}}>{confirmed.length} se încadrează în filtre · {toConfirm.length} cu informații de confirmat la organizator.</p>}
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
-        favoritesOnly && !favoritesReady ? <p>{favoritesError ? "Reîncarcă pagina pentru a încerca din nou." : "Se încarcă favoritele..."}</p> : favoritesOnly && displayedFavorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu avem încă activități publicate în ${locality}.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Catalogul pentru această localitate este în curs de completare. Poți încerca Timișoara sau poți reseta filtrele." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
+        favoritesOnly && !favoritesReady ? <p>{favoritesError ? "Reîncarcă pagina pentru a încerca din nou." : "Se încarcă favoritele..."}</p> : favoritesOnly && displayedFavorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu am găsit rezultate în ${locality} pentru aceste filtre.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Încearcă să elimini un filtru sau să alegi o altă localitate." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
         compact ? <div className="directory-category-list">{grouped.map(([name, items]) => (
           <section className="directory-category" key={name}>
             <div className="directory-category-heading"><h3>{name}</h3><span>{items.length} {items.length === 1 ? "activitate" : "activități"}</span></div>
             <div className="activity-grid">{items.map(renderActivityCard)}</div>
           </section>
-        ))}</div> : <div className="activity-grid">{filtered.map(renderActivityCard)}</div>
+        ))}</div> : confirmed.length > 0 ? <div className="activity-grid">{confirmed.map(renderActivityCard)}</div> : null
       }
+      {!loading && !error && toConfirm.length > 0 && <section aria-labelledby="activity-unconfirmed-title" style={{marginTop:24}}>
+        <h2 id="activity-unconfirmed-title">Alte opțiuni – de confirmat ({toConfirm.length})</h2>
+        <p>Vârsta sau tariful nu sunt precizate suficient pentru filtrele alese. Aceste rezultate nu sunt garanții că activitatea se încadrează în buget ori în grupa de vârstă.</p>
+        <div className="activity-grid">{toConfirm.map(renderActivityCard)}</div>
+      </section>}
       {compact && filtered.length > 6 && <div className="directory-more"><Link className="button" href="/activitati">Vezi toate cele {filtered.length} activități <ArrowRight size={16}/></Link></div>}
       {!loading && !error && activities.length === 0 && <p className="directory-footnote">Catalogul se completează din informații publice; fiecare organizator trebuie să confirme tariful, orarul și disponibilitatea actuală.</p>}
     </section>

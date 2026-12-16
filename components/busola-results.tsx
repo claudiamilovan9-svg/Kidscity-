@@ -3,11 +3,11 @@ import {useEffect,useState} from "react";
 import {createClient} from "@supabase/supabase-js";
 import {cinemaScreenings} from "@/lib/cinema-screenings";
 import {places} from "@/lib/weekend-places";
-import {catalogMatches,cleanCatalogTerm,bucharestDayKey,eventDetailHref,eventAgeMatch,eventWithinBudget,freeCatalogLabel} from "@/lib/catalog-search";
+import {catalogMatches,cleanCatalogTerm,bucharestDayKey,eventDetailHref,eventAgeMatch,eventWithinBudget,freeCatalogLabel,catalogBudgetFit,catalogAgeFit} from "@/lib/catalog-search";
 import {providerSlug} from "@/lib/provider-slug";
 
 type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
-type Hit={id:string;title:string;detail:string;href:string;external?:string;externalLabel?:string;rank:number;time?:number;group?:string};
+type Hit={id:string;title:string;detail:string;href:string;external?:string;externalLabel?:string;rank:number;time?:number;group?:string;uncertain?:boolean};
 type Group={name:string;hits:Hit[];error:boolean};
 const safeUrl=(v:unknown)=>{try{const u=new URL(String(v??""));return ["https:","http:"].includes(u.protocol)?u.href:undefined;}catch{return undefined;}};
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -76,15 +76,18 @@ if(!wantsCinema&&!c.period)for(const a of ar?.data??[]){
  const loc=nameOf(a.location),category=nameOf(a.category);
  if(!matches([a.activity_title,a.description,a.provider_name,category].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;
  const ageKnown=a.min_age_months!=null&&a.max_age_months!=null&&!(a.min_age_months===0&&a.max_age_months===216);
- if(age!==undefined&&ageKnown&&(a.min_age_months>age*12+11||a.max_age_months<age*12))continue;
+ const ageFit=age!==undefined?catalogAgeFit(a.min_age_months,a.max_age_months,age*12,age*12+11):"yes";
+ if(ageFit==="no")continue;
  if(c.free&&!((a.price_min_amount===0&&a.price_max_amount===0)||freeCatalogLabel(a.price_label??"")))continue;
- if(budget!==undefined&&(a.price_max_amount==null||Number(a.price_max_amount)>budget)&&!freeCatalogLabel(a.price_label??""))continue;
+ const budgetFit=budget!==undefined?catalogBudgetFit(a.price_min_amount,a.price_max_amount,a.price_label??"",budget):"yes";
+ if(budgetFit==="no")continue;
+ const uncertain=ageFit==="unknown"||budgetFit==="unknown";
  const label=ageKnown?Math.floor(a.min_age_months/12)+"–"+Math.floor(a.max_age_months/12)+" ani":"Vârsta: confirmă la organizator";
  const href="/furnizori/"+providerSlug(a.provider_name)+"#"+encodeURIComponent("activity-"+a.slug);
- out[0].hits.push({id:String(a.id),title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label||"Preț de confirmat",label].filter(Boolean).join(" · "),href,external:safeUrl(a.provider_website)||safeUrl(a.source_url),externalLabel:"Organizator ↗",rank:relevance(a.activity_title,a.provider_name,a.description??"")+(age!==undefined&&ageKnown?4:0)+(a.price_label?1:0),group:category||a.provider_name});
+ out[0].hits.push({id:String(a.id),title:a.activity_title,detail:[a.provider_name,loc,a.address,a.price_label||"Preț de confirmat",label,uncertain?"Încadrarea în filtre se confirmă":""].filter(Boolean).join(" · "),href,uncertain,external:safeUrl(a.provider_website)||safeUrl(a.source_url),externalLabel:"Organizator ↗",rank:relevance(a.activity_title,a.provider_name,a.description??"")+(age!==undefined&&ageKnown?4:0)+(a.price_label?1:0),group:category||a.provider_name});
 }
-out[0].hits.sort((a,b)=>b.rank-a.rank||a.title.localeCompare(b.title,"ro"));
-if(isGeneral)out[0].hits=variedFirst(out[0].hits);
+out[0].hits.sort((a,b)=>Number(!!a.uncertain)-Number(!!b.uncertain)||b.rank-a.rank||a.title.localeCompare(b.title,"ro"));
+if(isGeneral)out[0].hits=[...variedFirst(out[0].hits.filter(h=>!h.uncertain)),...variedFirst(out[0].hits.filter(h=>h.uncertain))];
 const seen=new Set<string>();
 for(const e of [...(er?.data??[]),...cinemaScreenings]){
  const d=new Date(e.starts_at);if(!Number.isFinite(d.getTime()))continue;
@@ -118,11 +121,13 @@ return <div style={{display:"grid",gap:12,marginTop:12}}>
  {!total&&!groups.some(g=>g.error)&&<div style={{background:"white",padding:12,borderRadius:12}}><strong>Nu am găsit rezultate cu aceste filtre.</strong><p>Încearcă o altă dată, localitate sau un termen mai general.</p><a href="/evenimente">Vezi calendarul complet →</a></div>}
  {groups.map(g=>{
   const limit=limits[g.name]??pageSize;
+  const firstUncertain=g.hits.findIndex(h=>h.uncertain);
   return <section key={g.name} style={{background:"white",borderRadius:14,padding:12,minWidth:0}}>
    <h3 style={{margin:"0 0 4px",fontSize:17}}>{g.name} · {g.hits.length}</h3>
    {g.hits.length>0&&<p style={{fontSize:12,color:"#62596e",margin:"0 0 8px"}}>{groupDescriptions[names.indexOf(g.name)]}</p>}
    {g.error&&<p role="status">O parte din rezultate nu a putut fi încărcată. <a href={c.links.find(l=>l.name===g.name)?.href??"/evenimente"}>Deschide catalogul →</a></p>}
-   {g.hits.slice(0,limit).map(h=><article key={h.id} style={{padding:"12px 0",borderTop:"1px solid #eee9ff"}}>
+   {g.hits.slice(0,limit).map((h,i)=><article key={h.id} style={{padding:"12px 0",borderTop:"1px solid #eee9ff"}}>
+    {i===firstUncertain&&<h4 style={{margin:"4px 0 12px"}}>Alte opțiuni – de confirmat la organizator</h4>}
     <a href={h.href} style={{fontSize:15,fontWeight:800,color:"#352878",textDecoration:"none",display:"block"}}>{h.title} →</a>
     <p style={{fontSize:13,margin:"5px 0 9px",lineHeight:1.5}}>{h.detail}</p>
     <div style={{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center"}}>
@@ -134,6 +139,6 @@ return <div style={{display:"grid",gap:12,marginTop:12}}>
    {g.hits.length>0&&<a href={c.links.find(l=>l.name===g.name)?.href??"/"} style={{display:"block",paddingTop:10,fontSize:13,color:"#493799"}}>Deschide lista completă →</a>}
   </section>;
  })}
- {total>0&&<small>Vârsta și prețul neprecizate trebuie confirmate la organizator. Opțiunile cu tarife neclare nu sunt incluse când ai ales un buget.</small>}
+ {total>0&&<small>Vârsta și prețul neprecizate trebuie confirmate la organizator. În cazul cursurilor și activităților, datele insuficiente pentru filtre sunt afișate separat; nu sunt rezultate garantate.</small>}
  </div>;
 }
