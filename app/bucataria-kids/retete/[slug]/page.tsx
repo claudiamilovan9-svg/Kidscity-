@@ -23,7 +23,8 @@ export default async function Page({params}:{params:Promise<{slug:string}>}) {
  <section className="recipe-detail-box"><h2>Ingrediente</h2><ul>{recipe.ingredients.map(i=><li key={i}>{i}</li>)}</ul><p className="recipe-small">Cantități pentru preparat, nu pentru o porție obligatorie.</p></section>
  <section className="recipe-detail-box"><h2>Mod de preparare</h2><ol>{recipe.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>{recipe.note&&<p><strong>Sfat:</strong> {recipe.note}</p>}</section>
  <section className="recipe-detail-box"><h2>Alergeni declarați</h2><p>{recipe.allergens.length?recipe.allergens.join(", "):"Nu sunt declarați alergeni în ingredientele enumerate."} Verifică etichetele și contaminarea încrucișată.</p></section>
- <RecipeSafety infant={infant}/>
+ <RecipeSafety infant={infant} packed={recipe.meal==="Pachețel"}/>
+ {recipe.meal==="Pachețel"&&<Link className="party-cta" href="/bucataria-kids/pachetel-scoala"><span aria-hidden="true">🎒</span><div><strong>Mai multe idei pentru pachețel</strong><small>Explorează toate ideile pentru școală.</small></div><b aria-hidden="true">→</b></Link>}
  <h2>Mai multe idei pentru {group.label}</h2><div className="recipe-related">{related.map(r=><Link key={r.slug} href={`/bucataria-kids/retete/${r.slug}`}>{r.icon} {r.title} →</Link>)}</div>
  <Link className="recipe-button" href={`/bucataria-kids/varsta/${group.id}`}>Toate rețetele pentru {group.label} →</Link>
  </main>;
