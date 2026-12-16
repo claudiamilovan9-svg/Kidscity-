@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import LegalPage from "../legal/LegalPage";
 export const metadata: Metadata = {title: "Politica de confidențialitate | KidsCity", robots:{index:false,follow:true}};
-export default function Page(){return <LegalPage title="Politica de confidențialitate" active="/confidentialitate" notice="Această informare descrie funcționalitățile și serviciile tehnice identificate. Nu este încă politica finală validată: identitatea juridică, temeiurile, păstrarea datelor și garanțiile transferurilor necesită confirmare. Pentru orice întrebare, scrie la contact@kidscityapp.ro." sections={[
+export default function Page(){return <LegalPage title="Politica de confidențialitate" active="/confidentialitate" notice="Această informare descrie funcționalitățile și serviciile tehnice identificate. Nu este încă politica finală validată: temeiurile, păstrarea datelor și garanțiile transferurilor necesită confirmare. Pentru orice întrebare, scrie la contact@kidscityapp.ro." sections={[
   {
     "title": "Cine administrează KidsCity și cum ne contactezi",
-    "body": "KidsCity este o inițiativă fondată de Claudia Milovan, dedicată familiilor din Timișoara și împrejurimi. Pentru întrebări privind prelucrarea datelor, actualizări, retrageri sau exercitarea drepturilor, ne poți scrie la contact@kidscityapp.ro. Identitatea juridică exactă a operatorului și adresa profesională de corespondență urmează să fie confirmate în versiunea validată."
+    "body": "Operatorul datelor cu caracter personal pentru platforma KidsCity este Claudia Milovan, persoană fizică, fondatoarea inițiativei KidsCity din Timișoara, România. Pentru întrebări privind prelucrarea datelor, actualizări, retrageri sau exercitarea drepturilor, ne poți scrie la contact@kidscityapp.ro. Adresa profesională de corespondență, dacă este necesară, va fi completată după confirmare."
   },
   {
     "title": "Ce date pot fi prelucrate",

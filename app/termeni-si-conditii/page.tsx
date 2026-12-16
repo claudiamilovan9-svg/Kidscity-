@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import LegalPage from "../legal/LegalPage";
 export const metadata: Metadata = {title: "Termeni și condiții | KidsCity", robots:{index:false,follow:true}};
-export default function Page(){return <LegalPage title="Termeni și condiții" active="/termeni-si-conditii" notice="Acesta este un proiect informativ al condițiilor de utilizare. Identitatea operatorului, condițiile contractuale și formularea juridică finală trebuie validate înainte de definitivare." sections={[
+export default function Page(){return <LegalPage title="Termeni și condiții" active="/termeni-si-conditii" notice="Acesta este un proiect informativ al condițiilor de utilizare. Condițiile contractuale și formularea juridică finală trebuie validate înainte de definitivare." sections={[
   {
     "title": "Ce oferă KidsCity",
-    "body": "KidsCity este o platformă în dezvoltare, cu informații despre cursuri, evenimente, locuri de joacă și alte servicii destinate familiilor. Catalogul public poate fi consultat fără cont. Unele funcții de organizare personală sunt disponibile după autentificare."
+    "body": "KidsCity este o inițiativă administrată de Claudia Milovan, persoană fizică, din Timișoara, România. Contact: contact@kidscityapp.ro. KidsCity este o platformă în dezvoltare, cu informații despre cursuri, evenimente, locuri de joacă și alte servicii destinate familiilor. Catalogul public poate fi consultat fără cont. Unele funcții de organizare personală sunt disponibile după autentificare."
   },
   {
     "title": "Conturi și utilizatori",
