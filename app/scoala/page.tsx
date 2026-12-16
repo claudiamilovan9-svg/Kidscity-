@@ -10,6 +10,7 @@ export default function SchoolPage(){
  return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"16px 14px 32px",color:"#253047"}}>
  <section style={{padding:"8px 2px 14px"}}><span className="eyebrow">CREȘTEM ȘI ÎNVĂȚĂM ÎMPREUNĂ</span><h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🎒 KidsCity Școală</h1><p style={{margin:0}}>Tot ce ai nevoie pentru educația copilului.</p></section>
  {vacation&&<Link href="/scoala/calendar" style={{display:"block",background:"#e7f5ec",border:"1px solid #cee5d8",borderRadius:16,padding:"12px 14px",marginBottom:12,color:"#253047",textDecoration:"none"}}><small style={{fontWeight:700,color:"#276749"}}>{today>=vacation.start?"VACANȚA ÎN CURS":"URMĂTOAREA VACANȚĂ"}</small><h2 style={{fontSize:"clamp(17px,3vw,22px)",margin:"5px 0"}}>{vacation.name} →</h2><strong style={{fontSize:14}}>{vacation.label}</strong></Link>}
+ <Link className="party-cta" href="/bucataria-kids/pachetel-scoala"><span aria-hidden="true">🎒</span><div><strong>Pachețel pentru școală</strong><small>Idei rapide, rețete și inspirație pentru cinci zile de școală.</small></div><b aria-hidden="true">→</b></Link>
  <SchoolHub/>
  </main>;
 }
