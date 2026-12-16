@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getCatalogProviders, relationName, safeExternalUrl, type CatalogProvider, type CatalogActivity } from "@/lib/provider-catalog";
 import { SITE_ORIGIN } from "@/lib/seo";
+import { getApprovedPlayVenue } from "@/lib/approved-play-venues";
+import ApprovedVenueGallery from "@/components/approved-venue-gallery";
 
 export const dynamic = "force-dynamic";
 const getProvider = cache(async (slug: string) => (await getCatalogProviders()).find(item => item.slug === slug));
@@ -33,7 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!provider) return { title: "Furnizorul nu a fost găsit | KidsCity", robots: { index: false, follow: true } };
   const { title, description } = seo(provider);
   const path = `/furnizori/${provider.slug}`;
-  return { title, description, alternates: { canonical: path }, robots: { index: provider.indexable, follow: true }, openGraph: { type: "website", locale: "ro_RO", siteName: "KidsCity", url: new URL(path, SITE_ORIGIN), title, description, ...(isAnimus(provider) ? { images: [{ url: "/images/playgrounds/animus-lounge-5.webp", alt: animusPhotos[0].alt }] } : isDpoint(provider) ? { images: [{ url: "/images/providers/dpoint-sala.webp", alt: dpointPhotos[0].alt }] } : {}) }, twitter: { card: isAnimus(provider) || isDpoint(provider) ? "summary_large_image" : "summary", title, description, ...(isAnimus(provider) ? { images: ["/images/playgrounds/animus-lounge-5.webp"] } : isDpoint(provider) ? { images: ["/images/providers/dpoint-sala.webp"] } : {}) } };
+  const cover = getApprovedPlayVenue(provider.slug)?.photos[0];
+  return { title, description, alternates: { canonical: path }, robots: { index: provider.indexable, follow: true }, openGraph: { type: "website", locale: "ro_RO", siteName: "KidsCity", url: new URL(path, SITE_ORIGIN), title, description, ...(cover ? { images: [{ url: `/images/playgrounds/${cover.file}`, alt: cover.alt }] } : isDpoint(provider) ? { images: [{ url: "/images/providers/dpoint-sala.webp", alt: dpointPhotos[0].alt }] } : {}) }, twitter: { card: cover || isDpoint(provider) ? "summary_large_image" : "summary", title, description, ...(cover ? { images: [`/images/playgrounds/${cover.file}`] } : isDpoint(provider) ? { images: ["/images/providers/dpoint-sala.webp"] } : {}) } };
 }
 function ActivityDetails({ entry, animus }: { entry: CatalogActivity; animus: boolean }) {
   const locality = relationName(entry.location);
@@ -66,14 +69,16 @@ export default async function ProviderPage({ params }: { params: Promise<{ slug:
   const provider = await getProvider((await params).slug);
   if (!provider) notFound();
   const animus = isAnimus(provider);
+  const approvedVenue = getApprovedPlayVenue(provider.slug);
   const localities = unique(provider.activities.map(a => relationName(a.location)));
   const categories = unique(provider.activities.map(a => relationName(a.category)));
   const breadcrumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Acasă", item: new URL("/", SITE_ORIGIN).href }, { "@type": "ListItem", position: 2, name: "Furnizori", item: new URL("/furnizori", SITE_ORIGIN).href }, { "@type": "ListItem", position: 3, name: provider.name, item: new URL(`/furnizori/${provider.slug}`, SITE_ORIGIN).href }] };
   return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"20px 16px 40px"}}>
     {provider.indexable && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")}}/>}
     <nav aria-label="Navigare în catalog" style={{display:"flex",gap:12,flexWrap:"wrap",paddingBottom:12}}><Link href="/">Acasă</Link><span aria-hidden="true">›</span><Link href="/furnizori">Furnizori</Link></nav>
-    <header className="listing-intro" style={{padding:"24px 0"}}><span className="eyebrow">CATALOG KIDSCITY · FURNIZOR LOCAL</span><h1>{provider.name}</h1>{localities.length > 0 && <p><strong>{localities.join(" · ")}</strong></p>}<p>{animus ? "Arenă indoor de jocuri interactive pe podea LED, pentru familii, copii de la 7 ani și grupuri. Sunt disponibile și pachete pentru evenimente private; verifică oferta direct la arenă." : categories.length ? categories.join(" · ") : "Activități din catalogul KidsCity."}</p><p style={{fontSize:14}}>Listare informativă din surse publice. Confirmă direct la organizator programul, tarifele, accesul și disponibilitatea.</p></header>
+    <header className="listing-intro" style={{padding:"24px 0"}}><span className="eyebrow">CATALOG KIDSCITY · FURNIZOR LOCAL</span><h1>{provider.name}</h1>{localities.length > 0 && <p><strong>{localities.join(" · ")}</strong></p>}<p>{animus ? "Arenă indoor de jocuri interactive pe podea LED, pentru familii, copii de la 7 ani și grupuri. Sunt disponibile și pachete pentru evenimente private; verifică oferta direct la arenă." : categories.length ? categories.join(" · ") : "Activități din catalogul KidsCity."}</p>{approvedVenue && <p style={{fontWeight:700,color:"#276749"}}>✓ Acord de publicare primit de la organizator la {approvedVenue.date}</p>}<p style={{fontSize:14}}>Confirmă direct la organizator programul, tarifele, accesul și disponibilitatea.</p></header>
     {animus && <section aria-label="Fotografii aprobate ANIMUS Arena" style={{padding:"0 0 24px"}}><h2>Fotografii reale ale locației</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>{animusPhotos.map(photo=><figure key={photo.file} style={{margin:0}}><a href={`/images/playgrounds/${photo.file}`} target="_blank" rel="noopener noreferrer"><Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} width={photo.file === "animus-led-arena.webp" ? 884 : photo.file === "animus-led-floor.webp" ? 1200 : 1080} height={photo.file === "animus-led-arena.webp" ? 1200 : photo.file === "animus-led-floor.webp" ? 800 : 811} sizes="(max-width: 700px) 100vw, 50vw" style={{width:"100%",height:"auto",borderRadius:16}}/></a><figcaption style={{fontSize:13}}>{photo.alt}</figcaption></figure>)}</div><p><a className="text-link" href="https://animusarena.ro/" target="_blank" rel="noopener noreferrer">Site oficial ANIMUS Arena și rezervări ↗</a>{" · "}<a className="text-link" href="https://animusarena.ro/preturi" target="_blank" rel="noopener noreferrer">Tarife și pachete ↗</a></p></section>}
+    {!animus && approvedVenue && <section aria-label={`Fotografii aprobate ${provider.name}`} style={{padding:"0 0 24px"}}><h2>Fotografii reale – detalii ale locației</h2><ApprovedVenueGallery venue={approvedVenue}/><p>Imaginile sunt detalii din fotografiile trimise de organizator, decupate pentru a nu publica persoane.</p><a className="text-link" href="https://rollerdreams.ro/" target="_blank" rel="noopener noreferrer">Site oficial Roller Dreams ↗</a></section>}
     {isDpoint(provider) && <section aria-label="Fotografii D’ Point Studio" style={{padding:"0 0 24px"}}>
       <h2>Fotografii reale ale studioului</h2>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>

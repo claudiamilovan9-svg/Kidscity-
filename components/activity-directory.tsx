@@ -1,6 +1,8 @@
 "use client";
 import LocalText from "@/components/local-text";
 import { providerSlug } from "@/lib/provider-slug";
+import { getApprovedPlayVenue, approvedPlayRank, isRelatedIndoorPlay } from "@/lib/approved-play-venues";
+import ApprovedVenueGallery from "@/components/approved-venue-gallery";
 import {catalogMatches,catalogAgeFit,catalogBudgetFit} from "@/lib/catalog-search";
 
 import { useEffect, useMemo, useState } from "react";
@@ -72,28 +74,6 @@ const playgroundPhotos: Record<string, { file: string; alt: string; label: strin
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
   },
 };
-
-function AnimusPhotos() {
-  // Photographs supplied by ANIMUS Arena for KidsCity publication in 2026.
-  const photos = [
-    { file: "animus-led-arena.webp", alt: "Arena de jocuri interactive cu podea LED ANIMUS Arena" },
-    { file: "animus-led-floor.webp", alt: "Podeaua LED interactivă ANIMUS Arena" },
-    { file: "animus-lounge-5.webp", alt: "Canapele și fotolii în zona de relaxare ANIMUS Arena" },
-    { file: "animus-lounge-4.webp", alt: "Masă și perne în zona de socializare ANIMUS Arena" },
-  ];
-  return <figure style={{ margin: 0, background: "#f7f3ff" }}>
-    <div style={{ display: "grid", gap: 6 }}>
-      {photos.map((photo) => <a key={photo.file} href={`/images/playgrounds/${photo.file}`} target="_blank" rel="noopener noreferrer" aria-label={photo.alt}>
-        <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden" }}>
-          <Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" style={{ objectFit: "contain" }} />
-        </div>
-      </a>)}
-    </div>
-    <figcaption style={{ padding: "6px 12px", fontSize: 12, lineHeight: 1.4, color: "#59466d", textAlign: "left" }}>
-      <strong>Fotografii ANIMUS Arena</strong>
-    </figcaption>
-  </figure>;
-}
 
 function PlaygroundPhoto({ photo }: { photo: typeof playgroundPhotos[string] }) {
   return <figure style={{ margin: 0, background: "#f7f3ff" }}>
@@ -348,14 +328,14 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const playQuery = playPattern.test(term);
     const hay = normalizeSearch([a.title,a.description,a.provider_name,a.category?.name,a.location?.name].join(" "));
     const remaining = playQuery ? term.replace(playPattern,"").trim() : term;
-    const matchesSearch = (!playQuery || playPattern.test(hay)) && catalogMatches(hay,remaining);
+    const matchesSearch = (!playQuery || playPattern.test(hay) || (playgroundOnly && isRelatedIndoorPlay(a.slug))) && catalogMatches(hay,remaining);
     const matchesPlayType = !playgroundOnly || !playType || (playType==="indoor" ? /\b(interior|indoor)\b/.test(hay) : playType==="outdoor" ? /\b(exterior|aer liber|outdoor)\b/.test(hay) : playType==="private" ? /petreceri private|exclusiv|rezervare privata/.test(hay) : playType==="free" ? /^(gratuit[ăe]?|intrare liberă|acces liber)$/i.test((a.price_label??"").trim()) || (a.price_min_amount===0&&a.price_max_amount===0) : /aventura|escalada|trambulin/.test(hay));
     const option = ageOptions.find(o => o.label === age);
     const matchesAge = !option || catalogAgeFit(a.min_age_months,a.max_age_months,option.min,option.max) !== "no";
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || catalogBudgetFit(a.price_min_amount,a.price_max_amount,a.price_label,Number(maxPrice)) !== "no");
-    return matchesPlayType && (!playgroundOnly || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente" || /\b(?:petreceri (?:private|aniversare|pentru copii|de copii)|pachete (?:de petrecere|aniversare)|aniversari (?:pentru copii|de copii)|organiz\w* (?:de )?(?:petreceri|aniversari))\b/.test(normalizeSearch([a.title,a.description].join(" ")))) && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || catalogAgeFit(a.min_age_months,a.max_age_months,Number(exactAge)*12,Number(exactAge)*12+11) !== "no") && matchesPrice;
-  }).sort((a, b) => (playgroundOnly ? Number(b.slug === "animus-arena") - Number(a.slug === "animus-arena") : 0) || (freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0)), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, displayedFavorites, exactAge, smartFree]);
+    return matchesPlayType && (!playgroundOnly || isRelatedIndoorPlay(a.slug) || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente" || /\b(?:petreceri (?:private|aniversare|pentru copii|de copii)|pachete (?:de petrecere|aniversare)|aniversari (?:pentru copii|de copii)|organiz\w* (?:de )?(?:petreceri|aniversari))\b/.test(normalizeSearch([a.title,a.description].join(" ")))) && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || catalogAgeFit(a.min_age_months,a.max_age_months,Number(exactAge)*12,Number(exactAge)*12+11) !== "no") && matchesPrice;
+  }).sort((a, b) => (playgroundOnly ? approvedPlayRank(providerSlug(b.provider_name)) - approvedPlayRank(providerSlug(a.provider_name)) : 0) || (freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0)), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, displayedFavorites, exactAge, smartFree]);
 
   const { confirmed, toConfirm } = useMemo(() => {
     const confirmed: Activity[] = [], toConfirm: Activity[] = [];
@@ -378,14 +358,15 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, "ro"));
   }, [confirmed]);
 
-  const renderActivityCard = (activity: Activity) => (
-    <article className="activity-card" key={activity.id}>
-      {activity.slug === "animus-arena" && <div style={{padding:"0 17px"}}><Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>Vezi detalii și fotografii<ArrowRight size={18} aria-hidden="true"/></Link></div>}
-      {activity.slug === "animus-arena" ? <AnimusPhotos/> : playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
+  const renderActivityCard = (activity: Activity) => {
+    const approvedVenue = getApprovedPlayVenue(providerSlug(activity.provider_name));
+    return <article className="activity-card" key={activity.id}>
+      {approvedVenue ? <ApprovedVenueGallery venue={approvedVenue} coverOnly/> : playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
       <div className="activity-card-body"><div className="activity-card-heading"><span className="activity-provider">{activity.provider_name}</span><button type="button" disabled={!favoritesReady || saving} aria-pressed={displayedFavorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{displayedFavorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         </div>
         <h3>{activity.title}</h3>
-        {activity.slug !== "animus-arena" && <Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>Vezi detalii<ArrowRight size={18} aria-hidden="true"/></Link>}
+        {approvedVenue && <p style={{margin:"6px 0",fontWeight:700,fontSize:13,color:"#276749"}}>✓ Acord de publicare primit de la organizator</p>}
+        <Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>{approvedVenue ? "Vezi detalii și fotografii" : "Vezi detalii"}<ArrowRight size={18} aria-hidden="true"/></Link>
         <p>{activity.description}</p>
         <div className="activity-meta"><span><MapPin size={14}/>{activity.location?.name ?? "Locație de confirmat"}</span><span>{activity.min_age_months === 0 && activity.max_age_months === 216 ? "Vârsta se confirmă la organizator" : `${activity.min_age_months === 0 ? "De la 0 ani" : `De la ${Math.floor(activity.min_age_months / 12)} ani`} · până la ${Math.floor(activity.max_age_months / 12)} ani`}</span></div>
         {activity.schedule_text && <p className="activity-schedule">{activity.schedule_text}</p>}
@@ -397,8 +378,8 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
           {activity.contact_phone && <a href={`tel:${activity.contact_phone.replace(/[^+0-9]/g, "")}`}>Sună: {activity.contact_phone}</a>}
         </div>
       </div>
-    </article>
-  );
+    </article>;
+  };
   const reset = () => { setPlayType(""); setSearch(""); setLocality(""); setCategory(""); setAge(""); setMaxPrice(""); setExactAge(""); setSmartFree(false); };
 
   return (
@@ -413,7 +394,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       </div>}
 
       <div style={favoritesOnly ? {display:"none",scrollMarginTop:"160px"} : {scrollMarginTop:"160px"}} className="directory-tools" id="activity-filters">
-        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={partyOnly?"Caută o locație pentru petreceri...":playgroundOnly?"Caută un loc de joacă după nume...":"Caută sport, dans, pictură sau furnizor..."} /></label>
+        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={partyOnly?"Caută o locație pentru petreceri...":playgroundOnly?"Caută o locație de joacă sau recreere...":"Caută sport, dans, pictură sau furnizor..."} /></label>
         <label><span><LocalText>Localitate</LocalText></span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
         {playgroundOnly && <label><span>Tip loc de joacă</span><select value={playType} onChange={e=>setPlayType(e.target.value)}><option value="">Toate tipurile</option><option value="indoor">Interior</option><option value="outdoor">Exterior</option><option value="private">Petreceri private</option><option value="free">Gratuit</option><option value="adventure">Aventură</option></select></label>}
         {!playgroundOnly && !partyOnly && <label><span><LocalText>Categorie</LocalText></span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
@@ -443,7 +424,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && entryMode === "filtered" && <Link className="text-link" href="/activitati" onClick={() => { reset(); setEntryMode("browse"); }}>Explorează toate categoriile <ArrowRight size={16}/></Link>}
 
       {!favoritesOnly && !playgroundOnly && !partyOnly && !freeOnly && !compact && <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"16px 0 24px"}}><strong style={{color:"#7456d8"}}><LocalText>Cursuri și activități regulate</LocalText></strong><Link href="/evenimente" style={{color:"#7456d8",fontWeight:700,textDecoration:"underline"}}><LocalText>Spectacole și ateliere de o zi →</LocalText></Link></div>}
-      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"loc de joacă găsit":"locuri de joacă găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate găsită" : "activități găsite"}`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>{!loading && !error && toConfirm.length > 0 && <p role="status" style={{margin:"8px 0 16px"}}>{confirmed.length} se încadrează în filtre · {toConfirm.length} cu informații de confirmat la organizator.</p>}
+      {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"locație găsită":"locații găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate găsită" : "activități găsite"}`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>{!loading && !error && toConfirm.length > 0 && <p role="status" style={{margin:"8px 0 16px"}}>{confirmed.length} se încadrează în filtre · {toConfirm.length} cu informații de confirmat la organizator.</p>}
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
         favoritesOnly && !favoritesReady ? <p>{favoritesError ? "Reîncarcă pagina pentru a încerca din nou." : "Se încarcă favoritele..."}</p> : favoritesOnly && displayedFavorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu am găsit rezultate în ${locality} pentru aceste filtre.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Încearcă să elimini un filtru sau să alegi o altă localitate." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :

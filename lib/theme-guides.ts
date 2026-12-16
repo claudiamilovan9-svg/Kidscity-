@@ -1,4 +1,5 @@
 import { relationName, type CatalogActivity, type CatalogProvider } from "@/lib/provider-catalog";
+import { approvedPlayRank, isRelatedIndoorPlay } from "@/lib/approved-play-venues";
 
 export const themeGuides = [
   {
@@ -6,7 +7,7 @@ export const themeGuides = [
     "path": "/locuri-de-joaca/interior",
     "label": "Locuri de joacă la interior",
     "title": "Locuri de joacă la interior în Timișoara",
-    "intro": "Când vremea nu permite o ieșire în parc, un spațiu de joacă la interior poate fi o alternativă potrivită. Aici găsești locațiile din catalog care menționează explicit joaca indoor, inclusiv săli interactive și spații de petreceri. Unele primesc vizitatori individuali, altele funcționează doar cu rezervare.",
+    "intro": "Când vremea nu permite o ieșire în parc, un spațiu de joacă la interior poate fi o alternativă potrivită. Aici găsești locațiile din catalog care menționează explicit joaca indoor, inclusiv săli interactive și spații de petreceri. Am inclus și o alternativă recreativă la interior: patinaj pe role. Unele primesc vizitatori individuali, altele funcționează doar cu rezervare.",
     "tips": [
       "Întreabă dacă se poate intra fără rezervare sau dacă spațiul este dedicat petrecerilor private.",
       "Verifică intervalele de vârstă, durata sesiunii, eventualele reguli pentru șosete și accesul însoțitorilor.",
@@ -88,12 +89,12 @@ export function matchesTheme(row: CatalogActivity, key: ThemeKey): boolean {
   const name = norm([row.activity_title, row.provider_name].join(" "));
   const hay = norm([row.activity_title, row.provider_name, row.description].join(" "));
   const play = /\b(?:loc(?:ul|uri|urile)? (?:de )?joaca|spati(?:u|ul|i|ile) (?:de )?joaca|playgrounds?|petreceri private)\b/.test(hay);
-  if (key === "interior") return play && /\b(?:interior|indoor)\b/.test(hay);
+  if (key === "interior") return isRelatedIndoorPlay(row.slug) || (play && /\b(?:interior|indoor)\b/.test(hay));
   const outdoor = /\b(?:exterior|outdoor|aer liber|in gradina|in natura)\b/.test(hay);
   return (play && outdoor) || (cat === "Natură și aventură" && /\bloc(?:ul|uri|urile)? (?:de )?joaca\b/.test(name) && /\b(?:public|parc(?:ul)?)\b/.test(name));
 }
 export function themedProviders(providers: CatalogProvider[], key: ThemeKey) {
   return providers.map(provider => ({ ...provider, activities: provider.activities.filter(row => matchesTheme(row, key)) }))
     .filter(provider => provider.activities.length > 0)
-    .sort((a,b) => (key === "interior" ? Number(b.slug === "animus-arena") - Number(a.slug === "animus-arena") : 0) || a.name.localeCompare(b.name, "ro"));
+    .sort((a,b) => (key === "interior" ? approvedPlayRank(b.slug) - approvedPlayRank(a.slug) : 0) || a.name.localeCompare(b.name, "ro"));
 }
