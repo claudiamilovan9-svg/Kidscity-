@@ -3,6 +3,7 @@ import {useEffect,useState} from "react";
 import {createClient} from "@supabase/supabase-js";
 import {cinemaScreenings} from "@/lib/cinema-screenings";
 import {places} from "@/lib/weekend-places";
+import {campPeriod} from "@/lib/event-period";
 import {catalogMatches,cleanCatalogTerm,bucharestDayKey,eventDetailHref,eventAgeMatch,eventWithinBudget,freeCatalogLabel,catalogBudgetFit,catalogAgeFit} from "@/lib/catalog-search";
 import {providerSlug} from "@/lib/provider-slug";
 
@@ -106,7 +107,7 @@ for(const e of [...(er?.data??[]),...cinemaScreenings]){
  const external=safeUrl(e.ticket_url)||safeUrl(e.source_url);
  const pending="verification_status" in e&&e.verification_status==="pending";
  const ageText=age!==undefined&&ageFit==="unknown"?"Vârsta: confirmă la organizator":e.age_label;
- out[cinema?2:1].hits.push({id:String(e.id),title:e.title,detail:[dateTime(d),e.venue||e.organizer,e.locality,e.price_label||"Preț de confirmat",ageText,pending?"Program de reconfirmat":""].filter(Boolean).join(" · "),href:eventDetailHref(String(e.id),date,cinema),external,externalLabel:e.ticket_url?"Bilete / rezervare ↗":"Organizator ↗",rank:relevance(e.title,e.organizer,e.description??"")+(ageFit==="yes"?4:0)+(pending?0:1),time:d.getTime()});
+ out[cinema?2:1].hits.push({id:String(e.id),title:e.title,detail:[campPeriod(e)?.label ?? dateTime(d),e.venue||e.organizer,e.locality,e.price_label||"Preț de confirmat",ageText,pending?"Program de reconfirmat":""].filter(Boolean).join(" · "),href:eventDetailHref(String(e.id),date,cinema),external,externalLabel:e.ticket_url?"Bilete / rezervare ↗":"Organizator ↗",rank:relevance(e.title,e.organizer,e.description??"")+(ageFit==="yes"?4:0)+(pending?0:1),time:d.getTime()});
 }
 for(const i of [1,2])out[i].hits.sort((a,b)=>b.rank-a.rank||(a.time??0)-(b.time??0));
 if(!wantsCinema&&!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.period==="weekend"))for(const p of places){

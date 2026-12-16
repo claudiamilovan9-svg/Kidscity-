@@ -1,5 +1,6 @@
 "use client";
 import LocalText from "@/components/local-text";
+import { campPeriod } from "@/lib/event-period";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { bucharestDayKey, validDayKey, cleanCatalogTerm, catalogMatches, eventAgeMatch, eventWithinBudget, normalizeCatalog } from "@/lib/catalog-search";
@@ -16,6 +17,7 @@ type EventItem = {
 const zone = "Europe/Bucharest";
 const dayKey = bucharestDayKey;
 const localTime = (iso: string) => new Intl.DateTimeFormat("ro-RO", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const eventTime = (event: EventItem) => campPeriod(event)?.label ?? localTime(event.starts_at);
 const todayKey = () => dayKey(new Date());
 const monthTitle = (year: number, month: number) => new Intl.DateTimeFormat("ro-RO", { month: "long", year: "numeric" }).format(new Date(Date.UTC(year, month, 1)));
 const mondayOffset = (year: number, month: number) => (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
@@ -48,26 +50,30 @@ function AddToCalendar({event}:{event:EventItem}) {
  const end=event.ends_at?new Date(event.ends_at):null;
  const valid=Number.isFinite(start.getTime());
  const validEnd=end&&Number.isFinite(end.getTime())&&end>start?end:null;
+ const camp=campPeriod(event);
+ const startStamp=camp?camp.start.replace(/-/g,""):null;
+ const endStamp=camp?camp.endExclusive.replace(/-/g,""):null;
  const stamp=(d:Date)=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
  const escapeText=(s:string)=>s.replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
  const fold=(line:string)=>{let out="",bytes=0;const encoder=new TextEncoder();for(const ch of line){const n=encoder.encode(ch).length;if(bytes+n>75){out+="\r\n ";bytes=1;}out+=ch;bytes+=n;}return out;};
  const location=[event.venue,event.locality].filter(Boolean).join(", ");
- const description=[event.description,event.source_url,"Descoperit pe https://kidscityapp.ro/evenimente",!validEnd?"Ora de final nu este comunicată.":""].filter(Boolean).join("\n");
- const download=()=>{try{const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KidsCity//Planificatorul familiei//RO","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+escapeText(String(event.id))+"@kidscityapp.ro","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),...(validEnd?["DTEND:"+stamp(validEnd)]:[]),"SUMMARY:"+escapeText(event.title),"LOCATION:"+escapeText(location),"DESCRIPTION:"+escapeText(description),"END:VEVENT","END:VCALENDAR"];const url=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="kidscity-eveniment.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setError("");}catch{setError("Nu am putut pregăti fișierul de calendar.");}};
+ const description=[event.description,event.source_url,"Descoperit pe https://kidscityapp.ro/evenimente",camp?"Orele de sosire și plecare se confirmă la organizator.":!validEnd?"Ora de final nu este comunicată.":""].filter(Boolean).join("\n");
+ const download=()=>{try{const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KidsCity//Planificatorul familiei//RO","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+escapeText(String(event.id))+"@kidscityapp.ro","DTSTAMP:"+stamp(new Date()),camp?"DTSTART;VALUE=DATE:"+startStamp:"DTSTART:"+stamp(start),...(camp?["DTEND;VALUE=DATE:"+endStamp]:validEnd?["DTEND:"+stamp(validEnd)]:[]),"SUMMARY:"+escapeText(event.title),"LOCATION:"+escapeText(location),"DESCRIPTION:"+escapeText(description),"END:VEVENT","END:VCALENDAR"];const url=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="kidscity-eveniment.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setError("");}catch{setError("Nu am putut pregăti fișierul de calendar.");}};
  if(!valid)return null;
- const google="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:event.title,dates:stamp(start)+"/"+stamp(validEnd??start),location,details:description}).toString();
+ const google="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:event.title,dates:camp?startStamp+"/"+endStamp:stamp(start)+"/"+stamp(validEnd??start),location,details:description}).toString();
  return <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",marginTop:8}}><button type="button" className="filter-reset" onClick={download}>📅 Adaugă în calendar (.ics)</button><a href={google} target="_blank" rel="noopener noreferrer" style={{color:"#7257d8",fontWeight:700,fontSize:13}}>Google Calendar ↗</a>{error&&<span role="alert">{error}</span>}</div>;
 }
 
 function ShareEvent({event}:{event:EventItem}) {
- const shareText = `${event.title}\n${new Intl.DateTimeFormat("ro-RO",{timeZone:zone,dateStyle:"medium",timeStyle:"short"}).format(new Date(event.starts_at))}\n${event.venue??""} · ${event.locality}\n${event.source_url}\nDescoperit pe https://kidscityapp.ro/evenimente`;
+ const shareText = `${event.title}\n${campPeriod(event)?.label ?? new Intl.DateTimeFormat("ro-RO",{timeZone:zone,dateStyle:"medium",timeStyle:"short"}).format(new Date(event.starts_at))}\n${event.venue??""} · ${event.locality}\n${event.source_url}\nDescoperit pe https://kidscityapp.ro/evenimente`;
  return <a href={"https://wa.me/?text="+encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",margin:"8px 0 0 12px",color:"#276749",fontWeight:700}}><LocalText>Distribuie pe WhatsApp</LocalText></a>;
 }
 
 // Categories are consolidated without changing the source labels or event records.
-const eventCategories = ["Ateliere", "Spectacole", "Cinema", "Concerte", "Crăciun", "Sport și mișcare", "Târguri și festivaluri", "Alte evenimente"] as const;
-function eventCategory(value: string) {
+const eventCategories = ["Ateliere", "Spectacole", "Cinema", "Concerte", "Crăciun", "Tabere", "Sport și mișcare", "Târguri și festivaluri", "Alte evenimente"] as const;
+function eventCategory(value: string, title = "") {
   const label = normalizeCatalog(value);
+  if (/tabar|taber/.test(label) || /\btab(?:ar|er)/.test(normalizeCatalog(title))) return "Tabere";
   if (/craciun|christmas/.test(label)) return "Crăciun";
   if (/cinema|film/.test(label)) return "Cinema";
   if (/atelier|workshop/.test(label)) return "Ateliere";
@@ -145,25 +151,25 @@ function GroupedEventCard({group,focusEvent=""}:{group:EventGroup;focusEvent?:st
   const hasPending=items.some(event=>event.verification_status==="pending");
   const focusInside=items.some(event=>event.id===focusEvent);
   return <article id={multiple?undefined:"event-"+active.id} style={{background:"white",border:focusInside?"2px solid #7356d5":"1px solid #e9e3ed",scrollMarginTop:180,borderRadius:17,padding:17,minWidth:0}}>
-    <span style={{color:"#7557d5",fontWeight:700,fontSize:14}}>{multiple?active.category:eventDateText(active.starts_at)+" · "+localTime(active.starts_at)+" · "+active.category}</span>
+    <span style={{color:"#7557d5",fontWeight:700,fontSize:14}}>{multiple?active.category:(campPeriod(active)?.label ?? eventDateText(active.starts_at)+" · "+localTime(active.starts_at))+" · "+active.category}</span>
     <h3 style={{margin:"6px 0 8px",overflowWrap:"anywhere"}}>{items[0].title}</h3>
     <p style={{margin:"5px 0"}}>{active.organizer}</p>
     <p style={{display:"flex",alignItems:"flex-start",gap:6,margin:"7px 0"}}><MapPin size={16} style={{flexShrink:0,marginTop:3}}/>{[active.venue,active.locality].filter(Boolean).join(", ")}</p>
     {multiple&&<div style={{margin:"13px 0",padding:12,borderRadius:12,background:"#f8f5ff"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,flexWrap:"wrap",marginBottom:8}}>
-        <strong>Alege data și ora</strong><span style={{color:"#63577d",fontSize:13}}>{items.length} programări · {days.length} {days.length===1?"zi":"zile"}</span>
+        <strong>{items.some(event=>campPeriod(event))?"Alege perioada":"Alege data și ora"}</strong><span style={{color:"#63577d",fontSize:13}}>{items.length} programări · {days.length} {days.length===1?"zi":"zile"}</span>
       </div>
       {shown.map(([date,sessions])=><div key={date} style={{marginTop:8}}>
         <span style={{display:"block",fontWeight:700,fontSize:14,marginBottom:5}}>{eventDateText(sessions[0].starts_at)}</span>
         <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-          {sessions.map(event=><button id={"event-"+event.id} key={event.id} type="button" aria-label={eventDateText(event.starts_at)+" ora "+localTime(event.starts_at)+(event.verification_status==="pending"?", program de confirmat":"")} aria-pressed={active.id===event.id} onClick={()=>setActiveId(event.id)} style={{minHeight:38,padding:"7px 11px",border:"1px solid #d8cbed",borderRadius:9,background:active.id===event.id?"#7356d5":"white",color:active.id===event.id?"white":"#493799",fontWeight:700,fontSize:14,cursor:"pointer",scrollMarginTop:180}}>{localTime(event.starts_at)}{event.verification_status==="pending"?" *":""}</button>)}
+          {sessions.map(event=><button id={"event-"+event.id} key={event.id} type="button" aria-label={(campPeriod(event)?.label ?? eventDateText(event.starts_at)+" ora "+localTime(event.starts_at))+(event.verification_status==="pending"?", program de confirmat":"")} aria-pressed={active.id===event.id} onClick={()=>setActiveId(event.id)} style={{minHeight:38,padding:"7px 11px",border:"1px solid #d8cbed",borderRadius:9,background:active.id===event.id?"#7356d5":"white",color:active.id===event.id?"white":"#493799",fontWeight:700,fontSize:14,cursor:"pointer",scrollMarginTop:180}}>{eventTime(event)}{event.verification_status==="pending"?" *":""}</button>)}
         </div>
       </div>)}
       {days.length>shown.length&&<button type="button" onClick={()=>setExpanded(true)} style={{marginTop:10,minHeight:40,border:0,borderRadius:8,padding:"7px 10px",color:"#5843a8",background:"white",fontWeight:700,cursor:"pointer"}}>Vezi toate cele {days.length} date</button>}
       {expanded&&days.length>3&&<button type="button" onClick={()=>setExpanded(false)} style={{marginTop:10,minHeight:40,border:0,borderRadius:8,padding:"7px 10px",color:"#5843a8",background:"white",fontWeight:700,cursor:"pointer"}}>Arată mai puține date</button>}
       {hasPending&&<p style={{fontSize:13,color:"#925800",margin:"8px 0 0"}}>* Program de confirmat la organizator.</p>}
     </div>}
-    {multiple&&<p style={{fontWeight:700,color:"#493799",margin:"7px 0"}}>Programarea aleasă: {eventDateText(active.starts_at)}, {localTime(active.starts_at)}</p>}
+    {multiple&&<p style={{fontWeight:700,color:"#493799",margin:"7px 0"}}>Programarea aleasă: {campPeriod(active)?.label ?? eventDateText(active.starts_at)+", "+localTime(active.starts_at)}</p>}
     {active.verification_status==="pending"&&<p style={{fontWeight:700,color:"#925800",margin:"6px 0"}}>Program de confirmat la organizator</p>}
     <p style={{margin:"6px 0"}}>{active.age_label||"Vârsta neprecizată"} · {active.price_label||"Tarif neprecizat"}</p>
     {active.description&&<p>{active.description}</p>}
@@ -282,7 +288,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       const searchableWords = searchable.split(" ").filter(Boolean);
       if (manualWords.some(word => !searchableWords.some(candidate => candidate.startsWith(word)))) return false;
       if (locality && norm(event.locality) !== norm(locality)) return false;
-      if (categoryFilter && eventCategory(event.category)!==categoryFilter) return false;
+      if (categoryFilter && eventCategory(event.category,event.title)!==categoryFilter) return false;
       if (spaceFilter) {
         const space=explicitEventSpace(event);
         if (spaceFilter==="indoor"?!space.indoor:!space.outdoor) return false;
@@ -351,7 +357,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         {!lockedFree && <button className="filter-reset" style={quickFilterStyle} aria-pressed={freeOnly} onClick={() => setFreeOnly(v => !v)}>{freeOnly ? "✓ Gratuit" : "Gratuit"}</button>}
         {!streamlined&&(ageFilter||budgetFilter)&&<div style={{gridColumn:"1 / -1",fontSize:13,color:"#493799"}}>Filtre Kiki: {ageFilter?ageFilter+" ani":""}{ageFilter&&budgetFilter?" · ":""}{budgetFilter?"până la "+budgetFilter+" lei":""}</div>}
         {filtered&&<button type="button" className="filter-reset" style={{gridColumn:"1 / -1"}} onClick={clearFilters}>Vezi toate evenimentele · elimină filtrele ×</button>}
-        <label style={{ gridColumn:"1 / -1", display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option><option>Murani</option></select></label>
+        <label style={{ gridColumn:"1 / -1", display: "flex", alignItems: "center", gap: 8 }}>Localitate <select aria-label="Filtrează localitatea" value={locality} onChange={e => setLocality(e.target.value)} style={{ padding: 9, borderRadius: 10, border: "1px solid #ddd5e8", background: "white" }}><option value="">Toate</option><option>Timișoara</option><option>Dumbrăvița</option><option>Giroc</option><option>Moșnița Nouă</option><option>Ghiroda</option><option>Murani</option><option value="Straja">Straja (Hunedoara) – tabere</option></select></label>
       </div>
       {!streamlined && !cinemaOnly && proposeEvent}
       <div style={{ background: "#fbf5ff", border: "1px solid #eee4f5", borderRadius: 22, padding: 16 }}>
@@ -412,7 +418,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         {displayLoading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : displayError && selectedEvents.length === 0 ? <p role="alert">{displayError}</p> : selectedEvents.length === 0 ? <div><p>{searchingAll?"Nu am găsit evenimente viitoare pentru această căutare. Încearcă un alt cuvânt sau elimină filtrele.":filtered?"Nu am găsit evenimente cu filtrele selectate pentru această zi.":"Nu avem evenimente listate pentru această zi. Încearcă o altă dată."}</p>{filtered&&<button type="button" className="filter-reset" onClick={clearFilters}>Elimină filtrele</button>}{!searchingAll&&upcoming.length>0&&<button type="button" className="filter-reset" onClick={()=>onDay(dayKey(new Date(upcoming[0].starts_at)))}>Următoarea zi cu evenimente →</button>}</div> :
           streamlined ? <div style={{display:"grid",gap:12}}>{selectedGroups.map(group=><GroupedEventCard key={group.key} group={group} focusEvent={focusEvent}/>)}</div> : cinemaOnly ? <FilmCards items={selectedEvents}/> : <div style={{ display: "grid", gap: 12 }}>
             {selectedEvents.map(event => <article key={event.id} id={"event-"+event.id} style={{ background: "white", border: focusEvent===event.id?"2px solid #7356d5":"1px solid #e9e3ed", scrollMarginTop:180, borderRadius: 17, padding: 17 }}>
-              <span style={{ color: "#7557d5", fontWeight: 700 }}>{searchingAll ? new Intl.DateTimeFormat("ro-RO", {timeZone:zone, day:"numeric",month:"long",year:"numeric"}).format(new Date(event.starts_at))+" · " : weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{localTime(event.starts_at)} · {event.category}</span>
+              <span style={{ color: "#7557d5", fontWeight: 700 }}>{searchingAll ? new Intl.DateTimeFormat("ro-RO", {timeZone:zone, day:"numeric",month:"long",year:"numeric"}).format(new Date(event.starts_at))+" · " : weekendOnly ? dayKey(new Date(event.starts_at))+" · " : ""}{eventTime(event)} · {event.category}</span>
               <h3 style={{ margin: "8px 0" }}>{event.title}</h3>
               <p>{event.organizer}</p>
               <p style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={16}/>{event.venue ? `${event.venue}, ` : ""}{event.locality}</p>
@@ -427,7 +433,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         {loading && upcoming.length === 0 ? <p><LocalText>Se încarcă...</LocalText></p> : error && upcoming.length === 0 ? <p role="alert">Nu am putut încărca lista: {error}</p> : upcoming.length === 0 ? <p><LocalText>Nu sunt încă evenimente listate pentru perioada următoare.</LocalText></p> :
           streamlined ? <div style={{display:"grid",gap:12}}>{upcomingGroups.map(group=><GroupedEventCard key={group.key} group={group}/>)}</div> : <div style={{ display: "grid", gap: 12 }}>
             {upcoming.map(event => <article key={event.id} style={{ border: "1px solid #e9e3ed", background: "#fff", borderRadius: 16, padding: 16 }}>
-              <strong style={{ color: "#7456d8" }}>{new Intl.DateTimeFormat("ro-RO", { timeZone: zone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(event.starts_at))}</strong>
+              <strong style={{ color: "#7456d8" }}>{campPeriod(event)?.label ?? new Intl.DateTimeFormat("ro-RO", { timeZone: zone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(event.starts_at))}</strong>
               <h4 style={{ margin: "7px 0" }}>{event.title}</h4>
               <p>{event.organizer} · {event.locality}{event.venue ? ` · ${event.venue}` : ""}</p>
               {event.description && <p>{event.description}</p>}
