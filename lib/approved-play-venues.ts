@@ -2,14 +2,13 @@
 // guarantee of current opening hours, prices, age limits or availability.
 export type ApprovedVenuePhoto = { file: string; alt: string; width: number; height: number };
 export type ApprovedPlayVenue = {
-  rank: number;
   date: string;
   photos: ApprovedVenuePhoto[];
   photoCredit: string;
 };
 const venues: Record<string, ApprovedPlayVenue> = {
   "animus-arena": {
-    rank: 2, date: "11.12.2026",
+    date: "11.12.2026",
     photos: [
       { file: "animus-led-arena.webp", alt: "Arena de jocuri interactive pe podea LED ANIMUS Arena", width: 884, height: 1200 },
       { file: "animus-led-floor.webp", alt: "Podeaua LED interactivă ANIMUS Arena", width: 1200, height: 800 },
@@ -19,7 +18,7 @@ const venues: Record<string, ApprovedPlayVenue> = {
     photoCredit: "Fotografii furnizate de ANIMUS Arena",
   },
   "roller-dreams-dumbravita": {
-    rank: 1, date: "14.12.2026",
+    date: "14.12.2026",
     photos: [
       { file: "roller-dreams-neon.webp", alt: "Decorul luminos cu neon din Roller Dreams Dumbrăvița", width: 1100, height: 620 },
       { file: "roller-dreams-discoteca.webp", alt: "Globul disco și luminile din Roller Dreams Dumbrăvița", width: 1100, height: 561 },
@@ -29,7 +28,24 @@ const venues: Record<string, ApprovedPlayVenue> = {
   },
 };
 export const getApprovedPlayVenue = (providerSlug: string): ApprovedPlayVenue | undefined => venues[providerSlug];
-export const approvedPlayRank = (providerSlug: string) => getApprovedPlayVenue(providerSlug)?.rank ?? 0;
+// Editorial priority is independent of permission to republish photos.
+const listingRanks: Record<string, number> = {
+  "magic-town": 3,
+  "roller-dreams-dumbravita": 2,
+  "animus-arena": 1,
+};
+export const playListingRank = (providerSlug: string) => listingRanks[providerSlug] ?? 0;
+// Link to original published photos; do not copy, embed or mark them approved
+// while written authorization from Magic Town is outstanding.
+export const magicTownOfficialPhotos = {
+  gallery: "https://www.magic-town.ro/galerie/",
+  photos: [
+    { label: "Căsuța de turtă dulce", url: "https://www.magic-town.ro/wp-content/uploads/2022/05/IMG_0698-scaled.jpg" },
+    { label: "Zona de luat masa", url: "https://www.magic-town.ro/wp-content/uploads/2022/05/IMG_0689-scaled.jpg" },
+    { label: "Block House", url: "https://www.magic-town.ro/wp-content/uploads/2022/05/IMG_0692-scaled.jpg" },
+  ],
+};
+export const getOfficialPlayGallery = (providerSlug: string) => providerSlug === "magic-town" ? magicTownOfficialPhotos : undefined;
 // Indoor family leisure alternative, not a conventional playground; include only
 // the main recreational activity, not its separate birthday listing.
 export const isRelatedIndoorPlay = (activitySlug: string) => activitySlug === "roller-dreams-dumbravita";

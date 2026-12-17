@@ -1,7 +1,7 @@
 "use client";
 import LocalText from "@/components/local-text";
 import { providerSlug } from "@/lib/provider-slug";
-import { getApprovedPlayVenue, approvedPlayRank, isRelatedIndoorPlay } from "@/lib/approved-play-venues";
+import { getApprovedPlayVenue, getOfficialPlayGallery, playListingRank, isRelatedIndoorPlay } from "@/lib/approved-play-venues";
 import ApprovedVenueGallery from "@/components/approved-venue-gallery";
 import {catalogMatches,catalogAgeFit,catalogBudgetFit} from "@/lib/catalog-search";
 
@@ -335,7 +335,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     const explicitlyFree = (a.price_min_amount === 0 && a.price_max_amount === 0) || /^(gratuit[ăe]?|intrare liberă|acces liber|0\s*(lei|ron))\s*[.!]?$/i.test((a.price_label ?? "").trim());
     const matchesPrice = (!(freeOnly || smartFree) || explicitlyFree) && (!maxPrice || catalogBudgetFit(a.price_min_amount,a.price_max_amount,a.price_label,Number(maxPrice)) !== "no");
     return matchesPlayType && (!playgroundOnly || isRelatedIndoorPlay(a.slug) || /loc(?:uri)? (?:de )?joaca|spatiu (?:de )?joaca|playground|petreceri private/.test(normalizeSearch([a.title,a.description,a.provider_name].join(' ')))) && (!favoritesOnly || favorites.includes(String(a.id))) && (!partyOnly || a.category?.slug === "petreceri-evenimente" || /\b(?:petreceri (?:private|aniversare|pentru copii|de copii)|pachete (?:de petrecere|aniversare)|aniversari (?:pentru copii|de copii)|organiz\w* (?:de )?(?:petreceri|aniversari))\b/.test(normalizeSearch([a.title,a.description].join(" ")))) && matchesSearch && (!locality || a.location?.name === locality) && (!category || a.category?.slug === category || (playQuery && category === "natura-aventura")) && matchesAge && (!exactAge || catalogAgeFit(a.min_age_months,a.max_age_months,Number(exactAge)*12,Number(exactAge)*12+11) !== "no") && matchesPrice;
-  }).sort((a, b) => (playgroundOnly ? approvedPlayRank(providerSlug(b.provider_name)) - approvedPlayRank(providerSlug(a.provider_name)) : 0) || (freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0)), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, displayedFavorites, exactAge, smartFree]);
+  }).sort((a, b) => (playgroundOnly ? playListingRank(providerSlug(b.provider_name)) - playListingRank(providerSlug(a.provider_name)) : 0) || (freeOnly ? Number(isParkOrPlayground(a)) - Number(isParkOrPlayground(b)) : 0)), [activities, search, locality, category, age, maxPrice, freeOnly, partyOnly, playgroundOnly, playType, favoritesOnly, favorites, displayedFavorites, exactAge, smartFree]);
 
   const { confirmed, toConfirm } = useMemo(() => {
     const confirmed: Activity[] = [], toConfirm: Activity[] = [];
@@ -360,19 +360,21 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
 
   const renderActivityCard = (activity: Activity) => {
     const approvedVenue = getApprovedPlayVenue(providerSlug(activity.provider_name));
+    const officialGallery = getOfficialPlayGallery(providerSlug(activity.provider_name));
     return <article className="activity-card" key={activity.id}>
       {approvedVenue ? <ApprovedVenueGallery venue={approvedVenue} coverOnly/> : playgroundOnly ? <PlaygroundIllustration activity={activity}/> : providerMedia[activity.slug] ? <ProviderMedia activity={activity}/> : <div className="activity-card-art"><span>{activity.category?.name ?? "Activitate pentru copii"}</span><b>{activity.provider_name?.slice(0, 1).toLocaleUpperCase("ro") ?? "K"}</b></div>}
       <div className="activity-card-body"><div className="activity-card-heading"><span className="activity-provider">{activity.provider_name}</span><button type="button" disabled={!favoritesReady || saving} aria-pressed={displayedFavorites.includes(String(activity.id))} onClick={()=>toggleFavorite(String(activity.id))} style={{alignSelf:"flex-end",border:"1px solid #eee5f0",borderRadius:12,padding:"7px 10px",background:"#fff",color:"#7257d8",cursor:"pointer",font:"inherit"}}>{displayedFavorites.includes(String(activity.id))?"♥ Salvată":"♡ Salvează"}</button>
         </div>
         <h3>{activity.title}</h3>
         {approvedVenue && <p style={{margin:"6px 0",fontWeight:700,fontSize:13,color:"#276749"}}>✓ Acord de publicare primit de la organizator</p>}
-        <Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>{approvedVenue ? "Vezi detalii și fotografii" : "Vezi detalii"}<ArrowRight size={18} aria-hidden="true"/></Link>
+        <Link className="activity-profile-button" href={`/furnizori/${providerSlug(activity.provider_name)}`} aria-label={`Vezi profilul ${activity.provider_name}`}>{approvedVenue || officialGallery ? "Vezi detalii și fotografii" : "Vezi detalii"}<ArrowRight size={18} aria-hidden="true"/></Link>
         <p>{activity.description}</p>
         <div className="activity-meta"><span><MapPin size={14}/>{activity.location?.name ?? "Locație de confirmat"}</span><span>{activity.min_age_months === 0 && activity.max_age_months === 216 ? "Vârsta se confirmă la organizator" : `${activity.min_age_months === 0 ? "De la 0 ani" : `De la ${Math.floor(activity.min_age_months / 12)} ani`} · până la ${Math.floor(activity.max_age_months / 12)} ani`}</span></div>
         {activity.schedule_text && <p className="activity-schedule">{activity.schedule_text}</p>}
         <div className="activity-card-bottom"><strong>{activity.price_label}</strong><span>{activity.duration_minutes ? `${activity.duration_minutes} min / ședință` : "Detalii la organizator"}</span></div>
         <p className="activity-catalog-note">{activity.status_note}</p>
         <div className="activity-card-links">
+          {officialGallery && <a href={officialGallery.gallery} target="_blank" rel="noopener noreferrer">Fotografii pe site-ul oficial ↗</a>}
           {activity.provider_website && <a href={activity.provider_website} target="_blank" rel="noopener noreferrer"><LocalText>Site organizator</LocalText></a>}
           {activity.source_url && <a href={activity.source_url} target="_blank" rel="noopener noreferrer"><LocalText>Sursa informațiilor</LocalText></a>}
           {activity.contact_phone && <a href={`tel:${activity.contact_phone.replace(/[^+0-9]/g, "")}`}>Sună: {activity.contact_phone}</a>}

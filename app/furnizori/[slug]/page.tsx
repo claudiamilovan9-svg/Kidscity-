@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getCatalogProviders, relationName, safeExternalUrl, type CatalogProvider, type CatalogActivity } from "@/lib/provider-catalog";
 import { SITE_ORIGIN } from "@/lib/seo";
-import { getApprovedPlayVenue } from "@/lib/approved-play-venues";
+import { getApprovedPlayVenue, getOfficialPlayGallery } from "@/lib/approved-play-venues";
 import ApprovedVenueGallery from "@/components/approved-venue-gallery";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +70,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ slug:
   if (!provider) notFound();
   const animus = isAnimus(provider);
   const approvedVenue = getApprovedPlayVenue(provider.slug);
+  const officialGallery = getOfficialPlayGallery(provider.slug);
   const localities = unique(provider.activities.map(a => relationName(a.location)));
   const categories = unique(provider.activities.map(a => relationName(a.category)));
   const breadcrumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Acasă", item: new URL("/", SITE_ORIGIN).href }, { "@type": "ListItem", position: 2, name: "Furnizori", item: new URL("/furnizori", SITE_ORIGIN).href }, { "@type": "ListItem", position: 3, name: provider.name, item: new URL(`/furnizori/${provider.slug}`, SITE_ORIGIN).href }] };
@@ -79,6 +80,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ slug:
     <header className="listing-intro" style={{padding:"24px 0"}}><span className="eyebrow">CATALOG KIDSCITY · FURNIZOR LOCAL</span><h1>{provider.name}</h1>{localities.length > 0 && <p><strong>{localities.join(" · ")}</strong></p>}<p>{animus ? "Arenă indoor de jocuri interactive pe podea LED, pentru familii, copii de la 7 ani și grupuri. Sunt disponibile și pachete pentru evenimente private; verifică oferta direct la arenă." : categories.length ? categories.join(" · ") : "Activități din catalogul KidsCity."}</p>{approvedVenue && <p style={{fontWeight:700,color:"#276749"}}>✓ Acord de publicare primit de la organizator la {approvedVenue.date}</p>}<p style={{fontSize:14}}>Confirmă direct la organizator programul, tarifele, accesul și disponibilitatea.</p></header>
     {animus && <section aria-label="Fotografii aprobate ANIMUS Arena" style={{padding:"0 0 24px"}}><h2>Fotografii reale ale locației</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>{animusPhotos.map(photo=><figure key={photo.file} style={{margin:0}}><a href={`/images/playgrounds/${photo.file}`} target="_blank" rel="noopener noreferrer"><Image src={`/images/playgrounds/${photo.file}`} alt={photo.alt} width={photo.file === "animus-led-arena.webp" ? 884 : photo.file === "animus-led-floor.webp" ? 1200 : 1080} height={photo.file === "animus-led-arena.webp" ? 1200 : photo.file === "animus-led-floor.webp" ? 800 : 811} sizes="(max-width: 700px) 100vw, 50vw" style={{width:"100%",height:"auto",borderRadius:16}}/></a><figcaption style={{fontSize:13}}>{photo.alt}</figcaption></figure>)}</div><p><a className="text-link" href="https://animusarena.ro/" target="_blank" rel="noopener noreferrer">Site oficial ANIMUS Arena și rezervări ↗</a>{" · "}<a className="text-link" href="https://animusarena.ro/preturi" target="_blank" rel="noopener noreferrer">Tarife și pachete ↗</a></p></section>}
     {!animus && approvedVenue && <section aria-label={`Fotografii aprobate ${provider.name}`} style={{padding:"0 0 24px"}}><h2>Fotografii reale – detalii ale locației</h2><ApprovedVenueGallery venue={approvedVenue}/><p>Imaginile sunt detalii din fotografiile trimise de organizator, decupate pentru a nu publica persoane.</p><a className="text-link" href="https://rollerdreams.ro/" target="_blank" rel="noopener noreferrer">Site oficial Roller Dreams ↗</a></section>}
+    {officialGallery && <section aria-label={`Fotografii pe site-ul oficial ${provider.name}`} style={{padding:"0 0 24px"}}><h2>Fotografii ale locației – site oficial</h2><p>Descoperă decorurile și zonele tematice în fotografiile publicate de organizator.</p><div style={{display:"flex",flexWrap:"wrap",gap:"8px 18px",alignItems:"center"}}>{officialGallery.photos.map(photo=><a key={photo.url} className="text-link" href={photo.url} target="_blank" rel="noopener noreferrer">{photo.label} ↗</a>)}</div><p><a className="activity-profile-button" href={officialGallery.gallery} target="_blank" rel="noopener noreferrer">Vezi galeria oficială ↗</a></p></section>}
     {isDpoint(provider) && <section aria-label="Fotografii D’ Point Studio" style={{padding:"0 0 24px"}}>
       <h2>Fotografii reale ale studioului</h2>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:12}}>
