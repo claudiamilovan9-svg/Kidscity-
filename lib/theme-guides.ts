@@ -1,5 +1,5 @@
 import { relationName, type CatalogActivity, type CatalogProvider } from "@/lib/provider-catalog";
-import { approvedPlayRank, isRelatedIndoorPlay } from "@/lib/approved-play-venues";
+import { playListingRank, isRelatedIndoorPlay } from "@/lib/approved-play-venues";
 
 export const themeGuides = [
   {
@@ -96,5 +96,5 @@ export function matchesTheme(row: CatalogActivity, key: ThemeKey): boolean {
 export function themedProviders(providers: CatalogProvider[], key: ThemeKey) {
   return providers.map(provider => ({ ...provider, activities: provider.activities.filter(row => matchesTheme(row, key)) }))
     .filter(provider => provider.activities.length > 0)
-    .sort((a,b) => (key === "interior" ? approvedPlayRank(b.slug) - approvedPlayRank(a.slug) : 0) || a.name.localeCompare(b.name, "ro"));
+    .sort((a,b) => (key === "interior" ? playListingRank(b.slug) - playListingRank(a.slug) : 0) || a.name.localeCompare(b.name, "ro"));
 }
