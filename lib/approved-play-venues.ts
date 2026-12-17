@@ -1,12 +1,22 @@
-// Explicit written publication consent from the venues. Consent is not a
+// Publication permission from the venues, confirmed by email or by the KidsCity owner. Consent is not a
 // guarantee of current opening hours, prices, age limits or availability.
-export type ApprovedVenuePhoto = { file: string; alt: string; width: number; height: number };
+export type ApprovedVenuePhoto = { file: string; alt: string; width: number; height: number; sourceUrl?: string };
 export type ApprovedPlayVenue = {
-  date: string;
+  date?: string;
   photos: ApprovedVenuePhoto[];
   photoCredit: string;
 };
 const venues: Record<string, ApprovedPlayVenue> = {
+  // 17.12.2026: the KidsCity owner confirmed that authorization was received
+  // outside email. The venue's actual authorization date was not provided.
+  "magic-town": {
+    photos: [
+      { file: "IMG_0698-scaled.jpg", alt: "Căsuța de turtă dulce din spațiul de joacă Magic Town", width: 1200, height: 900, sourceUrl: "https://www.magic-town.ro/wp-content/uploads/2022/05/IMG_0698-scaled.jpg" },
+      { file: "IMG_0692-scaled.jpg", alt: "Zona Block House de la Magic Town", width: 1200, height: 900, sourceUrl: "https://www.magic-town.ro/wp-content/uploads/2022/05/IMG_0692-scaled.jpg" },
+      { file: "IMG_0689-scaled.jpg", alt: "Zona de luat masa la Magic Town", width: 1200, height: 900, sourceUrl: "https://www.magic-town.ro/wp-content/uploads/2022/05/IMG_0689-scaled.jpg" },
+    ],
+    photoCredit: "Fotografii reale · sursa: site-ul oficial Magic Town",
+  },
   "animus-arena": {
     date: "11.12.2026",
     photos: [
@@ -27,6 +37,7 @@ const venues: Record<string, ApprovedPlayVenue> = {
     photoCredit: "Fotografii furnizate de Roller Dreams · detalii decupate pentru a exclude persoanele",
   },
 };
+export const venuePhotoSrc = (photo: ApprovedVenuePhoto) => photo.sourceUrl ?? `/images/playgrounds/${photo.file}`;
 export const getApprovedPlayVenue = (providerSlug: string): ApprovedPlayVenue | undefined => venues[providerSlug];
 // Editorial priority is independent of permission to republish photos.
 const listingRanks: Record<string, number> = {
@@ -35,8 +46,7 @@ const listingRanks: Record<string, number> = {
   "animus-arena": 1,
 };
 export const playListingRank = (providerSlug: string) => listingRanks[providerSlug] ?? 0;
-// Link to original published photos; do not copy, embed or mark them approved
-// while written authorization from Magic Town is outstanding.
+// Original source links retained for attribution and full-size viewing.
 export const magicTownOfficialPhotos = {
   gallery: "https://www.magic-town.ro/galerie/",
   photos: [

@@ -14,7 +14,10 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "**.supabase.co" }
+      { protocol: "https", hostname: "**.supabase.co" },
+      { protocol: "https", hostname: "www.magic-town.ro", pathname: "/wp-content/uploads/2022/05/IMG_0698-scaled.jpg", search: "" },
+      { protocol: "https", hostname: "www.magic-town.ro", pathname: "/wp-content/uploads/2022/05/IMG_0692-scaled.jpg", search: "" },
+      { protocol: "https", hostname: "www.magic-town.ro", pathname: "/wp-content/uploads/2022/05/IMG_0689-scaled.jpg", search: "" }
     ]
   }
 };

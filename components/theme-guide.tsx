@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { VenuePhotoImage } from "@/components/approved-venue-gallery";
 import { getApprovedPlayVenue, getOfficialPlayGallery } from "@/lib/approved-play-venues";
 import { getCatalogProviders, relationName } from "@/lib/provider-catalog";
 import { themeGuides, themedProviders, type ThemeKey } from "@/lib/theme-guides";
@@ -25,7 +25,7 @@ export default async function ThemeGuide({ theme }: { theme: ThemeKey }) {
     <section id="selectie"><h2>{playground ? "Locații din catalog" : "Furnizori și activități din catalog"}</h2><p>{providers.length} {playground ? "locații" : "furnizori"} · {groupTotal} înregistrări. Informațiile provin din catalogul KidsCity; confirmă programul, tarifele, facilitățile și disponibilitatea direct la organizator.</p>
     {providers.length === 0 ? <p>Momentan nu sunt rezultate în această categorie. <Link className="text-link" href={guide.parent}>Consultă catalogul complet.</Link></p> : <div className="theme-provider-grid">
       {providers.map(provider => { const approvedVenue = getApprovedPlayVenue(provider.slug); const cover = approvedVenue?.photos[0]; const officialGallery = getOfficialPlayGallery(provider.slug); return <article className="theme-provider" key={provider.slug}>
-        {cover && <Link href={`/furnizori/${provider.slug}`}><Image src={`/images/playgrounds/${cover.file}`} alt={cover.alt} width={cover.width} height={cover.height} sizes="(max-width: 700px) 100vw, 360px" className="theme-provider-photo"/></Link>}
+        {cover && <Link href={`/furnizori/${provider.slug}`}><VenuePhotoImage photo={cover} width={cover.width} height={cover.height} sizes="(max-width: 700px) 100vw, 360px" className="theme-provider-photo"/></Link>}
         <h3><Link href={`/furnizori/${provider.slug}`}>{provider.name}</Link></h3>
         {approvedVenue && <p style={{fontWeight:700,fontSize:13,color:"#276749"}}>✓ Acord de publicare primit de la organizator</p>}
         {provider.slug==="roller-dreams-dumbravita" && playground && <p className="theme-locality">Recreere indoor · patinaj pe role</p>}
