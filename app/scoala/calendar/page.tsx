@@ -1,5 +1,6 @@
 import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
+import { WINTER_PATH } from "@/lib/winter-vacation";
 export const metadata = pageSeo("/scoala/calendar");
 const terms = [
   ["Modulul 1", "7 septembrie – 23 octombrie 2026", false],
@@ -25,6 +26,7 @@ export default function SchoolDetail(){return <main className="listing-page" sty
       <div style={grid}>{terms.map(([name,date,vacation])=><article key={name} style={{...card,background:vacation?"#eaf8f1":"#fff"}}>
         <small style={{fontWeight:700,color:vacation?"#276749":"#5843a8"}}>{vacation?"VACANȚĂ":"CURSURI"}</small>
         <h3 style={{margin:"8px 0"}}>{name}</h3><p style={{margin:0}}>{date}</p>
+        {name==="Vacanța de iarnă"&&<Link className="text-link" style={{display:"inline-block",marginTop:8}} href={WINTER_PATH}>Planifică vacanța cu KidsCity →</Link>}
         {vacation&&name==="Vacanța mobilă – Timiș"&&<small>Weekendurile adiacente sunt 20–21 februarie.</small>}
       </article>)}</div>
       <div style={{...card,marginTop:12,background:"#fffaf4"}}>
