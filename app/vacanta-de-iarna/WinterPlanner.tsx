@@ -131,9 +131,9 @@ export default function WinterPlanner({ days, today }: { days: Day[]; today: str
       </div>
     </div>
 
-    <div style={{margin:"0 0 12px",padding:"10px 12px",background:"#f4f8f6",border:"1px solid #dcebe1",borderRadius:12,fontSize:13,lineHeight:1.55}}>
-      {eventState.status==="loading" ? <span role="status">Se încarcă programările din KidsCity…</span> : eventState.status==="error" ? <div role="alert">Nu am putut încărca programările. <button type="button" className={styles.secondary} style={{padding:"5px 9px",minHeight:36}} onClick={()=>setAttempt(a=>a+1)}>Reîncearcă</button></div> : <><strong style={{color:"#276749"}}>{eventState.rows.length} programări publicate · {eventsByDay.size} zile cu evenimente</strong><br/><span style={{display:"inline-block",background:"#d9f0e2",color:"#20593c",padding:"1px 5px",borderRadius:4,fontWeight:700}}>3</span> = numărul de programări din ziua respectivă · ✓ = zi bifată. „–” înseamnă că nu avem încă programări publicate.</>}
-    </div>
+    {eventState.status !== "ready" && <div style={{margin:"0 0 12px",padding:"10px 12px",background:"#f4f8f6",border:"1px solid #dcebe1",borderRadius:12,fontSize:13,lineHeight:1.55}}>
+      {eventState.status === "loading" ? <span role="status">Se încarcă programările din KidsCity…</span> : <div role="alert">Nu am putut încărca programările. <button type="button" className={styles.secondary} style={{padding:"5px 9px",minHeight:36}} onClick={()=>setAttempt(a=>a+1)}>Reîncearcă</button></div>}
+    </div>}
     <div className={styles.months}>
       {months.map(month => {
         const dates = days.filter(d => d.date.startsWith(month.key));
