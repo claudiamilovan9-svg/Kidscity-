@@ -21,6 +21,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/despre-noi",
   "/evenimente",
   "/evenimente-speciale",
+  "/vacanta-de-iarna",
   "/furnizori",
   "/ghid-familie",
   "/ghid-familie/concursuri",
@@ -81,6 +82,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
     "Evenimente pentru copii în Timișoara | KidsCity",
     "Descoperă evenimente, spectacole, ateliere și activități de familie în Timișoara și împrejurimi. Explorează calendarul KidsCity."
   ],
+  "/vacanta-de-iarna": ["Vacanța de iarnă 2026–2027 cu copiii în Timișoara | KidsCity", "Calendarul vacanței de iarnă 23 decembrie – 10 ianuarie: 19 zile cu idei de joacă acasă, activități gratuite, ieșiri și evenimente pentru copii în Timișoara."],
   "/evenimente-speciale": [
     "Evenimente de sezon și sărbători pentru copii | KidsCity",
     "Descoperă târguri, spectacole, ateliere și evenimente de sărbători pentru copii și familii în Timișoara și împrejurimi."
