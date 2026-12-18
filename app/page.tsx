@@ -5,6 +5,8 @@ import BusolaKidsCity from "@/components/busola-kidscity";
 import InstallKidsCity from "@/components/install-kidscity";
 import TodayEvents from "@/components/today-events";
 import HomeQuickActions from "@/components/home-quick-actions";
+import { bucharestDayKey } from "@/lib/catalog-search";
+import { isWinterPromo, WINTER_LABEL, WINTER_PATH } from "@/lib/winter-vacation";
 export const dynamic = "force-dynamic";
 const categories=[["Sport și mișcare","sport-miscare"],["Artă și creativitate","arta-creativitate"],["Educație și STEM","educatie-stem"],["Muzică","muzica"],["Limbi străine","limbi-straine"],["Natură și aventură","natura-aventura"],["Petreceri și evenimente","petreceri-evenimente"],["After-school și îngrijire","after-school-ingrijire"]];
 const ages=["0–3 ani","4–6 ani","7–10 ani","11–14 ani","15–18 ani","Toate vârstele"];
@@ -15,6 +17,7 @@ export const metadata = pageSeo("/");
 export default function Home(){
  return <main className="kc-home">
  <div style={{maxWidth:1120,margin:"0 auto",padding:"14px 14px 0"}}><Link href="/calendar-familie" className="party-cta" style={{margin:0,display:"flex",alignItems:"center",gap:14}}><span aria-hidden="true">📅</span><div style={{flex:1,minWidth:0}}><strong>Familia mea – Calendar comun</strong><small>Calendar, rutina copiilor, steluțe și recompense</small></div><b aria-hidden="true">→</b></Link></div>
+ {isWinterPromo(bucharestDayKey(new Date())) && <div style={{maxWidth:1120,margin:"0 auto",padding:"12px 14px 0"}}><Link href={WINTER_PATH} style={{display:"flex",gap:12,alignItems:"center",padding:"15px 16px",borderRadius:18,background:"#e9e9ff",border:"1px solid #dcd7f3",color:"#382d60",textDecoration:"none"}}><span aria-hidden="true" style={{fontSize:34}}>❄️</span><div style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:18}}>Vacanța de iarnă cu KidsCity</strong><small style={{display:"block",marginTop:4}}>{WINTER_LABEL} · Idei pentru fiecare zi</small></div><b aria-hidden="true">→</b></Link></div>}
  <HomeQuickActions/>
  <TodayEvents/>
  <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
