@@ -116,6 +116,12 @@ function knownAgeMatch(label: string, age: number): "yes" | "no" | "unknown" {
   return eventAgeMatch(label, age);
 }
 type EventGroup = { key: string; items: EventItem[] };
+function skiEvent(event: EventItem) {
+  return /\b(?:ski|schi)(?:uri(?:le|lor)?|ul(?:ui)?|at(?:ul)?|or(?:i|ilor)?|camp|school)?\b/.test(normalizeCatalog(event.title + " " + event.category));
+}
+function cityFirst(a: EventGroup, b: EventGroup) {
+  return Number(skiEvent(a.items[0])) - Number(skiEvent(b.items[0]));
+}
 function groupEventSessions(items: EventItem[]): EventGroup[] {
   const groups = new Map<string, EventItem[]>();
   for (const event of items) {
@@ -286,6 +292,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       if(query && !catalogMatches([event.title,event.category,event.description,event.venue,event.organizer,event.locality].join(" "),query))return false;
       const searchable = normalizeSearch([event.title,event.category,event.description,event.venue,event.organizer,event.locality].filter(Boolean).join(" "));
       const searchableWords = searchable.split(" ").filter(Boolean);
+      if (streamlined && skiEvent(event)) searchableWords.push("ski", "schi", "skiuri", "schiuri");
       if (manualWords.some(word => !searchableWords.some(candidate => candidate.startsWith(word)))) return false;
       if (locality && norm(event.locality) !== norm(locality)) return false;
       if (categoryFilter && eventCategory(event.category,event.title)!==categoryFilter) return false;
@@ -330,6 +337,10 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, christmasOnly||streamlined ? undefined : 12);
   const selectedGroups=groupEventSessions(selectedEvents);
   const upcomingGroups=streamlined?groupEventSessions(upcoming).slice(0,12):[];
+  if (streamlined && !eventSearch.trim() && !smartQuery) {
+    selectedGroups.sort(cityFirst);
+    upcomingGroups.sort(cityFirst);
+  }
   const selectedCount=streamlined?selectedGroups.length:selectedEvents.length;
   const filtered=!!(detailedFilters||locality||freeOnly);
   const clearFilters=()=>{setSmartQuery("");setEventSearch("");setSearchAllDates(true);setLocality("");setFreeOnly(false);setAgeFilter("");setIncludeUnknownAge(false);setBudgetFilter("");setCategoryFilter("");setSpaceFilter("");};
