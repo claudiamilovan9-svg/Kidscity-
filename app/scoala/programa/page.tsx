@@ -12,12 +12,12 @@ const card = {border:"1px solid #e9e3ed", borderRadius:18, background:"#fff", pa
 const grid = {display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))", gap:12};
 
 
-export default function SchoolDetail(){return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"24px 16px",color:"#253047"}}><Link className="text-link" href="/scoala">← Înapoi la Școală</Link>
+export default async function SchoolDetail({searchParams}:{searchParams:Promise<{clasa?:string}>}){const raw=(await searchParams).clasa;const grade=raw==="Pregătitoare"||/^(?:[1-9]|1[0-2])$/.test(raw||"")?raw:"";const roman=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];const label=grade==="Pregătitoare"?"Clasa pregătitoare":grade?"Clasa a "+roman[Number(grade)]+"-a":"";return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"24px 16px",color:"#253047"}}><Link className="text-link" href="/scoala">← Înapoi la Școală</Link>
     <section id="programa" style={{marginTop:28,scrollMarginTop:170}}>
-      <h2>📚 Programa școlară</h2>
+      <h2>📚 Programa școlară</h2>{grade&&<p style={{background:"#f0ebfc",padding:12,borderRadius:12,fontWeight:700}}>{label} · <Link href="/scoala/programa">Toate clasele</Link></p>}
       <p>Alege ciclul de învățământ pentru a consulta documentele oficiale pe discipline. La liceu, programa depinde și de filieră, profil și specializare.</p>
-      <div style={grid}>{curriculum.map(item=><article key={item.title} style={card}><h3>{item.title}</h3><p>{item.classes}</p><a className="button" href={item.url} target="_blank" rel="noopener noreferrer">Vezi programele ↗</a><p><small>{item.source}</small></p></article>)}</div>
-      <p><a href="https://edu.ro/repere_metodologice_curriculum_liceal_2026" target="_blank" rel="noopener noreferrer">Resurse suplimentare pentru noul curriculum de clasa a IX-a ↗</a></p>
+      <div style={grid}>{curriculum.filter((_,i)=>!grade||i===(grade==="Pregătitoare"||Number(grade)<=4?0:Number(grade)<=8?1:Number(grade)===9?2:3)).map(item=><article key={item.title} style={card}><h3>{item.title}</h3><p>{item.classes}</p><a className="button" href={item.url} target="_blank" rel="noopener noreferrer">Vezi programele ↗</a><p><small>{item.source}</small></p></article>)}</div>
+      {(!grade||grade==="9")&&<p><a href="https://edu.ro/repere_metodologice_curriculum_liceal_2026" target="_blank" rel="noopener noreferrer">Resurse suplimentare pentru noul curriculum de clasa a IX-a ↗</a></p>}
     </section>
 
 </main>;}
