@@ -16,11 +16,14 @@ export const metadata = pageSeo("/");
 
 export default function Home(){
  return <main className="kc-home">
- {bucharestDayKey(new Date()) <= "2026-12-31" && <div style={{maxWidth:1120,margin:"auto",padding:"2px 14px 0"}}><Link href="/revelion-2027" style={{display:"block",padding:"16px 18px",borderRadius:18,background:"#322064",color:"white",marginTop:12,textDecoration:"none"}}><strong style={{color:"#ffde7a",fontSize:18}}>🎉 Revelion cu copiii 2027 →</strong><small style={{display:"block",color:"white"}}>31 decembrie în Timișoara · Bingo și petrecere acasă</small></Link></div>}
- <div style={{maxWidth:1120,margin:"0 auto",padding:"14px 14px 0"}}><Link href="/calendar-familie" className="party-cta" style={{margin:0,display:"flex",alignItems:"center",gap:14}}><span aria-hidden="true">📅</span><div style={{flex:1,minWidth:0}}><strong>Familia mea – Calendar comun</strong><small>Calendar, rutina copiilor, steluțe și recompense</small></div><b aria-hidden="true">→</b></Link></div>
- {/^\d{4}-12-(0[1-9]|1\d|2[0-6])$/.test(bucharestDayKey(new Date())) && <div style={{maxWidth:1120,margin:"auto",padding:"0 14px"}}><Link href="/atelier-de-craciun" style={{display:"flex",alignItems:"center",gap:12,background:"#e6f5ea",color:"#174b40",borderRadius:18,padding:16,marginTop:12,textDecoration:"none"}}><span aria-hidden="true" style={{fontSize:34}}>🎄</span><div style={{flex:1}}><strong style={{display:"block",fontSize:18}}>Atelier de Crăciun în familie</strong><small>Brăduți, Moși, oameni de zăpadă și masa festivă</small></div>→</Link></div>}
- {isWinterPromo(bucharestDayKey(new Date())) && <div style={{maxWidth:1120,margin:"0 auto",padding:"12px 14px 0"}}><Link href={WINTER_PATH} style={{display:"flex",gap:12,alignItems:"center",padding:"15px 16px",borderRadius:18,background:"#e9e9ff",border:"1px solid #dcd7f3",color:"#382d60",textDecoration:"none"}}><span aria-hidden="true" style={{fontSize:34}}>❄️</span><div style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:18}}>Vacanța de iarnă cu KidsCity</strong><small style={{display:"block",marginTop:4}}>{WINTER_LABEL} · Idei pentru fiecare zi</small></div><b aria-hidden="true">→</b></Link></div>}
  <HomeQuickActions/>
+ <nav aria-label="Ghiduri și calendar" style={{display:"flex",gap:6,flexWrap:"wrap",maxWidth:1120,margin:"0 auto",padding:"4px 14px"}}>
+ {bucharestDayKey(new Date()) <= "2026-12-31" && <Link className="kc-guide" href="/revelion-2027">🎉 Revelion 2027</Link>}
+ {/^\d{4}-12-(0[1-9]|1\d|2[0-6])$/.test(bucharestDayKey(new Date())) && <Link className="kc-guide" href="/atelier-de-craciun">🎄 Atelier de Crăciun</Link>}
+ {isWinterPromo(bucharestDayKey(new Date())) && <Link className="kc-guide" href={WINTER_PATH} title={WINTER_LABEL}>❄️ Vacanța de iarnă</Link>}
+ <Link className="kc-guide" href="/calendar-familie">📅 Calendarul familiei</Link>
+ </nav>
+ <style>{`.kc-home .kc-guide{display:flex;align-items:center;justify-content:center;flex:1 1 145px;text-align:center;background:#f2efff;color:#49358c;font-size:13px;font-weight:800;min-height:44px;padding:5px;border-radius:12px}.kc-home .kc-guide:hover{background:#e5ddff}`}</style>
  <TodayEvents/>
  <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
  <BusolaKidsCity/>
