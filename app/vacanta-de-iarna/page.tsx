@@ -31,6 +31,7 @@ export default function WinterVacationPage() {
       </div>
       <div className={styles.heroSymbol} aria-hidden="true">☃️</div>
     </header>
+<Link href="/revelion-2027" style={{display:"block",padding:"16px 18px",borderRadius:18,background:"#322064",color:"white",marginTop:12,textDecoration:"none"}}><strong style={{color:"#ffde7a",fontSize:18}}>🎉 Revelion cu copiii 2027 →</strong><small style={{display:"block",color:"white"}}>31 decembrie în Timișoara · Bingo și petrecere acasă</small></Link>
     <WinterPlanner days={plan} today={today}/>
     <section className={styles.more} aria-labelledby="more-winter">
       <h2 id="more-winter">Mai multe idei pentru zilele libere</h2>
