@@ -23,7 +23,11 @@ export default function Home(){
  {isWinterPromo(bucharestDayKey(new Date())) && <Link className="kc-guide" href={WINTER_PATH} title={WINTER_LABEL}>❄️ Vacanța de iarnă</Link>}
  <Link className="kc-guide" href="/calendar-familie">📅 Calendarul familiei</Link>
  </nav>
- <style>{`.kc-home .kc-guide{display:flex;align-items:center;justify-content:center;flex:1 1 145px;text-align:center;background:#f2efff;color:#49358c;font-size:13px;font-weight:800;min-height:44px;padding:5px;border-radius:12px}.kc-home .kc-guide:hover{background:#e5ddff}`}</style>
+ <style>{`.kc-home .kc-guide{display:flex;align-items:center;justify-content:center;flex:1 1 145px;text-align:center;background:#f2efff;color:#49358c;font-size:13px;font-weight:800;min-height:44px;padding:5px;border-radius:12px}.kc-home .kc-guide[href="/revelion-2027"]{background:#493180;color:#ffe295}
+.kc-home .kc-guide[href="/atelier-de-craciun"]{background:#dcf4e3;color:#175337}
+.kc-home .kc-guide[href="/vacanta-de-iarna"]{background:#e0efff;color:#204e82}
+.kc-home .kc-guide[href="/calendar-familie"]{background:#ffead4;color:#813c10}
+.kc-home .kc-guide:hover{filter:brightness(.95)}`}</style>
  <TodayEvents/>
  <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
  <BusolaKidsCity/>
