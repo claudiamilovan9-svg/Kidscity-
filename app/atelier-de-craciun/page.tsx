@@ -19,6 +19,28 @@ const links = [
   "https://www.firstpalette.com/printable/santa-claus.html",
   "https://www.firstpalette.com/printable/snowman.html"
 ];
+const extra: Record<string, string[]> = {
+  "🎄": [
+    "Stele de decupat · FirstPalette",
+    "https://www.firstpalette.com/printable/stars.html"
+  ],
+  "🎅": [
+    "Moș din palmă · Arty Crafty Kids",
+    "https://www.artycraftykids.com/craft/santa-handprint-craft/"
+  ],
+  "⛄": [
+    "Om de zăpadă 3D · Online Scout Manager",
+    "https://www.onlinescoutmanager.co.uk/programme.php?action=view&id=83005"
+  ],
+  "❄️": [
+    "Șabloane de fulgi · FirstPalette",
+    "https://www.firstpalette.com/printable/snowflake.html"
+  ],
+  "💌": [
+    "Modele de colorat · FirstPalette",
+    "https://www.firstpalette.com/printable/christmas-set.html"
+  ]
+};
 const groups = [
   ["atelier","Atelierul celor mici",[
     ["🎄","Bradul dorințelor","15 min · hârtie verde, creion, lipici","Taie trei fâșii de lungimi diferite și arată prima îndoitură.","Pliază fiecare fâșie ca un acordeon. Lipește-le pe carton, de la cea mai scurtă sus la cea mai lungă jos. Desenează în vârf o dorință.","Brad în pliuri · A Little Pinch of Perfect (EN)",2],
@@ -51,16 +73,20 @@ export default function Christmas() {
  {["Brăduți și Moși","Decor la masă","Meniu festiv"].map((label,i)=><a key={label} href={"#"+groups[i][0]} style={{background:"#ffedc5",color:"#60342a",padding:"11px 16px",borderRadius:32,fontWeight:800}}>{label}</a>)}
  </nav></header>
  <p>Lucrați împreună. Adultul folosește foarfeca, cuțitul și cuptorul. Verificați alergenii și adaptați bucățile la vârsta copilului. Timpii sunt orientativi.</p>
- {groups.map(([id,title,ideas])=><section key={id} id={id} style={{scrollMarginTop:260,marginTop:32}}>
+ <p style={{fontSize:14}}>Imagini ilustrative generate cu AI. Apasă pe imagine pentru a vedea modelul sau rețeta pe site-ul autorului.</p>
+ {groups.map(([id,title,ideas],groupIndex)=><section key={id} id={id} style={{scrollMarginTop:260,marginTop:32}}>
  <h2 style={{color:"#164c41"}}>{title}</h2>
  <div style={{display:"grid",gap:14,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,275px),1fr))"}}>
  {ideas.map(([icon,name,kit,adult,kid,label,url],i)=><article key={name} style={{padding:18,borderRadius:22,background:["#ecf7ef","#fff0ec","#eff5ff","#fff6de"][i%4],color:"#263345",lineHeight:1.55}}>
- <div style={{fontSize:54,textAlign:"center"}} aria-hidden="true">{icon}</div>
- <h3 style={{margin:"6px 0",fontSize:21}}>{name}</h3>
+ <a href={links[url]} target="_blank" rel="noopener noreferrer" aria-label={"Deschide resursa pentru " + name + " în filă nouă"} style={{display:"block",margin:"-18px -18px 14px",borderRadius:"22px 22px 0 0",overflow:"hidden"}}>
+ <div style={{aspectRatio:"356 / 350",transform:"scale(1.035)",backgroundImage:"url('/atelier-de-craciun/galerie')",backgroundSize:"300% 400%",backgroundPosition:((([0,5,8][groupIndex]+i)%3)*50)+"% "+(Math.floor(([0,5,8][groupIndex]+i)/3)*100/3)+"%"}}/>
+ </a>
+ <h3 style={{margin:"6px 0",fontSize:21}}><span aria-hidden="true">{icon}</span> {name}</h3>
  <div style={{marginBottom:14}}>{kit}</div>
  <details><summary style={{cursor:"pointer",color:"#8c2734",fontWeight:800,paddingBlock:10}}>Cum facem împreună?</summary>
  <p><b>Adultul</b> · {adult}</p><p><b>Copilul</b> · {kid}</p></details>
  <a style={{display:"block",paddingBlock:10,color:"#443288",textDecoration:"underline"}} href={links[url]} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+ {extra[icon] && <a href={extra[icon][1]} target="_blank" rel="noopener noreferrer" style={{display:"block",paddingBlock:10,color:"#443288",textDecoration:"underline"}}>{extra[icon][0]} (EN) ↗</a>}
  </article>)}</div></section>)}
  <p>RO înseamnă română, EN înseamnă engleză. Linkurile deschid site-urile autorilor. Unele modele diferă de variantele KidsCity.</p>
  <Link className="recipe-button" href="/bucataria-kids">Bucătăria KidsCity →</Link>
