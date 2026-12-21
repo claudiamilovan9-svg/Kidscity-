@@ -8,11 +8,14 @@ const vacations=[{name:"Vacanța de toamnă",start:"2026-10-24",end:"2026-11-01"
 export default function SchoolPage(){
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bucharest",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const vacation=vacations.find(v=>v.end>=today);
+ const daysUntil=(date:string)=>Math.round((Date.parse(date)-Date.parse(today))/86400000);
+ const inVacation=!!vacation&&today>=vacation.start;
+ const moduleNumber=vacations.filter(v=>v.end<today).length+1;
+ const returnDate=vacation?new Date(Date.parse(vacation.end)+86400000).toISOString().slice(0,10):null;
  return <main className="listing-page" style={{maxWidth:1120,margin:"0 auto",padding:"16px 14px 32px",color:"#253047"}}>
  <section style={{padding:"8px 2px 14px"}}><span className="eyebrow">CREȘTEM ȘI ÎNVĂȚĂM ÎMPREUNĂ</span><h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🎒 KidsCity Școală</h1><p style={{margin:0}}>Tot ce ai nevoie pentru educația copilului.</p></section>
- {vacation&&<Link href="/scoala/calendar" style={{display:"block",background:"#e7f5ec",border:"1px solid #cee5d8",borderRadius:16,padding:"12px 14px",marginBottom:12,color:"#253047",textDecoration:"none"}}><small style={{fontWeight:700,color:"#276749"}}>{today>=vacation.start?"VACANȚA ÎN CURS":"URMĂTOAREA VACANȚĂ"}</small><h2 style={{fontSize:"clamp(17px,3vw,22px)",margin:"5px 0"}}>{vacation.name} →</h2><strong style={{fontSize:14}}>{vacation.label}</strong></Link>}
- {vacation?.name==="Vacanța de iarnă" && <Link className="party-cta" href={WINTER_PATH}><span aria-hidden="true">❄️</span><div><strong>Vacanța de iarnă cu KidsCity</strong><small>19 zile de idei, joacă și evenimente pentru familie.</small></div><b aria-hidden="true">→</b></Link>}
- <Link className="party-cta" href="/bucataria-kids/pachetel-scoala"><span aria-hidden="true">🎒</span><div><strong>Pachețel pentru școală</strong><small>Idei rapide, rețete și inspirație pentru cinci zile de școală.</small></div><b aria-hidden="true">→</b></Link>
+ {vacation&&<Link href="/scoala/calendar" style={{display:"block",background:"#e7f5ec",border:"1px solid #cee5d8",borderRadius:16,padding:"12px 14px",marginBottom:12,color:"#253047",textDecoration:"none"}}><small style={{fontWeight:700,color:"#276749"}}>{today>=vacation.start?"VACANȚA ÎN CURS":"URMĂTOAREA VACANȚĂ"}</small><h2 style={{fontSize:"clamp(17px,3vw,22px)",margin:"5px 0"}}>{vacation.name} →</h2><strong style={{fontSize:14}}>{vacation.label}</strong><p style={{margin:"6px 0 0",fontSize:14}}>{inVacation?(returnDate&&vacation.name!=="Vacanța de vară"?"Cursurile se reiau peste "+daysUntil(returnDate)+" zile":"Vacanță în curs"):"Mai sunt "+daysUntil(vacation.start)+" zile până la vacanță"}</p>{!inVacation&&today>="2026-09-07"&&moduleNumber<=5&&<small>Modulul {moduleNumber}</small>}</Link>}
+ {vacation?.name==="Vacanța de iarnă" && <Link href={WINTER_PATH} style={{display:"flex",alignItems:"center",gap:8,background:"#f0ebfc",borderRadius:12,padding:"10px 12px",color:"#49349a",textDecoration:"none",fontSize:14}}><span aria-hidden="true">❄️</span><div><strong>Vacanța de iarnă cu KidsCity</strong></div><b aria-hidden="true">→</b></Link>}
  <SchoolHub/>
  </main>;
 }
