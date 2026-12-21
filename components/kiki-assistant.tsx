@@ -38,14 +38,53 @@ function answer(question:string,previous?:Criteria):Reply{
  c.links=[{name:"Cursuri și activități",href:(playground?"/locuri-de-joaca":"/activitati")+suffix},{name:"Evenimente",href:"/evenimente"+suffix},{name:"Cinema",href:"/cinema-pentru-copii"+suffix},{name:"Weekend în familie",href:"/weekend"+suffix}];
  if(c.period||!c.term)c.links.sort((a,b)=>Number(b.name==="Evenimente")-Number(a.name==="Evenimente"));return {text:"Iată ce poți explora în KidsCity"+(c.town?" în "+c.town:"")+(c.age?" pentru "+c.age+" ani":"")+(c.period==="today"?" astăzi":c.period==="tomorrow"?" mâine":c.period==="weekend"?" în weekend":"")+(c.free?", gratuit":"")+(c.budget?", până la "+c.budget+" lei":"")+". "+(c.term?"Căutare: "+c.term+". ":"")+"Alege o activitate pentru detalii sau rezervare.",criteria:c,links:c.links};
 }
-export default function Kiki(){const [open,setOpen]=useState(false);const [input,setInput]=useState("");const [messages,setMessages]=useState<Message[]>([]);const end=useRef<HTMLDivElement>(null);const field=useRef<HTMLInputElement>(null);const trigger=useRef<HTMLButtonElement>(null);
+export default function Kiki(){const [open,setOpen]=useState(false);const [input,setInput]=useState("");const [messages,setMessages]=useState<Message[]>([]);const end=useRef<HTMLDivElement>(null);const field=useRef<HTMLInputElement>(null);const panel=useRef<HTMLDialogElement>(null);
  function ask(q:string){q=q.trim();if(!q)return;setMessages(old=>[...old.slice(-9),{question:q,reply:answer(q,old.at(-1)?.reply.criteria)}]);setInput("");}
- useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("kidscity-open-kiki",show);return()=>window.removeEventListener("kidscity-open-kiki",show);},[]);useEffect(()=>{if(open)field.current?.focus();},[open]);useEffect(()=>{if(open&&messages.length)end.current?.scrollIntoView({block:"nearest"});},[messages,open]);
- function close(){setOpen(false);trigger.current?.focus();}
+ useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("kidscity-open-kiki",show);return()=>window.removeEventListener("kidscity-open-kiki",show);},[]);useEffect(()=>{
+   const box=panel.current;
+   if(!open || !box)return;
+   box.showModal();
+   if(window.matchMedia("(min-width:801px)").matches) field.current?.focus({preventScroll:true});
+   const viewport=window.visualViewport;
+   const fit=()=>{
+     if(!viewport)return;
+     box.style.setProperty("--visible-height",viewport.height+"px");
+     box.style.setProperty("--visible-top",viewport.offsetTop+"px");
+   };
+   fit();
+   viewport?.addEventListener("resize",fit);
+   viewport?.addEventListener("scroll",fit);
+   return ()=>{
+     viewport?.removeEventListener("resize",fit);
+     viewport?.removeEventListener("scroll",fit);
+     box.close();
+   };
+ },[open]);useEffect(()=>{if(open&&messages.length)end.current?.scrollIntoView({block:"nearest"});},[messages,open]);
+ function close(){panel.current?.close();setOpen(false);}
  return <><style>{`
  .kc-kiki-launch{position:fixed;right:14px;bottom:20px;z-index:108;background:#6547c1;color:white;border:0;border-radius:30px;padding:12px 18px;box-shadow:0 5px 20px #35206b35;font-weight:800;cursor:pointer}
- .kc-kiki-panel{position:fixed;right:14px;bottom:76px;width:min(420px,calc(100vw - 28px));max-height:min(640px,75dvh);z-index:121;background:#fff;border:1px solid #e5dcef;border-radius:20px;box-shadow:0 12px 40px #25304733;display:flex;flex-direction:column;overflow:hidden;color:#253047}
- @media(max-width:800px){.kc-kiki-launch{bottom:calc(78px + env(safe-area-inset-bottom,0px));}.kc-kiki-panel{bottom:calc(78px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 108px - env(safe-area-inset-bottom,0px));}}
- .kc-kiki-panel button{cursor:pointer;font:inherit}.kc-kiki-panel a{overflow-wrap:anywhere}
- `}</style><button ref={trigger} type="button" className="kc-kiki-launch" aria-expanded={open} aria-controls="kc-kiki-panel" onClick={()=>open?close():setOpen(true)}>✨ Kiki</button>{open&&<section id="kc-kiki-panel" className="kc-kiki-panel" aria-label="Asistentul Kiki" onKeyDown={e=>{if(e.key==="Escape")close();}}><header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:14,background:"#6547c1",color:"white"}}><div><strong>✨ Kiki</strong><div style={{fontSize:12}}>Asistentul KidsCity · beta</div></div><div style={{display:"flex",gap:8}}><button type="button" onClick={()=>setMessages([])} style={{border:0,background:"transparent",color:"white"}}>Nou</button><button type="button" aria-label="Închide Kiki" onClick={close} style={{border:0,background:"transparent",color:"white",fontSize:22}}>×</button></div></header><div role="log" aria-live="polite" style={{overflowY:"auto",overscrollBehavior:"contain",minHeight:0,padding:12,flex:"1 1 auto",display:"grid",gap:10}}><div style={{background:"#f1edff",borderRadius:12,padding:10}}>Bună! Sunt Kiki. Te ajut să cauți în KidsCity: activități, evenimente, școală și specialiști.</div>{!messages.length&&examples.map(q=><button key={q} type="button" onClick={()=>ask(q)} style={{background:"white",border:"1px solid #ded6f4",borderRadius:12,padding:9,color:"#493799",textAlign:"left"}}>{q}</button>)}{messages.map((m,i)=><div key={i} style={{display:"grid",gap:8}}><div style={{justifySelf:"end",background:"#e0f3e9",borderRadius:12,padding:10,maxWidth:"90%",overflowWrap:"anywhere"}}>{m.question}</div><div style={{background:"#f1edff",borderRadius:12,padding:10,overflowWrap:"anywhere"}}>{m.reply.text}{m.reply.criteria&&i===messages.length-1&&<Results key={i} criteria={m.reply.criteria}/>} {!m.reply.criteria&&m.reply.links?.map(l=><Link key={l.href} href={l.href} onClick={()=>setOpen(false)} style={{display:"block",padding:"7px 0",color:"#493799",fontWeight:700}}>{l.name} →</Link>)}</div></div>)}<div ref={end}/></div><form onSubmit={e=>{e.preventDefault();ask(input);}} style={{padding:10,borderTop:"1px solid #e5dcef",display:"flex",gap:6}}><input ref={field} aria-label="Întreabă Kiki" value={input} maxLength={300} onChange={e=>setInput(e.target.value)} placeholder="Întreabă Kiki…" style={{flex:1,minWidth:0,border:"1px solid #d6cbed",borderRadius:12,padding:10,fontSize:16}}/><button type="submit" disabled={!input.trim()} style={{background:"#6547c1",color:"white",border:0,borderRadius:12,padding:10}}>Trimite</button></form><small style={{padding:"0 10px 10px",fontSize:11,color:"#62596e"}}>Căutare automată în catalog, nu sfat medical. Nu introduce date personale sau medicale. Conversația nu este salvată.</small></section>}</>;
+ .kc-kiki-panel{position:fixed;inset:auto 14px 76px auto;margin:0;padding:0;width:min(420px,calc(100vw - 28px));max-height:min(640px,75dvh);z-index:121;background:#fff;border:1px solid #e5dcef;border-radius:20px;box-shadow:0 12px 40px #25304733;flex-direction:column;overflow:hidden;color:#253047}
+ .kc-kiki-panel[open]{display:flex}
+ .kc-kiki-panel::backdrop{background:#21163460}
+ html:has(.kc-kiki-panel[open]){overflow:hidden}
+ .kc-kiki-panel header,.kc-kiki-panel form{flex-shrink:0}
+ .kc-kiki-panel header button,.kc-kiki-panel form button{min-width:44px;min-height:44px}
+ .kc-kiki-panel [role=log]{align-content:start;grid-template-columns:minmax(0,1fr)}
+ .kc-kiki-panel [role=log]>*{min-width:0}
+ 
+ @media(max-width:800px){
+   .kc-kiki-launch{display:none}
+   .kc-kiki-panel{inset:calc(var(--visible-top,0px) + 8px) 0 auto;margin:0 auto;width:min(460px,calc(100vw - 16px));max-width:100%;height:min(680px,calc(var(--visible-height,100dvh) - 16px));max-height:none;padding-bottom:env(safe-area-inset-bottom,0px);justify-content:flex-start}
+   .kc-kiki-panel header{padding:5px 12px!important}
+   .kc-kiki-panel [role=log]{grid-auto-rows:max-content}
+   .kc-kiki-panel input{font-size:16px}
+ }
+ @media(max-height:400px){.kc-kiki-panel header strong+div{display:none}.kc-kiki-panel form{padding:4px!important}}
+  .kc-kiki-panel button{cursor:pointer;font:inherit}.kc-kiki-panel a{overflow-wrap:anywhere}
+ `}</style><button aria-haspopup="dialog" type="button" className="kc-kiki-launch" aria-expanded={open} aria-controls="kc-kiki-panel" onClick={()=>open?close():setOpen(true)}>✨ Kiki</button>{open&&<dialog ref={panel} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{
+ if(e.target instanceof Element && e.target.closest("a")){close();return;}
+ if(e.target!==e.currentTarget)return;
+ const rect=e.currentTarget.getBoundingClientRect();
+ if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)close();
+ }} id="kc-kiki-panel" className="kc-kiki-panel" aria-label="Asistentul Kiki"><header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:14,background:"#6547c1",color:"white"}}><div><strong>✨ Kiki</strong><div style={{fontSize:12}}>Asistentul KidsCity · beta</div></div><div style={{display:"flex",gap:8}}><button type="button" onClick={()=>setMessages([])} style={{border:0,background:"transparent",color:"white"}}>Nou</button><button type="button" aria-label="Închide Kiki" onClick={close} style={{border:0,background:"transparent",color:"white",fontSize:22}}>×</button></div></header><div role="log" aria-live="polite" style={{overflowY:"auto",overscrollBehavior:"contain",minHeight:0,padding:12,flex:"1 1 auto",display:"grid",gap:10}}><div style={{background:"#f1edff",borderRadius:12,padding:10}}>Bună! Sunt Kiki. Te ajut să cauți în KidsCity: activități, evenimente, școală și specialiști.</div>{!messages.length&&examples.map(q=><button key={q} type="button" onClick={()=>ask(q)} style={{background:"white",border:"1px solid #ded6f4",borderRadius:12,padding:9,color:"#493799",textAlign:"left"}}>{q}</button>)}{messages.map((m,i)=><div key={i} style={{display:"grid",gap:8}}><div style={{justifySelf:"end",background:"#e0f3e9",borderRadius:12,padding:10,maxWidth:"90%",overflowWrap:"anywhere"}}>{m.question}</div><div style={{background:"#f1edff",borderRadius:12,padding:10,overflowWrap:"anywhere"}}>{m.reply.text}{m.reply.criteria&&i===messages.length-1&&<Results key={i} criteria={m.reply.criteria}/>} {!m.reply.criteria&&m.reply.links?.map(l=><Link key={l.href} href={l.href} onClick={close} style={{display:"block",padding:"7px 0",color:"#493799",fontWeight:700}}>{l.name} →</Link>)}</div></div>)}<div ref={end}/></div><form onSubmit={e=>{e.preventDefault();ask(input);}} style={{padding:10,borderTop:"1px solid #e5dcef",display:"flex",gap:6}}><input ref={field} aria-label="Întreabă Kiki" value={input} maxLength={300} onChange={e=>setInput(e.target.value)} placeholder="Întreabă Kiki…" style={{flex:1,minWidth:0,border:"1px solid #d6cbed",borderRadius:12,padding:10,fontSize:16}}/><button type="submit" disabled={!input.trim()} style={{background:"#6547c1",color:"white",border:0,borderRadius:12,padding:10}}>Trimite</button></form><small style={{padding:"0 10px 10px",fontSize:11,color:"#62596e"}}>Căutare automată în catalog, nu sfat medical. Nu introduce date personale sau medicale. Conversația nu este salvată.</small></dialog>}</>;
 }
