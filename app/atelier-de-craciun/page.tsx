@@ -13,7 +13,7 @@ const links = [
   "https://www.firstpalette.com/craft/paper-snowflake.html",
   "https://jamilacuisine.ro/turta-dulce-glazurata-reteta-video/",
   "https://www.lalena.ro/reteta/2042/Coronita-Aperitiv-cu-foietaj-si-pesto/",
-  "https://jamilacuisine.ro/curcan-la-cuptor-reteta-video/",
+  "https://www.healthylittlefoodies.com/kiwi-christmas-tree/",
   "https://www.firstpalette.com/craft/paper-gingerbread-man-chain.html",
   "https://www.nutella.com/ro/ro/lasa-te-inspirat/retete/bradut-din-foietaj-cu-nutella",
   "https://www.firstpalette.com/printable/santa-claus.html",
@@ -56,7 +56,7 @@ const groups = [
   ]],
   ["meniu","Meniu festiv în familie",[
     ["🥐","Coroniță de foietaj cu pesto","Aperitiv · foietaj, pesto","Verifică ingredientele din pesto, porționează aluatul și ocupă-te de cuptor.","Întinde pesto cu dosul unei linguri și ajută la aranjarea coroniței pe tava rece.","Rețetă cu fotografii · LaLena (RO)",5],
-    ["🍊","Curcan la cuptor","Fel principal · curcan și garnitură","Pregătește carnea și ocupă-te de coacere. Pregătește separat legumele pentru copil.","Alege trei culori pentru garnitură și așază legumele deja pregătite pe un platou curat.","Rețetă video · JamilaCuisine (RO)",6],
+    ["🥝","Brăduț din fructe","10 min · kiwi, căpșuni, banană și ananas","Spală fructele și curăță-le. Taie kiwi în semicercuri și căpșunile în bucățele. Decupează o stea dintr-o felie subțire de ananas. Adaptează toate bucățile la vârsta copilului.","Pe o farfurie, așază cinci felii de kiwi la bază, apoi patru, trei, două și una. Pune o felie de banană drept trunchi, împodobește cu bucățele de căpșuni și adaugă steaua în vârf.","Model pas cu pas · Healthy Little Foodies (EN)",6],
     ["⭐","Moși și steluțe de turtă dulce","Desert · aluat, forme, glazură","Pregătește aluatul și coace figurinele. Lasă-le să se răcească înainte de decorare.","Apasă formele pe aluat. Pe biscuiții copți și reci desenează cu glazură bărbi albe și fulgi.","Rețetă video · JamilaCuisine (RO)",4],
     ["🍫","Brad cu ramuri răsucite","Alternativă dulce · foietaj, cremă de alune","Decupează cele două foi în formă de brad. După umplere taie ramurile, păstrând trunchiul întreg. Tu te ocupi de copt.","Întinde crema pe prima foaie. După ce adultul adaugă a doua foaie și taie ramurile, răsucește-le ușor.","Rețetă ilustrată · Nutella (RO)",8]
   ]]
@@ -79,7 +79,7 @@ export default function Christmas() {
  <div style={{display:"grid",gap:14,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,275px),1fr))"}}>
  {ideas.map(([icon,name,kit,adult,kid,label,url],i)=><article key={name} style={{padding:18,borderRadius:22,background:["#ecf7ef","#fff0ec","#eff5ff","#fff6de"][i%4],color:"#263345",lineHeight:1.55}}>
  <a href={links[url]} target="_blank" rel="noopener noreferrer" aria-label={"Deschide resursa pentru " + name + " în filă nouă"} style={{display:"block",margin:"-18px -18px 14px",borderRadius:"22px 22px 0 0",overflow:"hidden"}}>
- <div style={{aspectRatio:"356 / 350",transform:"scale(1.035)",backgroundImage:"url('/atelier-de-craciun/galerie')",backgroundSize:"300% 400%",backgroundPosition:((([0,5,8][groupIndex]+i)%3)*50)+"% "+(Math.floor(([0,5,8][groupIndex]+i)/3)*100/3)+"%"}}/>
+ <div style={{aspectRatio:"356 / 350",transform:"scale(1.035)",backgroundImage:"url('/atelier-de-craciun/galerie?v=fructe')",backgroundSize:"300% 400%",backgroundPosition:((([0,5,8][groupIndex]+i)%3)*50)+"% "+(Math.floor(([0,5,8][groupIndex]+i)/3)*100/3)+"%"}}/>
  </a>
  <h3 style={{margin:"6px 0",fontSize:21}}><span aria-hidden="true">{icon}</span> {name}</h3>
  <div style={{marginBottom:14}}>{kit}</div>
