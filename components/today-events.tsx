@@ -7,12 +7,25 @@ const zone="Europe/Bucharest";
 const day=(d:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 type Event={id:string;title:string;locality:string;venue:string|null;starts_at:string;ends_at:string|null;price_label:string|null;source_url:string;verification_status:string};
 function safeUrl(s:string){try{const u=new URL(s);return ["https:","http:"].includes(u.protocol)?u.href:null;}catch{return null;}}
+function recommendations(events:Event[],now:number){
+ const seen=new Set<string>();
+ const priority=(e:Event)=>Number(/\b(?:ski|schi)(?:uri(?:le)?|ul|at)?\b/i.test(e.title))*2+Number(e.verification_status!=="verified");
+ return events.filter(e=>Date.parse(e.starts_at)>=now)
+ .sort((a,b)=>priority(a)-priority(b)||Date.parse(a.starts_at)-Date.parse(b.starts_at))
+ .filter(e=>{
+   const key=e.title.trim().toLocaleLowerCase("ro");
+   if(seen.has(key))return false;
+   seen.add(key);
+   return true;
+ }).slice(0,3);
+}
 export default function TodayEvents(){
+ const [clock,setClock]=useState(0);
  const [state,setState]=useState<{date:string;events:Event[];error:boolean}|null>(null);
  useEffect(()=>{
  let active=true;let lastDay="";let client:ReturnType<typeof createClient>|undefined;
  async function load(){
- const now=new Date(),date=day(now);if(date===lastDay)return;lastDay=date;
+ const now=new Date(),date=day(now);if(active)setClock(now.getTime());if(date===lastDay)return;lastDay=date;
  try{
  client??=createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co","sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r",{auth:{persistSession:false,autoRefreshToken:false}});
  const base=Date.parse(date+"T00:00:00Z");
@@ -24,8 +37,9 @@ export default function TodayEvents(){
  }
  void load();const timer=setInterval(()=>void load(),60000);return()=>{active=false;clearInterval(timer);};
  },[]);
+ const upcoming=recommendations(state?.events??[],clock);
  const time=(s:string)=>new Date(s).toLocaleTimeString("ro-RO",{timeZone:zone,hour:"2-digit",minute:"2-digit"});
  return <section className="section" aria-labelledby="today-title"><div style={{background:"#fffaf4",border:"1px solid #eee9e3",borderRadius:22,padding:20}}><span className="eyebrow"><LocalText>IDEI PENTRU FAMILIA TA</LocalText></span><h2 id="today-title" style={{margin:"8px 0"}}>☀️ <LocalText>Ce facem astăzi?</LocalText></h2>{state&&<p style={{margin:"0 0 14px",color:"#69758a"}}>{new Date(state.date+"T12:00:00Z").toLocaleDateString("ro-RO",{timeZone:zone,weekday:"long",day:"numeric",month:"long"})}</p>}
- {!state?<p role="status"><LocalText>Încărcăm evenimentele zilei…</LocalText></p>:state.error?<p><LocalText>Calendarul nu este disponibil momentan.</LocalText></p>:!state.events.length?<p><LocalText>Nu avem încă evenimente publicate pentru astăzi. Descoperă alte idei în calendar.</LocalText></p>:<div style={{display:"grid",gap:10}}>{state.events.slice(0,3).map(e=><article key={e.id} style={{background:"#fff",border:"1px solid #eee9e3",borderRadius:14,padding:12}}><strong style={{color:"#7257d8"}}>{time(e.starts_at)}</strong><h3 style={{fontSize:17,margin:"4px 0"}}>{e.title}</h3><p style={{margin:"4px 0",fontSize:14}}>{[e.locality,e.venue,e.price_label].filter(Boolean).join(" · ")}</p>{e.verification_status==="pending"&&<small><LocalText>Confirmă programul cu organizatorul.</LocalText> </small>}{safeUrl(e.source_url)&&<a href={safeUrl(e.source_url)!} target="_blank" rel="noopener noreferrer" style={{color:"#7257d8",fontSize:14}}><LocalText>Detalii la sursă ↗</LocalText></a>}</article>)}</div>}
+ {!state?<p role="status"><LocalText>Încărcăm evenimentele zilei…</LocalText></p>:state.error?<p><LocalText>Calendarul nu este disponibil momentan.</LocalText></p>:!state.events.length?<p><LocalText>Nu avem încă evenimente publicate pentru astăzi. Descoperă alte idei în calendar.</LocalText></p>:!upcoming.length?<p>Toate orele de începere de azi au trecut. <Link className="text-link" href="/evenimente?period=tomorrow">Vezi ce urmează mâine →</Link></p>:<div style={{display:"grid",gap:10}}>{upcoming.map(e=><article key={e.id} style={{background:"#fff",border:"1px solid #eee9e3",borderRadius:14,padding:12}}><strong style={{color:"#7257d8"}}>{time(e.starts_at)}</strong><h3 style={{fontSize:17,margin:"4px 0"}}>{e.title}</h3><p style={{margin:"4px 0",fontSize:14}}>{[e.locality,e.venue,e.price_label].filter(Boolean).join(" · ")}</p>{e.verification_status==="pending"&&<small><LocalText>Confirmă programul cu organizatorul.</LocalText> </small>}{safeUrl(e.source_url)&&<a href={safeUrl(e.source_url)!} target="_blank" rel="noopener noreferrer" style={{color:"#7257d8",fontSize:14}}><LocalText>Detalii la sursă ↗</LocalText></a>}</article>)}</div>}
  <Link href="/evenimente" className="text-link" style={{marginTop:16,display:"inline-flex"}}><LocalText>Vezi calendarul complet →</LocalText></Link></div></section>;
 }
