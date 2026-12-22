@@ -8,12 +8,25 @@ export const metadata: Metadata = {
   openGraph: { title, description, locale: "sr_RS", url: "/sr", type: "website" }
 };
 
+const locations: Record<string, [string,string]> = {
+  "Piața Victoriei": ["Piața Victoriei", ""],
+  "Parcul Copiilor Ion Creangă": ["Bulevardul Constantin Diaconovici Loga 43", "ChIJTej4eoddRUcR5RTJ0zW0SW0"],
+  "MINA Timișoara Iulius Town": ["Parcare UBC 0, Iulius Town", "ChIJp9kX3a5nRUcRzJyhekXgLvA"],
+  "Energy Kids Iulius Town": ["Iulius Town, Piața Consiliul Europei 2", "ChIJNf5qPmhnRUcRUWCmIh5juh4"],
+  "Energy Kids Shopping City": ["Shopping City, Calea Șagului 100", "ChIJZXM5AAFdRUcRwplU1qJ2HP4"]
+};
+function mapUrl(place:string) {
+  const [address,id] = locations[place];
+  const params = new URLSearchParams({api:"1",query:address+", Timișoara, România"});
+  if (id) params.set("query_place_id",id);
+  return "https://www.google.com/maps/search/?"+params.toString();
+}
 const stops = [
-  ["01  ·  CENTAR", "Šetnja kroz tri trga", "Krenite od trga Piața Victoriei, preko Piața Libertății do Piața Unirii. Neka deca usput pronađu tri različite boje fasada. Ako žurite, ostanite na prvom trgu.", "Piața Victoriei", "#fce9d9", "Cela ruta", "https://www.google.com/maps/dir/?api=1&origin=Piața+Victoriei+Timisoara&waypoints=Piața+Libertatii+Timisoara&destination=Piața+Unirii+Timisoara&travelmode=walking"],
+  ["01  ·  CENTAR", "Šetnja kroz tri trga", "Krenite od trga Piața Victoriei, preko Piața Libertății do Piața Unirii. Neka deca usput pronađu tri različite boje fasada. Ako žurite, ostanite na prvom trgu.", "Piața Victoriei", "#fce9d9", "Cela ruta", "https://www.google.com/maps/dir/?api=1&origin=Piata+Victoriei+Timisoara+Romania&waypoints=Piata+Libertatii+Timisoara+Romania&waypoint_place_ids=ChIJ0VB2boBnRUcRbd6oILYHmdo&destination=Piata+Unirii+Timisoara+Romania&destination_place_id=ChIJqWvHt4FnRUcRkX1ZMMrN-Q0&travelmode=walking"],
   ["02  ·  NAPOLJU", "Dečji park Ion Creangă", "Za predah od razgledanja i igru na otvorenom potražite Parcul Copiilor. Ulaz je na bulevaru Constantin Diaconovici Loga 43.", "Parcul Copiilor Ion Creangă", "#ddf5eb", "", ""],
   ["03  ·  IULIUS TOWN", "MINA Temišvar", "Umetnost na velikim projekcijama na parkingu UBC 0. Pre kupovine karata proverite trajanje predstave i da li odgovara uzrastu deteta.", "MINA Timișoara Iulius Town", "#ebe6ff", "Program", "https://minamuseum.com/timisoara/program/"],
   ["04  ·  IULIUS TOWN", "Energy Kids", "Ako pada kiša, spojite igru i pauzu za ručak u istom kompleksu. Za kraću posetu pogledajte cenu igre za jedan sat.", "Energy Kids Iulius Town", "#ffedc5", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-iulius-town/"],
-  ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Proverite mesto polaska pre nego što krenete u kupovinu.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
+  ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 export default function SerbianGuide() {
   return <main lang="sr-Latn" className="sr-guide">
@@ -38,7 +51,8 @@ export default function SerbianGuide() {
     <section aria-label="Predlozi za porodice">
       {stops.map(([tag,name,body,place,color,label,url],i)=><article key={place} id={"izlet-"+i} style={{background:color}}>
         <small>{tag}</small><h2>{name}</h2><p>{body}</p>
-        <nav aria-label={name}><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place+", Timișoara, România")}>Mapa ↗</a>{url && <a href={url}>{label} ↗</a>}</nav>
+        <p lang="ro">📍 {locations[place][0]}, Timișoara</p>
+        <nav aria-label={name}><a aria-label={"Google Maps · "+place} href={mapUrl(place)}>Mapa ↗</a>{url && <a href={url}>{label} ↗</a>}</nav>
       </article>)}
       <article style={{background:"#f9e3ef"}}><small>06  ·  PRE POLASKA</small><h2>Sačuvajte mesto povratka</h2><p>Označite mesto sastanka na mapi i proverite sa vodičem po kom vremenu se grupa okuplja. Ako dolazite automobilom, proverite zonu i način plaćanja parkinga.</p><nav><a href="https://www.timpark.ro/">TimPark ↗</a></nav></article>
     </section>
