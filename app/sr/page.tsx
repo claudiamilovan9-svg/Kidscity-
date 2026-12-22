@@ -156,7 +156,7 @@ async function Rate(){
 const places = [
  ["rucak","Casa Bunicii · Unirii","Posle šetnje do trga Piața Unirii, svratite na ručak u blizini. Za dečji meni pitajte osoblje.","Strada Eugeniu de Savoya 7","https://www.casa-bunicii.ro/","Restoran","#fff0d6"],
  ["garden","Casa Bunicii Garden","Za dužu pauzu tu su igraonice u restoranu i u bašti, stolice za decu i prostor za presvlačenje beba.","Mareșal Alexandru Averescu 1B","https://www.casa-bunicii.ro/restaurant-loc-joaca-timisoara","Za porodice","#ffe6ed"],
- ["voda","Akvapark Amazonia","Za kupanje izdvojite pola dana. Ponesite kupaće kostime i proverite cene za decu i porodične ulaznice pre posete.","Strada Avram Imbroane 56","https://www.amazonia.ro/en/tickets/","Ulaznice · EN","#dceeff"]
+ ["voda","Akvapark Amazonia","Topli bazeni, tobogani i igre u vodi za decu. U cenu ulaznice za akvapark uključeni su i treninzi AquaFit od 20 minuta.","Strada Avram Imbroane 56","https://www.amazonia.ro/en/tickets/","Cene i kupovina · EN","#dceeff"]
 ];
 
 export default async function SerbianGuide({searchParams}:{searchParams:Promise<{dan?:string}>}) {
@@ -190,7 +190,7 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
     `}</style>
     <header><small>KIDSCITY  /  TIMIȘOARA</small><h1>Temišvar sa decom</h1>
       <p>Imate sat vremena? Prošetajte centrom. Za pola dana spojite dve aktivnosti u istom delu grada.</p>
-      <nav className="shortcuts" aria-label="Izaberite izlet">{[["dogadjaji","📅 Događaji"],["gratis","🌳 Besplatno"],["izlet-3","🎈 Igraonice"],["izlet-2","🎨 Muzej"],["rucak","🍽️ Restorani"],["voda","🏊 Akvapark"],["novac","💱 RON / RSD"],["parking","🅿️ Parking"]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
+      <nav className="shortcuts" aria-label="Izaberite izlet">{[["dogadjaji","📅 Događaji"],["gratis","🌳 Besplatno"],["izlet-3","🎈 Igraonice"],["izlet-2","🎨 Muzej"],["rucak","🍽️ Restorani"],["voda","🏊 Amazonia · porodične karte"],["novac","💱 RON / RSD"],["parking","🅿️ Parking"]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
     </header>
     <div id="dogadjaji" style={{scrollMarginTop:170,marginTop:24}}>
       <h2>Događaji za decu u Temišvaru</h2>
@@ -211,7 +211,28 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
     <h2>Porodični ručak, kupanje i budžet</h2>
     <section aria-label="Praktični saveti">
       {places.map(([id,name,body,address,url,label,background])=><article id={id} key={id} style={{background}}>
-        <h2>{name}</h2><p>{body}</p><p lang="ro">📍 {address}, Timișoara</p>
+        <h2>{name}</h2><p>{body}</p>
+        {id==="voda" && <>
+          <h3>Porodične ulaznice za ceo dan</h3>
+          <p>Za dvoje odraslih i decu · samo akvapark</p>
+          {day.format(new Date()) <= "2027-01-01" && <>
+            <strong>Puna cena po porodici</strong>
+            <ul style={{paddingInlineStart:20}}>
+              <li>1 dete · 320 RON</li>
+              <li>2 dece · 390 RON</li>
+              <li>3 dece · 470 RON</li>
+            </ul>
+            <p>Proverite cenu za izabrani datum. Tokom školskog raspusta parking nije uključen u paket.</p>
+            <a href="#novac">Preračunajte u dinare ↓</a>
+            <div style={{background:"white",borderRadius:16,padding:14}}>
+              <strong>Praznično radno vreme</strong>
+              <p>24. i 31. decembra 2026. · 09–17 h<br/>25. decembra · zatvoreno<br/>1. januara 2027. · 11–21 h</p>
+              <small>Lokalno vreme u Rumuniji</small>
+            </div>
+          </>}
+          <p>Planirate kraću posetu? Porodične karte za 4 sata dostupne su samo po sniženoj tarifi. Proverite dostupnost pre polaska.</p>
+        </>}
+        <p lang="ro">📍 {address}, Timișoara</p>
         <nav><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address+", Timișoara, România")}>Mapa ↗</a><a href={url}>{label} ↗</a></nav>
       </article>)}
       <Rate/>
