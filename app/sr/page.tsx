@@ -1,3 +1,4 @@
+import Money from "./money";
 import { createClient } from "@supabase/supabase-js";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -124,7 +125,7 @@ async function Calendar({period}:{period:string}) {
       if(date<first||date>last||Date.parse(e.ends_at||e.starts_at)<now.getTime()||seen.has(key)||/Muntele Mic/.test(e.title))return false;
       seen.add(key);return true;
     });
-    if(!rows.length)return <p>Za ovaj period trenutno nema najavljenih događaja. Izaberite drugi termin ili pogledajte ideje za šetnju ispod.</p>;
+    if(!rows.length)return period==="danas"?<article style={{background:"#fff0d6"}}>Za danas nema više najavljenih događaja. Planirate sutrašnji izlet?<Link href="/sr?dan=sutra#dogadjaji">Pogledajte program za sutra →</Link></article>:<p>Za ovaj period trenutno nema najavljenih događaja. <a href="#gratis">Besplatne aktivnosti →</a></p>;
     return <section aria-label="Program">{[true,false].map(verified=>rows.filter(e=>(e.verification_status==="verified")===verified).map(e=>{
       const title=translations[e.title];
       return <article key={e.id} style={{background:verified?"#edf7ff":"#fff0d6"}}>
@@ -139,6 +140,25 @@ async function Calendar({period}:{period:string}) {
     }))}</section>;
   }catch{return <p>Program trenutno nije dostupan. <Link href="/evenimente">Pogledajte kalendar na rumunskom</Link></p>}
 }
+async function Rate(){
+  try{
+    const response=await fetch("https://api.frankfurter.dev/v2/rate/RON/RSD",{next:{revalidate:21600},signal:AbortSignal.timeout(2500)});
+    if(response.ok){
+      const quote=await response.json();
+      const age=Date.now()-Date.parse(quote.date);
+      if(quote.base==="RON"&&quote.quote==="RSD"&&Number.isFinite(quote.rate)&&quote.rate>0&&age>=0&&age<7*86400000)
+        return <Money source="Frankfurter" date={quote.date} rate={quote.rate}/>;
+    }
+  }catch{ /* Keep the guide available without the rate service. */ }
+  return <Money source="Poslednji sačuvani kurs NBS" date="2026-12-22" rate={22.0088}/>;
+}
+
+const places = [
+ ["rucak","Casa Bunicii · Unirii","Posle šetnje do trga Piața Unirii, svratite na ručak u blizini. Za dečji meni pitajte osoblje.","Strada Eugeniu de Savoya 7","https://www.casa-bunicii.ro/","Restoran","#fff0d6"],
+ ["garden","Casa Bunicii Garden","Za dužu pauzu tu su igraonice u restoranu i u bašti, stolice za decu i prostor za presvlačenje beba.","Mareșal Alexandru Averescu 1B","https://www.casa-bunicii.ro/restaurant-loc-joaca-timisoara","Za porodice","#ffe6ed"],
+ ["voda","Akvapark Amazonia","Za kupanje izdvojite pola dana. Ponesite kupaće kostime i proverite cene za decu i porodične ulaznice pre posete.","Strada Avram Imbroane 56","https://www.amazonia.ro/en/tickets/","Ulaznice · EN","#dceeff"]
+];
+
 export default async function SerbianGuide({searchParams}:{searchParams:Promise<{dan?:string}>}) {
   const {dan}=await searchParams;
   const period=dan==="sutra"||dan==="vikend"?dan:"danas";
@@ -155,11 +175,22 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
       .sr-guide nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
       .sr-guide a{display:inline-flex;align-items:center;background:white;color:#442b90;padding:10px 14px;min-height:44px;border-radius:15px;text-decoration:underline;font-weight:700;font-size:15px}
       .sr-guide article:target{outline:3px solid #7352be}
-      .sr-guide article{scroll-margin-top:180px}
+      .sr-guide [id]{scroll-margin-top:180px}
+      .sr-guide article{min-width:0;overflow-wrap:anywhere}
+      .sr-guide button,.sr-guide summary{cursor:pointer;font:inherit;font-weight:700;color:#442b90;padding:10px 0}
+      .sr-guide button{background:white;border:0;border-radius:12px;padding:10px 16px}
+      .sr-guide .shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+      .sr-guide .shortcuts a{justify-content:center;text-decoration:none;padding:10px 5px}
+      .sr-guide .shortcuts a:nth-child(3n+1){background:#ffe5cb}
+      .sr-guide .shortcuts a:nth-child(3n+2){background:#d6f6eb}
+      .sr-guide .shortcuts a:nth-child(3n){background:#efe6ff}
+      .sr-guide a:hover,.sr-guide a:focus-visible{text-decoration:underline}
+      .sr-guide label{max-width:100%}
+      .sr-guide output{margin:12px 0}
     `}</style>
     <header><small>KIDSCITY  /  TIMIȘOARA</small><h1>Temišvar sa decom</h1>
-      <p>Koliko vremena imate do polaska autobusa? Za sat vremena izaberite jedno mesto u blizini. Za pola dana spojite dve aktivnosti u istom delu grada.</p>
-      <nav aria-label="Izaberite izlet"><a href="#dogadjaji">📅 Događaji</a><a href="#izlet-0">Šetnja</a><a href="#izlet-1">Park</a><a href="#izlet-2">Muzej</a><a href="#izlet-3">Igraonice</a></nav>
+      <p>Imate sat vremena? Prošetajte centrom. Za pola dana spojite dve aktivnosti u istom delu grada.</p>
+      <nav className="shortcuts" aria-label="Izaberite izlet">{[["dogadjaji","📅 Događaji"],["gratis","🌳 Besplatno"],["izlet-3","🎈 Igraonice"],["izlet-2","🎨 Muzej"],["rucak","🍽️ Restorani"],["voda","🏊 Akvapark"],["novac","💱 RON / RSD"],["parking","🅿️ Parking"]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
     </header>
     <div id="dogadjaji" style={{scrollMarginTop:170,marginTop:24}}>
       <h2>Događaji za decu u Temišvaru</h2>
@@ -167,14 +198,23 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
       <nav aria-label="Izaberite period">{[["danas","Danas"],["sutra","Sutra"],["vikend","Vikend"]].map(([key,label])=><Link key={key} href={"/sr?dan="+key+"#dogadjaji"} aria-current={period===key?"page":undefined} style={{background:period===key?"#493180":"#eee8ff",color:period===key?"white":"#392574"}}>{label}</Link>)}</nav>
       <Calendar period={period}/>
     </div>
-    <h2>Šetnje i igraonice</h2>
+    <h2 id="gratis">Besplatno u Temišvaru</h2>
+    <p>Šetnja trgovima i igra u parku su besplatne. Za kišni dan pogledajte i muzej ili igraonice sa ulaznicama.</p>
     <section aria-label="Predlozi za porodice">
       {stops.map(([tag,name,body,place,color,label,url],i)=><article key={place} id={"izlet-"+i} style={{background:color}}>
-        <small>{tag}</small><h2>{name}</h2><p>{body}</p>
+        <small>{tag}{i<2?" · BESPLATNO":" · ULAZNICE"}</small><h2>{name}</h2><p>{body}</p>
         <p lang="ro">📍 {locations[place][0]}, Timișoara</p>
         <nav aria-label={name}><a aria-label={"Google Maps · "+place} href={mapUrl(place)}>Mapa ↗</a>{url && <a href={url}>{label} ↗</a>}</nav>
       </article>)}
-      <article style={{background:"#f9e3ef"}}><small>06  ·  PRE POLASKA</small><h2>Sačuvajte mesto povratka</h2><p>Označite mesto sastanka na mapi i proverite sa vodičem po kom vremenu se grupa okuplja. Ako dolazite automobilom, proverite zonu i način plaćanja parkinga.</p><nav><a href="https://www.timpark.ro/">TimPark ↗</a></nav></article>
+      <article id="parking" style={{background:"#f9e3ef"}}><small>06  ·  PRE POLASKA</small><h2>Sačuvajte mesto povratka</h2><p>Označite mesto sastanka na mapi i proverite sa vodičem po kom vremenu se grupa okuplja. Ako dolazite automobilom, proverite zonu i način plaćanja parkinga.</p><nav><a href="https://www.timpark.ro/">TimPark ↗</a></nav></article>
+    </section>
+    <h2>Porodični ručak, kupanje i budžet</h2>
+    <section aria-label="Praktični saveti">
+      {places.map(([id,name,body,address,url,label,background])=><article id={id} key={id} style={{background}}>
+        <h2>{name}</h2><p>{body}</p><p lang="ro">📍 {address}, Timișoara</p>
+        <nav><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address+", Timișoara, România")}>Mapa ↗</a><a href={url}>{label} ↗</a></nav>
+      </article>)}
+      <Rate/>
     </section>
     <h2>Još ideja na rumunskom</h2><nav><Link href="/evenimente">Događaji i bioskop</Link><Link href="/locuri-de-joaca">Igraonice</Link><Link href="/sanatate">Zdravstvene ustanove</Link><Link href="/">KidsCity · RO</Link></nav>
   </main>;
