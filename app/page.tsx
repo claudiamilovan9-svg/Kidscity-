@@ -29,7 +29,7 @@ export default function Home(){
 .kc-home .kc-guide[href="/calendar-familie"]{background:#ffead4;color:#813c10}
 .kc-home .kc-guide:hover{filter:brightness(.95)}`}</style>
  <TodayEvents/>
- <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
+
  <BusolaKidsCity/>
  <section aria-label="Acces rapid KidsCity" style={{maxWidth:1120,margin:"0 auto",padding:"8px 14px 16px",color:"#253047"}}>
  <Link href="/evenimente-speciale" style={{display:"block",marginTop:12,padding:14,borderRadius:16,background:"#fff1e4",border:"1px solid #f1dfcf",color:"#253047",textDecoration:"none"}}><strong>🎄 Magia Crăciunului</strong><p style={{margin:"5px 0 0",fontSize:14}}>Descoperă evenimentele de sezon →</p></Link>
