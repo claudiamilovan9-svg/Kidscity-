@@ -153,7 +153,11 @@ async function Rate(){
   return <Money source="Poslednji sačuvani kurs NBS" date="2026-12-22" rate={22.0088}/>;
 }
 
+const shareText = encodeURIComponent("Temišvar sa decom 🇷🇴 • Rute, događaji i mesta za porodice https://www.kidscityapp.ro/sr");
+const mapFor = (place:string) => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place+", Timișoara, România");
 const places = [
+ ["kupovina","Iulius Town","Za dan bez mnogo prevoza spojite kupovinu sa posetom muzeju MINA. Ako je lepo vreme, napravite pauzu u parku Iulius Gardens.","Piața Consiliul Europei 2","https://iuliustown.ro/ro/contact","Iulius Town","#e1f6ed"],
+ ["shopping-city","Shopping City Timișoara","Kupovina i bioskop pod istim krovom. Pre kupovine karata proverite jezik filma. Oznaka „dublat” obično znači da je film sinhronizovan na rumunski.","Calea Șagului 100","https://www.shoppingcitytm.ro/magazine/cinema/cinema-city","Cinema City","#ffebd4"],
  ["rucak","Casa Bunicii · Unirii","Posle šetnje do trga Piața Unirii, svratite na ručak u blizini. Za dečji meni pitajte osoblje.","Strada Eugeniu de Savoya 7","https://www.casa-bunicii.ro/","Restoran","#fff0d6"],
  ["garden","Casa Bunicii Garden","Za dužu pauzu tu su igraonice u restoranu i u bašti, stolice za decu i prostor za presvlačenje beba.","Mareșal Alexandru Averescu 1B","https://www.casa-bunicii.ro/restaurant-loc-joaca-timisoara","Za porodice","#ffe6ed"],
  ["voda","Akvapark Amazonia","Topli bazeni, tobogani i igre u vodi za decu. U cenu ulaznice za akvapark uključeni su i treninzi AquaFit od 20 minuta.","Strada Avram Imbroane 56","https://www.amazonia.ro/en/tickets/","Cene i kupovina · EN","#dceeff"]
@@ -188,10 +192,35 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
       .sr-guide label{max-width:100%}
       .sr-guide output{margin:12px 0}
     `}</style>
-    <header><small>KIDSCITY  /  TIMIȘOARA</small><h1>Temišvar sa decom</h1>
-      <p>Imate sat vremena? Prošetajte centrom. Za pola dana spojite dve aktivnosti u istom delu grada.</p>
-      <nav className="shortcuts" aria-label="Izaberite izlet">{[["dogadjaji","📅 Događaji"],["gratis","🌳 Besplatno"],["izlet-3","🎈 Igraonice"],["izlet-2","🎨 Muzej"],["rucak","🍽️ Restorani"],["voda","🏊 Amazonia · porodične karte"],["novac","💱 RON / RSD"],["parking","🅿️ Parking"]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
+    <header><small>KIDSCITY  /  PORODIČNI VODIČ</small><h1>Temišvar sa decom</h1>
+      <p>Prvi put u Temišvaru? Izaberite plan prema vremenu koje imate do povratka. U Rumuniji je jedan sat više nego u Srbiji.</p>
+      <nav className="shortcuts" aria-label="Izaberite izlet">{[["plan","🚌 2, 4 ili 6 sati"],["dogadjaji","📅 Događaji"],["sezona","✨ Sezona"],["kisa","☔ Kad pada kiša"],["kupovina","🛍️ Kupovina"],["podeli","❤️ Podeli"],["gratis","🌳 Besplatno"],["izlet-3","🎈 Igraonice"],["izlet-2","🎨 Muzej"],["rucak","🍽️ Restorani"],["voda","🏊 Amazonia · porodične karte"],["novac","💱 RON / RSD"],["parking","🅿️ Parking"]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
     </header>
+    <h2 id="plan">Koliko vremena imate?</h2>
+    <p>Planovi počinju u centru. Sačuvajte mesto polaska autobusa na mapi i proverite vreme povratka sa vodičem.</p>
+    <section aria-label="Planovi izleta">
+      <article style={{background:"#fff0d9"}}><small>2 SATA · PEŠKE</small><h3>Od Opere do šarenih fasada</h3>
+        <p>Počnite na trgu Piața Victoriei kod Opere. Preko trga Piața Libertății stignite do trga Piața Unirii. Odvojite sat za šetnju, pola sata za kolače i pola sata za povratak.</p>
+        <a href={stops[0][6]}>Pešačka ruta ↗</a></article>
+      <article style={{background:"#def6ed"}}><small>4 SATA · IGRA I RUČAK</small><h3>Tri trga i dečji park</h3>
+        <p>Posle sat vremena u centru ručajte kod trga Piața Unirii. Za ručak i igru u parku Ion Creangă planirajte po sat vremena. Preostali sat ostavite za put do parka i povratak.</p>
+        <nav><a href="#rucak">Ručak</a><a href="#izlet-1">Dečji park</a></nav></article>
+      <article style={{background:"#eee7ff"}}><small>6 SATI · GRAD I MUZEJ</small><h3>Centar i Iulius Town</h3>
+        <p>Provedite dva sata u centru. Za ručak, projekciju u muzeju MINA i kupovinu u Iulius Town-u izdvojite tri sata. Proverite termin projekcije i ostavite sat za prevoz u oba smera.</p>
+        <nav><a href="#izlet-2">MINA</a><a href="#kupovina">Iulius Town</a></nav></article>
+    </section>
+    <section aria-label="Ideje prema vremenu">
+      <article id="sezona" style={{background:"#ffe5ed"}}>
+        {day.format(new Date()) <= "2027-01-07" ? <>
+          <small>DO 7. JANUARA 2027.</small><h2>Božićni vašar</h2>
+          <p>Pronađite veliku jelku na trgu Piața Victoriei, pa prošetajte do klizališta u parku Parcul Central. Za nastupe proverite program za dan posete.</p>
+          <nav><a href={mapFor("Parcul Central Anton Scudier")}>Park ↗</a><a href="https://www.radiotimisoara.ro/timp-liber/targul-de-craciun-de-la-timisoara-2026-program-393693.html">Program · RO ↗</a></nav>
+        </> : <><h2>U ritmu godišnjih doba</h2><p>U proleće potražite prve cvetove u parku, leti šetajte uz Begej predveče, a u jesen skupljajte lišće različitih boja. Zimi se ugrejte u akvaparku.</p><nav><a href="#izlet-1">Park</a><a href="#voda">Amazonia</a></nav></>}
+      </article>
+      <article id="kisa" style={{background:"#e1efff"}}><small>PLAN ZA KIŠU</small><h2>Dan pod krovom</h2>
+        <p>Za kratku pauzu svratite u igraonicu. Za dva sata izaberite projekciju u muzeju MINA i užinu u Iulius Town-u. Za ceo dan ponesite kupaće kostime i krenite u Amazoniju.</p>
+        <nav><a href="#izlet-3">Igraonice</a><a href="#izlet-2">MINA</a><a href="#voda">Amazonia</a></nav></article>
+    </section>
     <div id="dogadjaji" style={{scrollMarginTop:170,marginTop:24}}>
       <h2>Događaji za decu u Temišvaru</h2>
       <p>Vreme je lokalno (Rumunija). Proverite termin, jezik programa i ulaznice pre polaska.</p>
@@ -206,9 +235,15 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         <p lang="ro">📍 {locations[place][0]}, Timișoara</p>
         <nav aria-label={name}><a aria-label={"Google Maps · "+place} href={mapUrl(place)}>Mapa ↗</a>{url && <a href={url}>{label} ↗</a>}</nav>
       </article>)}
-      <article id="parking" style={{background:"#f9e3ef"}}><small>06  ·  PRE POLASKA</small><h2>Sačuvajte mesto povratka</h2><p>Označite mesto sastanka na mapi i proverite sa vodičem po kom vremenu se grupa okuplja. Ako dolazite automobilom, proverite zonu i način plaćanja parkinga.</p><nav><a href="https://www.timpark.ro/">TimPark ↗</a></nav></article>
+      <article id="parking" style={{background:"#f9e3ef"}}><small>ZA VOZAČE · TIMPARK</small><h2>Kako platiti parking?</h2>
+        <ol style={{paddingInlineStart:20,listStyle:"decimal",lineHeight:1.6}}>
+          <li>Na znaku proverite zonu i vreme naplate. Za privatne garaže važe pravila na ulazu.</li>
+          <li>U aplikaciji TPark izaberite Timișoara, zonu sa znaka i registarsku oznaku vozila.</li>
+          <li>Odaberite trajanje i plaćanje karticom. Proverite iznos i potvrdite plaćanje.</li>
+          <li>Sačekajte potvrdu i proverite kada parking ističe. Ako potvrda izostane, pratite uputstva na znaku.</li>
+        </ol><nav><a href="https://www.timpark.ro/harta/">Zone na mapi ↗</a><a href="https://www.timpark.ro/card-bancar/">Timpark · kartica ↗</a></nav></article>
     </section>
-    <h2>Porodični ručak, kupanje i budžet</h2>
+    <h2>Kupovina, ručak i porodični budžet</h2>
     <section aria-label="Praktični saveti">
       {places.map(([id,name,body,address,url,label,background])=><article id={id} key={id} style={{background}}>
         <h2>{name}</h2><p>{body}</p>
@@ -219,8 +254,8 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
             <strong>Puna cena po porodici</strong>
             <ul style={{paddingInlineStart:20}}>
               <li>1 dete · 320 RON</li>
-              <li>2 dece · 390 RON</li>
-              <li>3 dece · 470 RON</li>
+              <li>Dvoje dece · 390 RON</li>
+              <li>Troje dece · 470 RON</li>
             </ul>
             <p>Proverite cenu za izabrani datum. Tokom školskog raspusta parking nije uključen u paket.</p>
             <a href="#novac">Preračunajte u dinare ↓</a>
@@ -236,6 +271,10 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         <nav><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address+", Timișoara, România")}>Mapa ↗</a><a href={url}>{label} ↗</a></nav>
       </article>)}
       <Rate/>
+      <article id="podeli" style={{background:"#ffe4ef"}}><h2>Podelite vodič</h2><p>Pošaljite link porodici ili grupi pre polaska. Vodič se otvara u pregledaču bez registracije.</p><nav>
+        <a href={"viber://forward?text="+shareText}>Viber ↗</a>
+        <a href={"https://wa.me/?text="+shareText}>WhatsApp ↗</a>
+      </nav><p>www.kidscityapp.ro/sr</p></article>
     </section>
     <h2>Još ideja na rumunskom</h2><nav><Link href="/evenimente">Događaji i bioskop</Link><Link href="/locuri-de-joaca">Igraonice</Link><Link href="/sanatate">Zdravstvene ustanove</Link><Link href="/">KidsCity · RO</Link></nav>
   </main>;
