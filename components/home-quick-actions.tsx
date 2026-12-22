@@ -41,6 +41,7 @@ const actions=[
   "/weekend",
   "#dff2ed"
  ],
+ ["🏷️","Oferte și reduceri","/oferte","#fce5f0"],
  [
   "🎨",
   "Cursuri și activități",
