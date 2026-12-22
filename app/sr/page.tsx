@@ -4,9 +4,12 @@ import Link from "next/link";
 
 const title = "Temišvar sa decom – vodič za porodični izlet | KidsCity";
 const description = "Šta raditi sa decom u Temišvaru? Izaberite kratku šetnju, park, igraonicu ili muzej i otvorite mapu na telefonu.";
+const preview = "https://www.kidscityapp.ro/images/temisvar-sa-decom.jpg";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: "/sr" },
-  openGraph: { title, description, locale: "sr_RS", url: "/sr", type: "website" }
+  openGraph: { title, description, locale: "sr_RS", url: "/sr", type: "website", siteName: "KidsCity",
+    images: [{ url: preview, width: 1200, height: 630, type: "image/jpeg", alt: "Temišvar sa decom – porodica ispred katedrale u Temišvaru" }] },
+  twitter: { card: "summary_large_image", title, description, images: [preview] }
 };
 
 const locations: Record<string, [string,string]> = {
