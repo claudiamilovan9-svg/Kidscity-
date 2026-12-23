@@ -18,7 +18,9 @@ const zone = "Europe/Bucharest";
 const dayKey = bucharestDayKey;
 const localTime = (iso: string) => new Intl.DateTimeFormat("ro-RO", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const eventTime = (event: EventItem) => campPeriod(event)?.label ?? localTime(event.starts_at);
-const todayKey = () => dayKey(new Date());
+// Unknown ending times remain visible until local midnight; explicit endings are authoritative.
+const eventCurrent = (event:EventItem, now:number) => event.ends_at ? Date.parse(event.ends_at)>now : dayKey(new Date(event.starts_at))>=dayKey(new Date(now));
+const eventOnDay = (event:EventItem,key:string) => {const first=dayKey(new Date(event.starts_at));const last=event.ends_at?dayKey(new Date(Date.parse(event.ends_at)-1)):first;return key>=first&&key<=last;};
 const monthTitle = (year: number, month: number) => new Intl.DateTimeFormat("ro-RO", { month: "long", year: "numeric" }).format(new Date(Date.UTC(year, month, 1)));
 const mondayOffset = (year: number, month: number) => (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
 
@@ -187,7 +189,9 @@ function GroupedEventCard({group,focusEvent=""}:{group:EventGroup;focusEvent?:st
 
 const eventFilterSelect: CSSProperties={width:"100%",minWidth:0,minHeight:44,padding:"8px 10px",border:"1px solid #dcd2ef",borderRadius:10,background:"white",color:"#28324b",fontSize:16};
 export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false, streamlined = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean; streamlined?: boolean }) {
-  const [today] = useState(todayKey);
+  const [clock,setClock]=useState(()=>Date.now());
+  const today=dayKey(new Date(clock));
+  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),60000);return()=>clearInterval(timer);},[]);
   const [selected, setSelected] = useState(christmasOnly && today < `${today.slice(0,4)}-12-01` ? `${today.slice(0,4)}-12-01` : today);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [month, setMonth] = useState(christmasOnly ? 11 : Number(today.slice(5, 7)) - 1);
@@ -221,7 +225,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         const end = new Date(Date.UTC(year, month + 1, 3)).toISOString();
         const result = await client.from("kidscity_events")
           .select("id,title,organizer,locality,venue,category,starts_at,ends_at,age_label,price_label,description,source_url,ticket_url,verification_status")
-          .in("verification_status", ["verified","pending"]).gte("starts_at", start).lt("starts_at", end)
+          .in("verification_status", ["verified","pending"]).or(`starts_at.gte.${start},ends_at.gt.${start}`).lt("starts_at", end)
           .order("starts_at", { ascending: true });
         if (result.error) throw result.error;
         if (mounted) setEvents((result.data ?? []) as EventItem[]);
@@ -246,7 +250,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         for (let offset = 0; mounted; offset += pageSize) {
           const result = await client.from("kidscity_events")
             .select("id,title,organizer,locality,venue,category,starts_at,ends_at,age_label,price_label,description,source_url,ticket_url,verification_status")
-            .in("verification_status", ["verified","pending"]).gte("starts_at", start)
+            .in("verification_status", ["verified","pending"]).or(`starts_at.gte.${start},ends_at.gt.${start}`)
             .order("starts_at", { ascending: true }).order("id", { ascending: true })
             .range(offset, offset + pageSize - 1);
           if (result.error) throw result.error;
@@ -254,7 +258,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
           items.push(...batch);
           if (batch.length < pageSize) break;
         }
-        if (mounted) setFutureEvents(items.filter(event => dayKey(new Date(event.starts_at)) >= today));
+        if (mounted) setFutureEvents(items.filter(event => eventCurrent(event,Date.now())));
       } catch {
         if (mounted) setSearchError("Nu am putut încărca evenimentele viitoare. Încearcă din nou.");
       }
@@ -286,6 +290,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     const manualWords = normalizeSearch(eventSearch).trim().split(/\s+/).filter(Boolean);
     const seen = new Set<string>();
     return combined.filter(event => {
+      if (!eventCurrent(event,clock)) return false;
       if (christmasOnly && !/craciun|christmas|mos nicolae|sfantul nicolae|grinch|polar express|noelle|colind|poveste de iarna|bradutul|spargatorul de nuci|nuielusa|advent/i.test(`${event.title} ${event.category} ${event.description ?? ""} ${event.source_url}`.replace(/[-_]/g, " ").normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return false;
       const norm=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       const query=smartQuery.split(/\s+/).filter(w=>w && !(cinemaOnly&&["cinema","film","filme"].includes(w))).join(" ");
@@ -315,7 +320,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
       seen.add(key);
       return true;
     }).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery, ageFilter, budgetFilter, eventSearch, searchingAll, futureEvents, streamlined, categoryFilter, spaceFilter, includeUnknownAge]);
+  }, [events, locality, cinemaOnly, freeOnly, christmasOnly, lockedFree, smartQuery, ageFilter, budgetFilter, eventSearch, searchingAll, futureEvents, streamlined, categoryFilter, spaceFilter, includeUnknownAge,clock]);
   const days = useMemo(() => {
     const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     return [...Array(mondayOffset(year, month)).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
@@ -332,8 +337,8 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const weekday = todayDate.getUTCDay();
   const saturday = new Date(todayDate.getTime() + (weekday===0 ? -1 : (6 - weekday + 7) % 7) * 86400000);
   const sundayKey = dayKey(new Date(saturday.getTime()+86400000));
-  const selectedEvents = searchingAll ? visible : visible.filter(event => { const key=dayKey(new Date(event.starts_at)); return weekendOnly ? key===dayKey(saturday)||key===sundayKey : key===selected; });
-  const eventsByDay = new Map<string,number>(); for(const event of visible){const key=dayKey(new Date(event.starts_at));eventsByDay.set(key,(eventsByDay.get(key)??0)+1);}
+  const selectedEvents = searchingAll ? visible : visible.filter(event => weekendOnly ? eventOnDay(event,dayKey(saturday))||eventOnDay(event,sundayKey) : eventOnDay(event,selected));
+  const eventsByDay = new Map<string,number>(); for(const day of days){if(day===null)continue;const key=dateOf(day);if(key<today)continue;eventsByDay.set(key,visible.filter(event=>eventOnDay(event,key)).length);}
   const upcoming = visible.filter(event => { const date = dayKey(new Date(event.starts_at)); return date > (weekendOnly ? sundayKey : selected) && date >= today; }).slice(0, christmasOnly||streamlined ? undefined : 12);
   const selectedGroups=groupEventSessions(selectedEvents);
   const upcomingGroups=streamlined?groupEventSessions(upcoming).slice(0,12):[];
@@ -353,7 +358,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     if(element){focusedEvent.current=focusEvent;element.scrollIntoView({block:"start",behavior:"smooth"});}
   },[loading,focusEvent,selectedEvents]);
   const quickFilterStyle: CSSProperties|undefined = streamlined ? {gridColumn:"auto",minWidth:0,width:"100%",whiteSpace:"normal",padding:"0 4px",fontSize:12} : undefined;
-  const proposeEvent = <a className="text-link" href={"mailto:contact@kidscityapp.ro?subject="+encodeURIComponent("Propunere eveniment KidsCity")+"&body="+encodeURIComponent("Denumire eveniment:\nOrganizator:\nData și ora:\nLocalitate și adresă:\nVârsta recomandată:\nPreț:\nLink oficial:\n")}><LocalText>＋ Propune un eveniment</LocalText></a>;
+  const proposeEvent = <Link className="text-link" href="/evenimente/adauga"><LocalText>＋ Propune un eveniment</LocalText></Link>;
   return (
     <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: streamlined ? "0 auto" : "32px auto", padding: streamlined ? "18px 16px 26px" : "24px 18px" }}>
       <div className="section-heading" style={streamlined?{marginBottom:12}:undefined}>
