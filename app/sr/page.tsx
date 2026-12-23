@@ -34,6 +34,8 @@ const stops = [
   ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 const translations:Record<string,string> = {
+  "O poveste în glob – tehnică mixtă": "Priča u novogodišnjoj kugli – kombinovana tehnika",
+  "Brad Carusel": "Jelka na vrtešci",
   "Atelierul lui Moș Crăciun – Art Your Winter": "Radionica Deda Mraza – Art Your Winter",
   "Trenulețul de Crăciun la Iulius Town": "Božićni vozić u centru Iulius Town",
   "Dialoguri vizuale – expoziție de artă": "Vizuelni dijalozi – izložba umetničkih radova",
@@ -232,6 +234,12 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
     <section aria-label="Predlozi za porodice">
       {stops.map(([tag,name,body,place,color,label,url],i)=><article key={place} id={"izlet-"+i} style={{background:color}}>
         <small>{tag}{i<2?" · BESPLATNO":" · ULAZNICE"}</small><h2>{name}</h2><p>{body}</p>
+        {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
+          <strong>MINA · decembar 2026.</strong>
+          {day.format(new Date())<="2026-12-24" && <p>24. decembra u 11.00 i 12.40 možete pogledati porodični program „Pinokio + Božić + Skrivene priče”.</p>}
+          <p>{day.format(new Date())<="2026-12-25" && "25. decembra muzej je zatvoren. "}31. decembra program je skraćen. Svi termini su po lokalnom vremenu.</p>
+          <a href="https://minamuseum.com/timisoara/program/">Raspored projekcija ↗</a>
+        </div>}
         <p lang="ro">📍 {locations[place][0]}, Timișoara</p>
         <nav aria-label={name}><a aria-label={"Google Maps · "+place} href={mapUrl(place)}>Mapa ↗</a>{url && <a href={url}>{label} ↗</a>}</nav>
       </article>)}
