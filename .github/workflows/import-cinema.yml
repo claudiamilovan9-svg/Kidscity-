@@ -1,7 +1,8 @@
 name: Import cinema screenings (60 days)
 on:
-  schedule:
-    - cron: '0 4 * * *'
+  # Scheduled imports are handled by daily KidsCity verification while
+  # the previous CineMagia endpoint denies automated access (HTTP 403).
+  # Re-enable this schedule only after an authorized source is configured.
   workflow_dispatch:
     inputs:
       dry_run:
