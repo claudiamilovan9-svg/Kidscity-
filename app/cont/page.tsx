@@ -10,6 +10,7 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [provider, setProvider] = useState<{ business_name: string; status: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [eventModerator, setEventModerator] = useState(false);
 
   useEffect(() => {
     async function loadAccount() {
@@ -26,6 +27,8 @@ export default function AccountPage() {
         .eq("owner_id", data.user.id)
         .maybeSingle();
       if (providerData) setProvider(providerData);
+      const {data:moderator} = await supabase.from("kidscity_event_moderators").select("user_id").eq("user_id",data.user.id).maybeSingle();
+      setEventModerator(!!moderator);
       setLoading(false);
     }
     loadAccount();
@@ -61,6 +64,7 @@ export default function AccountPage() {
         )}
         <Link href="/aniversari/planificator" className="party-cta"><span aria-hidden="true">🎂</span><div><strong>Petrecerea copilului meu</strong><small>Deschide planul privat de aniversare</small></div><b aria-hidden="true">→</b></Link>
         <Link href="/calendar-familie" className="party-cta"><span aria-hidden="true">📅</span><div><strong>Familia mea – Calendar comun</strong><small>Invită părinții și organizează programul copiilor</small></div><b aria-hidden="true">→</b></Link>
+        {eventModerator && <Link href="/administrare/evenimente" className="party-cta"><span aria-hidden="true">✓</span><div><strong>Moderare evenimente</strong><small>Verifică propunerile organizatorilor</small></div><b aria-hidden="true">→</b></Link>}
         <Link href="/favorite" className="text-link">❤️ Favoritele mele</Link>
         <Link href="/activitati" className="button auth-submit">Descoperă activități</Link>
         <p style={{fontSize:13}}><Link href="/confidentialitate">Confidențialitate și drepturile tale</Link> · <a href="mailto:contact@kidscityapp.ro?subject=Solicitare%20privind%20datele%20contului%20KidsCity">Solicită accesul sau ștergerea datelor contului</a>.</p>
