@@ -15,3 +15,5 @@ export default function Money({rate,date,source}:{rate:number,date:string,source
    <p>1 RON ≈ {rate.toFixed(4).replace(".",",")} RSD · {source}, {date.split("-").reverse().join(".")}. Informativni kurs. Banka ili menjačnica može primeniti drugi kurs.</p>
  </article>
 }
+
+export function PrintGuideButton(){return <button type="button" onClick={()=>window.print()}>Odštampaj QR / Sačuvaj PDF</button>}
