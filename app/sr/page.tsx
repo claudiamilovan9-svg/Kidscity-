@@ -34,6 +34,9 @@ const stops = [
   ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 const translations:Record<string,string> = {
+  "Spectacol de patinaj artistic – Delia Verman": "Predstava umetničkog klizanja – Delia Verman",
+  "Giorgio de Chirico – vizită în familie la Muzeul de Artă": "Đorđo de Kiriko – porodična poseta Muzeju umetnosti",
+  "Crăciunul la Missio Dei – colinde și scenetă pentru copii": "Božić u Missio Dei – božićne pesme i igrokaz za decu",
   "O poveste în glob – tehnică mixtă": "Priča u novogodišnjoj kugli – kombinovana tehnika",
   "Brad Carusel": "Jelka na vrtešci",
   "Atelierul lui Moș Crăciun – Art Your Winter": "Radionica Deda Mraza – Art Your Winter",
@@ -293,7 +296,16 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         <small>{tag}{i<2?" · BESPLATNO":" · ULAZNICE"}</small><h2>{name}</h2><p>{body}</p>
         {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
           <strong>MINA · decembar 2026.</strong>
-          {day.format(new Date())<="2026-12-24" && <p>24. decembra u 11.00 i 12.40 možete pogledati porodični program „Pinokio + Božić + Skrivene priče”.</p>}
+          {[
+            ["24","Rembrant i Da Vinči","13:30"],
+            ["24","Bogovi Olimpa i U srcu okeana","15:10"],
+            ["27","Pinokio + Božić + Skrivene priče","10:00","11:40","13:20","15:50","18:20","20:00"],
+            ["31","Bogovi Olimpa i U srcu okeana","11:50"],
+            ["31","Rembrant i Da Vinči","13:30"]
+          ].map(([d,title,...times])=>{
+            const upcoming=times.filter(t=>Date.parse("2026-12-"+d+"T"+t+":00+02:00")>Date.now());
+            return upcoming.length?<p key={d+title}>{d}. decembra · {title} · {upcoming.join(" / ")}</p>:null;
+          })}
           <p>{day.format(new Date())<="2026-12-25" && "25. decembra muzej je zatvoren. "}31. decembra program je skraćen. Svi termini su po lokalnom vremenu.</p>
           <a href="https://minamuseum.com/timisoara/program/">Raspored projekcija ↗</a>
         </div>}
@@ -332,7 +344,7 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
             <a href="#novac">Preračunajte u dinare ↓</a>
             <div style={{background:"white",borderRadius:16,padding:14}}>
               <strong>Praznično radno vreme</strong>
-              <p>24. i 31. decembra 2026. · 09–17 h<br/>25. decembra · zatvoreno<br/>1. januara 2027. · 11–21 h</p>
+              <p>{day.format(new Date())<="2026-12-24" && <>24. decembra · 09–17 h<br/></>}{day.format(new Date())<="2026-12-25" && <>25. decembra · zatvoreno<br/></>}{day.format(new Date())<="2026-12-31" && <>31. decembra · 09–17 h<br/></>}1. januara 2027. · 11–21 h</p>
               <small>Lokalno vreme u Rumuniji</small>
             </div>
           </>}
