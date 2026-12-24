@@ -16,6 +16,7 @@ export const metadata = pageSeo("/");
 
 export default function Home(){
  return <main className="kc-home">
+ {bucharestDayKey(new Date()) >= "2026-12-24" && bucharestDayKey(new Date()) <= "2026-12-26" && <section aria-label="Urare de Crăciun" style={{maxWidth:1120,margin:"10px auto",padding:"0 14px"}}><div style={{background:"#f2efff",border:"1px solid #ded5fa",borderRadius:16,padding:"14px 16px",textAlign:"center",color:"#49358c"}}><h2 style={{fontSize:22,margin:"0 0 5px",lineHeight:1.3}}>🎄 Crăciun fericit! 💜</h2><p style={{fontSize:14,margin:0,lineHeight:1.5}}>KidsCity vă dorește sărbători magice, zâmbete de copii și momente de neuitat în familie! ✨</p></div></section>}
  <HomeQuickActions/>
  <nav aria-label="Ghiduri și calendar" style={{display:"flex",gap:6,flexWrap:"wrap",maxWidth:1120,margin:"0 auto",padding:"4px 14px"}}>
  {bucharestDayKey(new Date()) <= "2026-12-31" && <Link className="kc-guide" href="/revelion-2027">🎉 Revelion 2027</Link>}
