@@ -209,6 +209,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   const searchingAll = streamlined && searchAllDates && detailedFilters;
   const [focusEvent,setFocusEvent]=useState("");
   const focusedEvent=useRef("");
+  const directTodayScrolled=useRef(false);
   const [locality, setLocality] = useState("");
   const [freeOnly, setFreeOnly] = useState(false);
   const [weekendOnly, setWeekendOnly] = useState(false);
@@ -357,10 +358,21 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
     const element=document.getElementById("event-"+focusEvent);
     if(element){focusedEvent.current=focusEvent;element.scrollIntoView({block:"start",behavior:"smooth"});}
   },[loading,focusEvent,selectedEvents]);
+  // The home shortcut opens today's results directly, while normal calendar visits stay at the top.
+  useEffect(()=>{
+    if(!streamlined||displayLoading||selected!==today||focusEvent||directTodayScrolled.current)return;
+    const params=new URLSearchParams(window.location.search);
+    if(params.get("period")!=="today"||params.has("date")||params.has("event"))return;
+    const list=document.getElementById("lista-evenimente");
+    if(list){
+      directTodayScrolled.current=true;
+      list.scrollIntoView({block:"start",behavior:"instant"});
+    }
+  },[streamlined,displayLoading,selected,today,focusEvent]);
   const quickFilterStyle: CSSProperties|undefined = streamlined ? {gridColumn:"auto",minWidth:0,width:"100%",whiteSpace:"normal",padding:"0 4px",fontSize:12} : undefined;
   const proposeEvent = <Link className="text-link" href="/evenimente/adauga"><LocalText>＋ Propune un eveniment</LocalText></Link>;
   return (
-    <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: streamlined ? "0 auto" : "32px auto", padding: streamlined ? "18px 16px 26px" : "24px 18px" }}>
+    <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: streamlined ? "0 auto" : "32px auto", padding: streamlined ? "18px 16px 26px" : "24px 18px", scrollMarginTop: 180 }}>
       <div className="section-heading" style={streamlined?{marginBottom:12}:undefined}>
         <div><span className="eyebrow">KIDSCITY · ÎN ORAȘUL TĂU</span><h2 style={streamlined?{margin:"6px 0"}:undefined}>{compact ? <>Ce facem <span>cu cei mici?</span></> : <>{christmasOnly ? <>Magia <span>Crăciunului</span></> : cinemaOnly ? <>Cinema <span>pentru copii</span></> : <>Evenimente <span>în oraș</span></>}</>}</h2><p style={streamlined?{margin:"6px 0 0",lineHeight:1.5,fontSize:14}:undefined}>{compact ? "Evenimente în oraș · Timișoara, Dumbrăvița și împrejurimi. Alege o zi și descoperă ce se întâmplă." : (cinemaOnly ? "Proiecții pentru copii în Timișoara și împrejurimi. Afișăm doar programările confirmate." : streamlined ? "Alege o zi și descoperă evenimentele pentru copii din Timișoara și împrejurimi." : "Calendarul evenimentelor pentru copii din Timișoara, Dumbrăvița și împrejurimi, cu surse publice verificate.")}</p></div>
         {compact && <Link className="text-link" href="/evenimente">Calendar complet <ArrowRight size={16}/></Link>}
@@ -428,8 +440,9 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
         <Link className="text-link" href="/cinema-pentru-copii">🎬 Cinema pentru copii <ArrowRight size={14}/></Link>
         <Link className="text-link" href="/evenimente-speciale">🎄 Evenimente speciale <ArrowRight size={14}/></Link>
       </nav>}
-      <div style={{ marginTop: 20 }}>
+      <div id={streamlined?"lista-evenimente":undefined} style={{ marginTop: 20, scrollMarginTop: 180 }}>
         <h3 style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={20}/> {searchingAll ? "Rezultatele căutării" : weekendOnly ? "Evenimente în weekend" : new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selected}T12:00:00Z`))}</h3>
+        {streamlined&&<a href="#calendar-evenimente" className="text-link" style={{display:"inline-flex",marginBottom:12}}>Schimbă data · vezi calendarul <CalendarDays size={15}/></a>}
         {!displayLoading&&!displayError&&<p role="status" style={{fontWeight:700,color:"#5843a8",margin:"0 0 12px"}}>{selectedCount} {selectedCount===1?"eveniment":"evenimente"} {searchingAll?(selectedCount===1?"găsit":"găsite"):"în listă"}{streamlined&&selectedEvents.length!==selectedCount?" · "+selectedEvents.length+" programări":""}</p>}
         {displayLoading && selectedEvents.length === 0 ? <p><LocalText>Se încarcă evenimentele...</LocalText></p> : displayError && selectedEvents.length === 0 ? <p role="alert">{displayError}</p> : selectedEvents.length === 0 ? <div><p>{searchingAll?"Nu am găsit evenimente viitoare pentru această căutare. Încearcă un alt cuvânt sau elimină filtrele.":filtered?"Nu am găsit evenimente cu filtrele selectate pentru această zi.":"Nu avem evenimente listate pentru această zi. Încearcă o altă dată."}</p>{filtered&&<button type="button" className="filter-reset" onClick={clearFilters}>Elimină filtrele</button>}{!searchingAll&&upcoming.length>0&&<button type="button" className="filter-reset" onClick={()=>onDay(dayKey(new Date(upcoming[0].starts_at)))}>Următoarea zi cu evenimente →</button>}</div> :
           streamlined ? <div style={{display:"grid",gap:12}}>{selectedGroups.map(group=><GroupedEventCard key={group.key} group={group} focusEvent={focusEvent}/>)}</div> : cinemaOnly ? <FilmCards items={selectedEvents}/> : <div style={{ display: "grid", gap: 12 }}>
