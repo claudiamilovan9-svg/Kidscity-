@@ -34,6 +34,11 @@ const stops = [
   ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 const translations:Record<string,string> = {
+  "Plimbare de Anul Nou – bradul iluminat": "Novogodišnja šetnja do osvetljene jelke",
+  "Frozen – proiecție de film de Crăciun": "Zaleđeno kraljevstvo – božićna filmska projekcija",
+  "Cinema City Iulius – program special de Anul Nou": "Cinema City Iulius – poseban novogodišnji program",
+  "Enigmele și misterele Iosefinului multicultural": "Zagonetke i tajne multikulturnog naselja Iosefin",
+  "Tur în atmosferă de Crăciun": "Obilazak u božićnoj atmosferi",
   "Spectacol de patinaj artistic – Delia Verman": "Predstava umetničkog klizanja – Delia Verman",
   "Giorgio de Chirico – vizită în familie la Muzeul de Artă": "Đorđo de Kiriko – porodična poseta Muzeju umetnosti",
   "Crăciunul la Missio Dei – colinde și scenetă pentru copii": "Božić u Missio Dei – božićne pesme i igrokaz za decu",
@@ -297,9 +302,12 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
           <strong>MINA · decembar 2026.</strong>
           {[
-            ["24","Rembrant i Da Vinči","13:30"],
-            ["24","Bogovi Olimpa i U srcu okeana","15:10"],
+            ["26","Pinokio + Božić + Skrivene priče","11:40","13:20","15:50","18:20","20:00"],
+            ["26","Dinosaurusi i drevni Egipat","14:10"],
             ["27","Pinokio + Božić + Skrivene priče","10:00","11:40","13:20","15:50","18:20","20:00"],
+            ["27","Dinosaurusi i drevni Egipat","14:10"],
+            ["28","Dinosaurusi i drevni Egipat","14:10"],
+            ["29","Dinosaurusi i drevni Egipat","14:10"],
             ["31","Bogovi Olimpa i U srcu okeana","11:50"],
             ["31","Rembrant i Da Vinči","13:30"]
           ].map(([d,title,...times])=>{
