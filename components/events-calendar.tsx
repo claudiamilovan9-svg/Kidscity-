@@ -139,6 +139,108 @@ function groupEventSessions(items: EventItem[]): EventGroup[] {
   }
   return Array.from(groups, ([key,items]) => ({key,items}));
 }
+// Real, explicitly attributed venue/archive photos only. Do not assign a generic photo to an unrelated event.
+type EventPhotoData={url:string;source:string;alt:string;label:string;author:string;license:string;licenseUrl:string};
+const eventPhotos:Record<string,EventPhotoData>={
+  "christmas": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Victory_Square_Christmas_festival_in_Timi%C8%99oara_at_night.jpg/960px-Victory_Square_Christmas_festival_in_Timi%C8%99oara_at_night.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Victory_Square_Christmas_festival_in_Timi%C8%99oara_at_night.jpg",
+    "alt": "Târgul de Crăciun din Piața Victoriei, 2025",
+    "label": "Arhivă 2025",
+    "author": "Ale Eyestar",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "opera": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Timisoara_-_Romanian_National_Opera%2C_Timi%C8%99oara.jpg/960px-Timisoara_-_Romanian_National_Opera%2C_Timi%C8%99oara.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Timisoara_-_Romanian_National_Opera%2C_Timi%C8%99oara.jpg",
+    "alt": "Opera Națională Română Timișoara",
+    "label": "Foto locație",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "baroc": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Timisoara%2C_Palatul_Baroc.jpg/960px-Timisoara%2C_Palatul_Baroc.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Timisoara%2C_Palatul_Baroc.jpg",
+    "alt": "Palatul Baroc, Muzeul de Artă",
+    "label": "Foto locație",
+    "author": "Turbojet",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "bastion": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Bastion_Maria_Theresa_Timisoara.jpg/960px-Bastion_Maria_Theresa_Timisoara.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bastion_Maria_Theresa_Timisoara.jpg",
+    "alt": "Bastionul Maria Theresia",
+    "label": "Foto locație",
+    "author": "Ervin Boer",
+    "license": "CC BY-SA 3.0 RO",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/ro/"
+  },
+  "iulius": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Iulius_Town_Timi%C8%99oara_at_night%2C_September_2019_1.jpg/960px-Iulius_Town_Timi%C8%99oara_at_night%2C_September_2019_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Iulius_Town_Timi%C8%99oara_at_night%2C_September_2019_1.jpg",
+    "alt": "Iulius Town Timișoara",
+    "label": "Foto locație",
+    "author": "Keizers",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "park": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/ROM_Timi%C8%99oara%2C_Parcul_Central_0001.jpg/960px-ROM_Timi%C8%99oara%2C_Parcul_Central_0001.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:ROM_Timi%C8%99oara%2C_Parcul_Central_0001.jpg",
+    "alt": "Parcul Central Timișoara",
+    "label": "Foto locație",
+    "author": "-wuppertaler",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "mall": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Iulius_Mall_1788_%28Edited%29.jpg/960px-Iulius_Mall_1788_%28Edited%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Iulius_Mall_1788_%28Edited%29.jpg",
+    "alt": "Interior Iulius Mall Timișoara",
+    "label": "Foto locație",
+    "author": "Alexandru M.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "animus": {
+    "url": "/images/playgrounds/animus-led-arena.webp",
+    "source": "https://animusarena.ro/",
+    "alt": "ANIMUS Arena, spațiu cu podea LED",
+    "label": "Foto locație",
+    "author": "ANIMUS Arena",
+    "license": "",
+    "licenseUrl": ""
+  }
+};
+function photoForEvent(event:EventItem):EventPhotoData|undefined {
+  const town=normalizeCatalog(event.locality), organizer=normalizeCatalog(event.organizer), venue=normalizeCatalog(event.venue??""),title=normalizeCatalog(event.title);
+  if(town.trim()!=="timisoara")return;
+  if(organizer.includes("animus arena")&&title.includes("animus arena"))return eventPhotos.animus;
+  if(organizer.includes("opera nationala romana")&&venue.includes("opera nationala"))return eventPhotos.opera;
+  if(venue.includes("bastionul maria")&&organizer.includes("muzeul interactiv al copiilor"))return eventPhotos.bastion;
+  if(venue.includes("palatul baroc")&&organizer.includes("muzeul national de arta"))return eventPhotos.baroc;
+  if(organizer.includes("iulius town")&&venue.includes("atrium"))return eventPhotos.mall;
+  if(organizer.includes("iulius town")&&(venue.includes("iulius gardens")||venue.includes("family plaza")))return eventPhotos.iulius;
+  if((organizer.includes("targul de craciun")||organizer.includes("casa de cultura"))&&venue.includes("piata victoriei"))return eventPhotos.christmas;
+  if(organizer.includes("targul de craciun")&&venue.includes("parcul central"))return eventPhotos.park;
+}
+function EventPhoto({photo}:{photo:EventPhotoData}) {
+  const [failed,setFailed]=useState(false);
+  if(failed)return null;
+  const linkStyle={color:"#67549e",textDecoration:"underline"};
+  return <figure style={{width:"clamp(100px, 30%, 164px)",flexShrink:0,margin:0,minWidth:0}}>
+    <a href={photo.source} target="_blank" rel="noopener noreferrer" aria-label={"Sursa fotografiei: "+photo.alt}>
+      <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)} width={164} height={118} style={{width:"100%",height:"auto",aspectRatio:"4 / 3",objectFit:"cover",borderRadius:10,display:"block",background:"#f1edf9"}}/>
+    </a>
+    <figcaption style={{fontSize:11,lineHeight:1.35,color:"#60556b",marginTop:4,overflowWrap:"anywhere"}}>
+      {photo.label} · <a href={photo.source} target="_blank" rel="noopener noreferrer" style={linkStyle}>{photo.author}</a>{photo.license&&<> · <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" style={linkStyle}>{photo.license}</a></>}
+    </figcaption>
+  </figure>;
+}
+
 const eventDateText = (iso: string) => new Intl.DateTimeFormat("ro-RO", { timeZone: zone, weekday: "short", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 function GroupedEventCard({group,focusEvent=""}:{group:EventGroup;focusEvent?:string}) {
   const {items} = group;
@@ -158,11 +260,14 @@ function GroupedEventCard({group,focusEvent=""}:{group:EventGroup;focusEvent?:st
   const shown=expanded?days:days.filter(([date],i)=>i<3||date===activeDay);
   const hasPending=items.some(event=>event.verification_status==="pending");
   const focusInside=items.some(event=>event.id===focusEvent);
+  const photo=photoForEvent(active);
   return <article id={multiple?undefined:"event-"+active.id} style={{background:"white",border:focusInside?"2px solid #7356d5":"1px solid #e9e3ed",scrollMarginTop:180,borderRadius:17,padding:17,minWidth:0}}>
+    <div style={{display:"flex",alignItems:"flex-start",gap:12}}><div style={{flex:1,minWidth:0}}>
     <span style={{color:"#7557d5",fontWeight:700,fontSize:14}}>{multiple?active.category:(campPeriod(active)?.label ?? eventDateText(active.starts_at)+" · "+localTime(active.starts_at))+" · "+active.category}</span>
     <h3 style={{margin:"6px 0 8px",overflowWrap:"anywhere"}}>{items[0].title}</h3>
     <p style={{margin:"5px 0"}}>{active.organizer}</p>
     <p style={{display:"flex",alignItems:"flex-start",gap:6,margin:"7px 0"}}><MapPin size={16} style={{flexShrink:0,marginTop:3}}/>{[active.venue,active.locality].filter(Boolean).join(", ")}</p>
+    </div>{photo&&<EventPhoto key={photo.url} photo={photo}/>}</div>
     {multiple&&<div style={{margin:"13px 0",padding:12,borderRadius:12,background:"#f8f5ff"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,flexWrap:"wrap",marginBottom:8}}>
         <strong>{items.some(event=>campPeriod(event))?"Alege perioada":"Alege data și ora"}</strong><span style={{color:"#63577d",fontSize:13}}>{items.length} programări · {days.length} {days.length===1?"zi":"zile"}</span>
