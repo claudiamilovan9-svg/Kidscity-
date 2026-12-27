@@ -6,7 +6,11 @@ const items=[{id:"acasa",emoji:"🎨",title:"Activități acasă",detail:"Jocuri
 import { bucharestDayKey } from "@/lib/catalog-search";
 import { isWinterPromo, WINTER_LABEL, WINTER_PATH } from "@/lib/winter-vacation";
 export const dynamic="force-dynamic";
-const groups=[
+const groups:{icon:string;title:string;entries:{name:string;info:string;url:string;keywords:string;dest?:string}[]}[]=[
+{"icon":"🧸","title":"Bonă și babysitting","entries":[{"name":"Helperz · Timișoara","info":"Compară experiența cu grupa de vârstă a copilului, programul și tariful. Cere referințe înainte de prima întâlnire.","url":"https://helperz.ro/bona-timisoara","keywords":"bone ocazional"},{"name":"Babysits · Timișoara","info":"Caută disponibilitate pentru zilele și orele dorite. Stabilește responsabilitățile și organizează o întâlnire cu un părinte prezent.","url":"https://www.babysits.ro/bon%C4%83/timi%C8%99oara/","keywords":"bone babysitter"},{"name":"Bonny Blu · agenție de recrutare","info":"Întreabă dacă agenția acoperă localitatea ta, ce verificări face și cât costă recrutarea. KidsCity nu verifică individual persoanele listate.","url":"https://www.bonnyblu.ro/","keywords":"bone agentii"}]},
+{"icon":"🤝","title":"Copii cu nevoi speciale","entries":[{"name":"Casa Faenza · autism","info":"Centru de zi și sprijin pentru familii. Întreabă despre criteriul de domiciliu, evaluare și locurile disponibile.","url":"https://casafaenza.ro/","keywords":"tsa terapie dizabilitati"},{"name":"Podul Lung · recuperare","info":"Centrul de recuperare pentru copii cu dizabilități din Timișoara. Consultă pagina Direcției de Asistență Socială pentru contact și admitere.","url":"https://socialtm.ro/centrul-de-recuperare-pentru-copii-cu-dizabilitati-podul-lung/","keywords":"terapie terapii"},{"name":"Fundația de Abilitare Speranța","info":"Terapii și educație incluzivă. Cere informații despre serviciile pentru vârsta copilului și costuri.","url":"https://www.fundatia-speranta.ro/","keywords":"terapie dizabilitati"},{"name":"CJRAE Timiș · orientare școlară","info":"Pentru cerințe educaționale speciale (CES), verifică actele și contactele comisiei înainte de depunerea dosarului.","url":"https://cjraetm.ro/2-uncategorised/54-c-o-s-p","keywords":"scoala dizabilitati"}]},
+{"icon":"🚗","title":"Excursii de o zi","entries":[{"name":"Buziaș · aproximativ 40 min","info":"Plimbare pe sub colonadă și pauză în parc. Estimare cu mașina din Timișoara, pe sens, fără opriri.","url":"https://visit-timis.ro/colonada-de-la-buzias","keywords":"parc weekend","dest":"Colonada Buziaș"},{"name":"Arad · aproximativ 45 min","info":"Alege o porțiune de promenadă pe malul Mureșului și întoarce-te în ritmul copiilor. Durata estimată este pentru drumul dus cu mașina din Timișoara.","url":"https://www.visitarad.ro/ro/traseu-turistic/450-promenada-pe-faleza-muresului","keywords":"plimbare weekend","dest":"Faleza Mureșului Arad"},{"name":"Sânnicolau Mare · aproximativ o oră","info":"Descoperiți exteriorul Castelului Nakó și centrul orașului. Verifică accesul înainte de o vizită în interior. Durata este estimată pe sens din Timișoara.","url":"https://visit-timis.ro/castelul-nako?locale=ro","keywords":"castel weekend","dest":"Castelul Nakó Sânnicolau Mare"}]},
+{"icon":"🎁","title":"Beneficii pentru familii","entries":[{"name":"Activități și intrări gratuite","info":"Vezi cursurile gratuite, condițiile de vârstă și facilitățile pentru locuitorii anumitor comune.","url":"/oferte?tip=gratuit","keywords":"gratuitati"},{"name":"Reduceri și bilete de familie","info":"Compară pachetele și verifică perioada de valabilitate la organizator.","url":"/oferte","keywords":"oferte"},{"name":"Ajutoare și indemnizații","info":"Consultă lista Primăriei Timișoara pentru alocații, indemnizații și stimulente. Alege procedura potrivită situației tale.","url":"https://servicii.primariatm.ro/categorii/familie","keywords":"alocatie bani"}]},
   {
     "icon": "👶",
     "title": "Naștere și alocație",
@@ -133,17 +137,19 @@ export default async function FamilyGuide({searchParams}:{searchParams:Promise<{
  <h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🌈 Ghidul familiei</h1>
  <div className="fg">
  <Link href="/scoala/crese-gradinite" className="party-cta" style={{margin:"12px 0"}}><span aria-hidden="true">🧸</span><div><strong>Creșe și grădinițe</strong><small>Caută după localitate și program. Vezi contactele și actele de înscriere.</small></div><b aria-hidden="true">→</b></Link>
+ <Link href="/scoala/crese-gradinite?compara=1#compara">⚖️ Compară 2 sau 3 creșe și grădinițe →</Link><br/>
  <a href="#idei">Activități, școală și timp liber ↓</a>
  <section id="servicii" style={{scrollMarginTop:185}}>
- <h2 style={{margin:"10px 0"}}>Acte și sprijin pentru părinți</h2>
- <p>Timișoara și Timiș · Alege situația ta pentru a ajunge la instituția potrivită.</p>
+ <h2 style={{margin:"10px 0"}}>Servicii și idei pentru familie</h2>
+ <p>Timișoara și Timiș · Deschide o categorie sau caută după un cuvânt.</p>
  <form key={query} method="get" action="/ghid-familie#servicii" role="search" style={{display:"flex",gap:8,margin:"14px 0"}}>
- <input aria-label="Caută în serviciile pentru părinți" name="q" type="search" maxLength={80} defaultValue={query} placeholder="Alocație, creștere copil, pașaport…"/>
+ <input aria-label="Caută în serviciile pentru părinți" name="q" type="search" maxLength={80} defaultValue={query} placeholder="Bonă, autism, excursii, alocație…"/>
  <button type="submit">Caută</button></form>
  {query&&<div role="status">{total?total===1?"Un rezultat":total+" rezultate":"Nu am găsit serviciul. Încearcă un singur cuvânt."} <Link href="/ghid-familie#servicii">Toate serviciile</Link></div>}
  {matches.map(g=><details key={g.title+query} open={!!query}>
  <summary><span aria-hidden="true">{g.icon}</span> {g.title} ({g.entries.length})</summary>
- {g.entries.map(e=><article key={e.url}><h3>{e.name}</h3><p>{e.info}</p><a href={e.url} aria-label={e.name+" – sursa oficială"} target="_blank" rel="noopener noreferrer">{e.url.includes("mai.gov.ro")?"Pașapoarte Timiș":"Primăria Timișoara"} ↗</a></article>)}
+ {g.entries.map(e=><article key={e.url}><h3>{e.name}</h3><p>{e.info}</p>{e.url.startsWith("/")?<Link href={e.url}>Vezi în KidsCity →</Link>:<a href={e.url} aria-label={e.name+" – detalii"} target="_blank" rel="noopener noreferrer">{e.url.includes("mai.gov.ro")?"Pașapoarte Timiș":e.url.includes("primariatm.ro")?"Primăria Timișoara":"Detalii și contact"} ↗</a>}
+ {e.dest&&<a style={{marginLeft:16}} target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/dir/?api=1&origin=Timișoara&travelmode=driving&destination="+encodeURIComponent(e.dest)}>Verifică traseul ↗</a>}</article>)}
  </details>)}
  <small>Surse consultate la 27 decembrie 2026. Confirmă condițiile și termenele pe pagina instituției. Dacă locuiești în altă localitate, verifică unde se depune cererea la primăria ta.</small>
  </section></div>
