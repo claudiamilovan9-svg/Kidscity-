@@ -103,6 +103,15 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
  const [loc,tip,program,sector]=filters.map(([k,,opts])=>opts.find(x=>x===read(k))||"");
  const q=read("q");
  const list=units.filter(u=>(!loc||loc===u.town)&&(!tip||(tip==="Creșă")===!u.program)&&(!program||norm(u.program).includes(norm(program)))&&(!sector||sector===(u.sector||"Neprecizat"))&&norm(q).split(" ").every(w=>norm([u.title,u.town,u.address,u.program].join(" ")).includes(w)));
+ const label=(u:typeof units[number])=>[u.town,u.title,u.program].filter(Boolean).join(" · ");
+ const keyOf=(u:typeof units[number])=>norm(label(u)).replace(/[^a-z0-9]+/g,"-");
+ const fields=["prima","doua","treia"];
+ const selected=fields.map(k=>read(k));
+ const picks=selected.flatMap(k=>units.filter(u=>keyOf(u)===k));
+ const valid=picks.length>=2&&new Set(picks).size===picks.length;
+ const rows:[string,(u:typeof units[number])=>string][]=[
+ ["Localitate",u=>u.town],["Organizare",u=>u.sector],["Program",u=>u.program||"De confirmat"],["Orar",u=>u.title.includes("Ladybird")?"08:00–12:30 sau 08:00–18:00":u.title.includes("Kipina")?"08:00–18:00":u.title.includes("Baby Care")?"07:30 până la 13, 16, 17 sau 18":"De confirmat"],
+ ["Tarif lunar",u=>u.title.includes("Ladybird")?"2.200 lei scurt sau 2.600 lei prelungit, prânz separat":"De confirmat"],["Adresă",u=>u.address],["Telefon",u=>u.tel||"De confirmat"]];
  return <main className="kc-preschool">
  <style>{`
  .kc-preschool{max-width:1100px;margin:auto;padding:16px 14px 110px;color:#253047;line-height:1.45}
@@ -124,6 +133,19 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
  <Link href="/ghid-familie">← Ghidul familiei</Link> · <Link href="/scoala">Școală</Link>
  <h1>Creșe și grădinițe</h1>
  <p>Timișoara și împrejurimi · {units.length} de unități din {towns.length} localități</p>
+ <details id="compara" open={read("compara")==="1"||selected.some(Boolean)} style={{scrollMarginTop:185}}>
+ <summary>⚖️ Compară 2 sau 3 creșe și grădinițe</summary>
+ <p>Alege din toate localitățile. Poți tasta numele localității după ce deschizi lista.</p>
+ <form key={JSON.stringify(selected)} action="/scoala/crese-gradinite#compara" method="get" style={{padding:0}}>
+ <input type="hidden" name="compara" value="1"/>
+ {fields.map((f,i)=><label key={f} style={{gridColumn:"1/-1"}}>Unitatea {i+1}{i===2?" (opțional)":""}<select name={f} required={i<2} defaultValue={selected[i]}><option value="">Alege unitatea</option>{units.map(u=><option key={keyOf(u)} value={keyOf(u)}>{label(u)}</option>)}</select></label>)}
+ <button type="submit">Compară</button><Link href="/scoala/crese-gradinite?compara=1#compara">Reia selecția</Link>
+ </form>
+ {selected.some(Boolean)&&!valid&&<p role="alert">Alege două sau trei unități diferite.</p>}
+ {valid&&<><div role="region" aria-label="Comparație între unități" tabIndex={0} style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",background:"white"}}><caption>2026–2027 · Pe telefon, glisează tabelul lateral.</caption>
+ <thead><tr><th scope="col">Criteriu</th>{picks.map(u=><th key={keyOf(u)} scope="col" style={{minWidth:155,padding:10}}>{label(u)}</th>)}</tr></thead>
+ <tbody>{rows.map(([name,value])=><tr key={name} style={{borderTop:"1px solid #ddd"}}><th scope="row" style={{padding:8}}>{name}</th>{picks.map(u=><td key={keyOf(u)} style={{padding:10,verticalAlign:"top"}}>{name==="Telefon"&&u.tel?<a href={"tel:"+u.tel}>{u.tel}</a>:value(u)}</td>)}</tr>)}</tbody></table></div><small>„De confirmat” indică date lipsă. Verifică și costurile de masă și înscriere.</small></>}
+ </details>
  <details><summary>Înscrieri, acte și calendar 2026–2027</summary>
  <p>Etapele din 2026 s-au încheiat. Cererile s-au colectat între 25 și 29 mai, apoi între 22 și 26 iunie. Ajustările au avut loc între 17 și 27 august. Pentru înscrieri în timpul anului, întreabă secretariatul dacă sunt locuri.</p>
  <p>Pregătește cererea cu opțiunile, copii ale certificatului de naștere și actelor de identitate ale părinților și documentele pentru criteriile aplicabile. Verifică adeverințele cerute în situația ta și pașii de validare.</p>
