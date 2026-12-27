@@ -5,11 +5,11 @@ import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 const hourInRomania=(d:Date)=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Bucharest",hour:"2-digit",hourCycle:"h23"}).format(d));
 const actions=[
+  ["🎁","Gratuități","/oferte?tip=gratuit","#e0f3e9"],
   ["🩺","Medici și sănătate","/sanatate","#e0f3e9"],
   ["🍎","Bucătăria KidsCity","/bucataria-kids","#fff0d5"],
   ["🎂","Aniversări","/aniversari","#ffe8df"],
   ["🎨","Activități acasă","/activitati-acasa","#e0f3e9"],
-  ["🎁","Activități gratuite","/gratuit","#e0f3e9"],
   ["🏷️","Oferte și reduceri","/oferte","#fce5f0"],
   ["☀️","Evenimente azi","/evenimente?period=today","#fff0d5"],
   ["📍","În apropiere","/harta","#e1edff"],
