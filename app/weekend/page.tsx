@@ -1,3 +1,4 @@
+import WeekendPlanner from "@/components/weekend-planner";
 import Link from "next/link";
 import {places} from "@/lib/weekend-places";
 export const metadata={title:"Excursii de o zi din Timișoara | KidsCity"};
@@ -70,6 +71,8 @@ export default async function WeekendPage({searchParams}:{searchParams:Promise<R
  <p>Alege o plimbare scurtă sau combină mai multe opriri în același oraș.</p>
  <Link href="/weekend?time=60#rezultate">Sub o oră</Link>
  <Link href="/weekend?time=120#rezultate">Până la două ore</Link></header>
+ <WeekendPlanner places={all}/>
+ <h2>Caută în toate destinațiile</h2>
  <form key={JSON.stringify([q,country,type,time,age])} method="get" action="/weekend#rezultate">
  <label style={{gridColumn:"1/-1"}}>Destinație sau activitate<input type="search" name="q" maxLength={80} defaultValue={q} placeholder="Buziaș, safari, muzeu…"/></label>
  {options.map(([key,label,values])=><label key={key}>{label}<select name={key} defaultValue={values.find(v=>v===params[key])||""}><option value="">Toate</option>{values.map(v=><option key={v} value={v}>{key==="time"?"Max. "+v+" min":key==="age"?v+(v==="8"?"+":"")+" ani":v}</option>)}</select></label>)}
