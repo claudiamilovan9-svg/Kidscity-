@@ -23,6 +23,7 @@ export default function Home(){
  {/^\d{4}-12-(0[1-9]|1\d|2[0-6])$/.test(bucharestDayKey(new Date())) && <Link className="kc-guide" href="/atelier-de-craciun">🎄 Atelier de Crăciun</Link>}
  {isWinterPromo(bucharestDayKey(new Date())) && <Link className="kc-guide" href={WINTER_PATH} title={WINTER_LABEL}>❄️ Vacanța de iarnă</Link>}
  <Link className="kc-guide" href="/calendar-familie">📅 Calendarul familiei</Link>
+ <a className="kc-guide" href="#etape">🌱 Etape de creștere</a>
  </nav>
  <style>{`.kc-home .kc-guide{display:flex;align-items:center;justify-content:center;flex:1 1 145px;text-align:center;background:#f2efff;color:#49358c;font-size:13px;font-weight:800;min-height:44px;padding:5px;border-radius:12px}.kc-home .kc-guide[href="/revelion-2027"]{background:#493180;color:#ffe295}
 .kc-home .kc-guide[href="/atelier-de-craciun"]{background:#dcf4e3;color:#175337}
@@ -32,6 +33,76 @@ export default function Home(){
  <TodayEvents/>
  <div style={{maxWidth:1120,margin:"0 auto",padding:"6px 14px"}}><Link href="/scoala/calendar">Calendar școlar: vacanțe și module →</Link></div>
  <BusolaKidsCity/>
+ <section id="etape" aria-labelledby="etape-title" style={{maxWidth:1120,margin:"12px auto",padding:"0 14px",scrollMarginTop:170}}>
+ <div style={{background:"#f2efff",borderRadius:18,padding:16,color:"#302455"}}>
+ <h2 id="etape-title" style={{fontSize:21,margin:0}}>🌱 Etape de creștere și schimbări de comportament</h2>
+ <p style={{margin:"6px 0 14px",fontSize:14}}>Alege o situație ca să vezi ce poți încerca și ce îi poți spune copilului. Vârstele sunt orientative.</p>
+ <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,290px),1fr))",alignItems:"start",gap:8}}>
+ {[
+  [
+    "0–5 luni",
+    "Întoarce capul în timpul jocului",
+    "Poate avea nevoie de o pauză. Oprește puțin jocul și așteaptă să îți caute din nou privirea.",
+    "Facem o pauză. Sunt aici."
+  ],
+  [
+    "6–11 luni",
+    "Plânge când ies din cameră",
+    "Despărțirile pot fi dificile. Anunță plecările scurte și repetă același salut la întoarcere.",
+    "Mă duc să iau prosopul și mă întorc."
+  ],
+  [
+    "1 an",
+    "Vrea să facă totul singur",
+    "Lasă-i o parte simplă dintr-o sarcină. La îmbrăcat, ține mâneca deschisă și dă-i timp să încerce.",
+    "Eu țin bluza. Tu bagi mânuța?"
+  ],
+  [
+    "2–3 ani",
+    "Refuză să plece din parc",
+    "Trecerea de la joacă la plecare poate fi grea. Anunță ultima tură și oferă două moduri de a pleca.",
+    "Mai cobori o dată pe tobogan, apoi plecăm. Mergem ca ursul sau sărim ca iepurașul?"
+  ],
+  [
+    "4–5 ani",
+    "Se teme de întuneric",
+    "Întreabă ce îl sperie și explorați împreună camera la lumină. Alegeți un ritual scurt de seară.",
+    "Văd că umbra te sperie. Aprindem lumina să vedem de unde vine?"
+  ],
+  [
+    "6–8 ani",
+    "Renunță când greșește",
+    "Împarte activitatea în pași mici. Arată-i ce a reușit deja și lasă-l să aleagă unde are nevoie de ajutor.",
+    "Ai găsit piesele de pe margine. Căutăm împreună un colț?"
+  ],
+  [
+    "9–11 ani",
+    "Se simte exclus din grup",
+    "Ascultă ce s-a întâmplat înainte să propui soluții. Dacă situația se repetă la școală, discutați și cu cadrul didactic.",
+    "Cum a fost pentru tine în pauză? Vrei să te ascult sau să căutăm împreună o idee pentru mâine?"
+  ],
+  [
+    "12–14 ani",
+    "Răspunde doar cu «bine»",
+    "O conversație în timp ce faceți ceva împreună poate fi mai ușoară. Lasă-i loc să aleagă momentul.",
+    "Ies la o plimbare. Vii și tu? Putem și doar să mergem."
+  ],
+  [
+    "15–18 ani",
+    "Contestă ora de întoarcere",
+    "Ascultă propunerea adolescentului. Stabiliți împreună ora, transportul și cum vă anunțați dacă se schimbă planul.",
+    "Cum te gândești să ajungi acasă? Hai să stabilim ce facem dacă pierzi autobuzul."
+  ]
+].map(([age,question,tip,example])=>(
+ <details key={age} style={{background:"white",borderRadius:12,padding:"12px 14px",fontSize:15,lineHeight:1.5}}>
+ <summary style={{cursor:"pointer",fontWeight:700}}><span style={{color:"#6342a2",fontSize:13}}>{age}</span><br/>{question}</summary>
+ <p style={{margin:"10px 0"}}>{tip}</p>
+ <blockquote style={{margin:0,borderLeft:"3px solid #aa91df",paddingLeft:10,color:"#49358c"}}>„{example}”</blockquote>
+ </details>))}
+ </div>
+ <p style={{fontSize:13,margin:"14px 0 0"}}>Dacă observi că a pierdut o abilitate pe care o avea sau te îngrijorează o schimbare, discută cu pediatrul. <a style={{textDecoration:"underline"}} href="https://www.cdc.gov/act-early/milestones/index.html">Repere CDC până la 5 ani (în engleză)</a></p>
+ </div>
+ </section>
  <section aria-label="Acces rapid KidsCity" style={{maxWidth:1120,margin:"0 auto",padding:"8px 14px 16px",color:"#253047"}}>
  <Link href="/evenimente-speciale" style={{display:"block",marginTop:12,padding:14,borderRadius:16,background:"#fff1e4",border:"1px solid #f1dfcf",color:"#253047",textDecoration:"none"}}><strong>🎄 Magia Crăciunului</strong><p style={{margin:"5px 0 0",fontSize:14}}>Descoperă evenimentele de sezon →</p></Link>
  </section>
