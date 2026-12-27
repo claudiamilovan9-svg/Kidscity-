@@ -2,16 +2,16 @@ import Link from "next/link";
 export const metadata={title:"Creșe și grădinițe în Timișoara și împrejurimi | KidsCity",description:"Caută după localitate, program sau adresă. Contacte și înscrieri pentru anul școlar 2026–2027."};
 const isj="https://www.isj.tm.edu.ro/public/data_files/media/gradinita2026/202605111301-Informat%CC%A6ii%20i%CC%82nscriere%20educat%CC%A6ie%20timpurie%20pe%20unita%CC%86t%CC%A6i%20de%20i%CC%82nva%CC%86t%CC%A6a%CC%86ma%CC%82nt%20pentru%20anul%20s%CC%A6colar%202026%20-%202027.pdf";
 const city="https://assets.primariatm.ro/f238a5f5-6b0b-4def-bb40-8738bda29f7e";
-const raw:[string,string,string,string,string,number,string,number,string][]=[
+const raw:[string,string,string,string,string,number,string,number,string,number?][]=[
 ["nr. 10","Timișoara","Prelungit","0256493031","",7,"str. Maniu Iuliu, nr.42",1,"Stat"],
-["nr. 28","Timișoara","Prelungit","","",0,"str. Retezat, nr.1",2,"Stat"],
+["nr. 28","Timișoara","Prelungit","0256463742","",0,"str. Retezat, nr.1",2,"Stat",29],
 ["nr. 10","Timișoara","","","",0,"str. Retezat, nr.1",2,"Stat"],
 ["nr. 44","Timișoara","Prelungit","0256201247","",8,"str. Vulcan Iosif, nr. 1",2,"Stat"],
 ["nr. 13","Timișoara","Prelungit","0256220093","",7,"str. Aeroportului nr. 1",3,"Stat"],
-["nr. 5","Timișoara","Normal","","",0,"str. Vlaicu Aurel, nr.5",3,"Stat"],
-["nr. 5","Timișoara","Prelungit","","",0,"str. Rudolf Walter nr. 1",3,"Stat"],
+["nr. 5","Timișoara","Normal","0256224450","",0,"str. Vlaicu Aurel, nr.5",3,"Stat",30],
+["nr. 5","Timișoara","Prelungit","0256219631","",0,"str. Rudolf Walter nr. 1",3,"Stat",30],
 ["nr. 8","Timișoara","Prelungit","0256222444","",8,"Martir Radu Constantin, nr.23",3,"Stat"],
-["nr. 2","Timișoara","Prelungit","","",0,"str. Herculane, nr.9",4,"Stat"],
+["nr. 2","Timișoara","Prelungit","0256290828","",0,"str. Herculane, nr.9",4,"Stat",30],
 ["nr. 29","Timișoara","Prelungit","0256217172","",7,"str. Mureș, nr.6",4,"Stat"],
 ["nr. 1","Timișoara","","0256217172","",1,"str. Mureș, nr.6",4,"Stat"],
 ["nr. 3","Timișoara","Prelungit","0256452948","",8,"str. Leonard Nicolae, nr.13",5,"Stat"],
@@ -36,8 +36,8 @@ const raw:[string,string,string,string,string,number,string,number,string][]=[
 ["nr. 5","Timișoara","","","",0,"str. G.Musicescu, nr.9",6,"Stat"],
 ["nr. 25","Timișoara","Prelungit","0256447709","",7,"str. Suceava, nr.13A",6,"Stat"],
 ["nr. 7","Timișoara","","","",0,"str. Suceava, nr.13A",6,"Stat"],
-["nr. 24","Timișoara","Prelungit","","",0,"str. Măslinului, nr.7/9",6,"Stat"],
-["nr. 4","Timișoara","Prelungit","","",0,"str.C. A. Rosetti, nr.6",6,"Stat"],
+["nr. 24","Timișoara","Prelungit","0256471829","",0,"str. Măslinului, nr.7/9",6,"Stat",26],
+["nr. 4","Timișoara","Prelungit","0256472443","",0,"str.C. A. Rosetti, nr.6",6,"Stat",26],
 ["nr. 26","Timișoara","Prelungit","0256226307","",7,"str. Teiului, nr.3",6,"Stat"],
 ["nr. 32","Timișoara","Prelungit","0256464406","",8,"str. C-tin Brăiloiu, nr.2",7,"Stat"],
 ["nr. 8","Timișoara","","","",0,"str. C-tin Brăiloiu, nr.2",7,"Stat"],
@@ -54,44 +54,48 @@ const raw:[string,string,string,string,string,number,string,number,string][]=[
 ["nr. 16","Timișoara","Normal","","",0,"str. Renașterii, nr.4",7,"Stat"],
 ["nr. 16","Timișoara","Prelungit","0256433495","",7,"str. Abrud, nr.19",7,"Stat"],
 ["nr. 45","Timișoara","Prelungit","0256490687","",8,"str. Cornelia Sălceanu, nr.17",7,"Stat"],
-["Smart Start UVT","Timișoara","Prelungit","","",0,"Piața Sfântul Petru nr. 5",8,""],
+["Smart Start UVT","Timișoara","Prelungit","0256592111","",0,"Piața Sfântul Petru nr. 5",8,"Stat",32],
 ["Notre Dame","Timișoara","Prelungit","0728273389","",6,"B-dul Regele Carol I, nr.13",8,"Privat"],
-["Ladybird","Timișoara","Normal și prelungit","","",0,"str. Martir Carpin Dan, nr.19",8,"Privat"],
+["Ladybird","Timișoara","Normal și prelungit","0256294958","",0,"str. Martir Carpin Dan, nr.19",8,"Privat",24],
 ["Lui Goghiță","Timișoara","Prelungit","0356100475","",6,"str. Aida, nr.16",8,"Privat"],
-["Cordiana","Timișoara","Prelungit","","",0,"str. Glad, nr.27",8,"Privat"],
-["Troița","Timișoara","Prelungit","","",0,"Borza Alexandru, academician, nr.8",9,"Privat"],
+["Cordiana","Timișoara","Prelungit","0256456527","",0,"str. Glad, nr.27",8,"Privat",24],
+["Troița","Timișoara","Prelungit","0723192729","",0,"Borza Alexandru, academician, nr.8",9,"Privat",27],
 ["Children Care Center","Timișoara","Prelungit","0751092192","",6,"str. Aurora, nr.6",9,"Privat"],
 ["Infants","Timișoara","Prelungit","0749070739","",6,"str. Basarabia, nr.4",9,"Privat"],
 ["Kipina","Timișoara","Prelungit","0770224435","",7,"Calea Torontalului nr.87b",10,"Privat"],
-["Universul Copiilor","Timișoara","Prelungit","","",0,"Str. Gavril Muzicescu nr. 123",10,"Privat"],
+["Universul Copiilor","Timișoara","Prelungit","0721351637","",0,"Str. Gavril Muzicescu nr. 123",10,"Privat",27],
 ["Baby Care","Timișoara","Prelungit","0725922410","",6,"str.Tapia nr.14",10,"Privat"],
-["Academia Metanoia","Timișoara","Prelungit","","",0,"Calea Torontalului nr. 40",10,"Privat"],
+["Academia Metanoia","Timișoara","Prelungit","0726885233","",0,"Calea Torontalului nr. 40",10,"Privat",24],
 ["Happy Stars Place","Timișoara","Prelungit","","",0,"Calea Buziașului, nr. 11 A",10,"Privat"],
-["","Chișoda","","0370500100","",1,"",0,""],
-["De Copii","Moșnița Nouă","","","cresamosnitanoua@gmail.com",1,"",0,""],
-["nr. 2","Giroc","","0370500100","",1,"",0,""],
-["","Albina","Normal","0256393538","",1,"",0,""],
-["Amos Children Care","Dumbrăvița","Normal și prelungit","0751515567","",5,"",0,""],
-["","Chișoda","Prelungit","0370500100","",6,"",0,""],
-["","Dumbrăvița","Prelungit","0356179305","",6,"",0,""],
-["","Ghiroda","Prelungit","0783106802","",6,"",0,""],
-["","Giarmata","Prelungit","0256369110","",7,"",0,""],
-["","Giarmata-Vii","Prelungit","0783106802","",7,"",0,""],
-["","Giroc","Prelungit","0370500100","",7,"",0,""],
-["","Moșnița Nouă","Prelungit","0256393538","",7,"",0,""],
-["","Moșnița Veche","Prelungit","0256393538","",7,"",0,""],
-["","Săcălaz","Prelungit","0256367111","",8,"",0,""],
-["","Sânandrei","Prelungit","","scoalasinandrei@gmail.com",8,"",0,""],
-["","Urseni","Prelungit","0256393538","",9,"",0,""]
+["","Chișoda","","0370500100","",1,"NICOLAE FIRU 58",0,"Stat",10],
+["De Copii","Moșnița Nouă","","0746459419","cresamosnitanoua@gmail.com",1,"STR. ȘCOLII 26",0,"Stat",15],
+["nr. 2","Giroc","","0370500100","",1,"Trandafirilor 57",0,"Stat",10],
+["","Albina","Normal","0256393538","",1,"Str. SEBEȘ 23",0,"Stat",15],
+["Amos Children Care","Dumbrăvița","Normal și prelungit","0751515567","",5,"Str. Mihai Rusu 3",0,"Privat",7],
+["","Chișoda","Prelungit","0370500100","",6,"NICOLAE FIRU 58",0,"Stat",10],
+["","Dumbrăvița","Prelungit","0356179305","",6,"Kos Károly 28",0,"Stat",7],
+["","Ghiroda","Prelungit","0783106802","",6,"VICTORIA 52",0,"Stat",9],
+["","Giarmata","Prelungit","0256369110","",7,"GARII nr.15, bl.6, LACULUI nr. 1",0,"Stat",10],
+["","Giarmata-Vii","Prelungit","0783106802","",7,"Înfrățirea 82",0,"Stat",9],
+["","Giroc","Prelungit","0370500100","",7,"Trandafirilor 59",0,"Stat",10],
+["","Moșnița Nouă","Prelungit","0256393538","",7,"Str. ȘCOLII nr. 26, Str. SF. ANA nr. 1A",0,"Stat",15],
+["","Moșnița Veche","Prelungit","0256393538","",7,"STR. BISERICII NR. 47, STR. IOAN ILIOVICI NR. 8A",0,"Stat",16],
+["","Săcălaz","Prelungit","0256367111","",8,"Principala 294",0,"Stat",20],
+["","Sânandrei","Prelungit","0256383506","scoalasinandrei@gmail.com",8,"Primaverii 101",0,"Stat",20],
+["","Urseni","Prelungit","0256393538","",9,"STR. BISERICII 27",0,"Stat",16],
+["Bergman Nature Kindergarden","Dumbrăvița","De confirmat","0744290256","",0,"NICOLAE BĂLCESCU 79",0,"Privat",7],
+["Bambi","Dumbrăvița","Prelungit","0721021390","",0,"EUGEN BARBU 7",0,"Privat",7],
+["Inima Culorilor","Dumbrăvița","Prelungit","0742908895","",0,"Arinului 68",0,"Privat",7],
+["Smart Bees Montessori","Dumbrăvița","De confirmat","0721744111","",0,"MORICZ ZSIGMOND 19",0,"Privat",7]
 ];
 const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,-]/g," ").replace(/\s+/g," ").trim();
-const units=raw.map(([name,town,program,tel,email,page,address,municipal,sector])=>({
+const units=raw.map(([name,town,program,tel,email,page,address,municipal,sector,network])=>({
  title:[program?"Grădinița":"Creșa",name==="De Copii"?"de copii":name].join(" ").trim(),
- town,program,tel,email,page,address,municipal,sector
+ town,program,tel,email,page,address,municipal,sector,network
 })).sort((a,b)=>a.town.localeCompare(b.town,"ro")||a.title.localeCompare(b.title,"ro",{numeric:true}));
 const towns=Array.from(new Set(units.map(u=>u.town)));
 const filters=[
- ["loc","Localitate",towns],["tip","Tip",["Creșă","Grădiniță"]],["program","Program la grădiniță",["Normal","Prelungit"]],["sector","Organizare",["Stat","Privat","Neprecizat"]]
+ ["loc","Localitate",towns],["tip","Tip",["Creșă","Grădiniță"]],["program","Program la grădiniță",["Normal","Prelungit"]],["sector","Organizare",["Stat","Privat"]]
 ] as const;
 export default async function Directory({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const params=await searchParams;
@@ -128,7 +132,7 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
  <label style={{gridColumn:"1/-1"}}>Nume, număr sau stradă<input type="search" name="q" defaultValue={q} placeholder="Ex. Ladybird, 25, Suceava" maxLength={90}/></label>
  {filters.map(([k,label,opts])=><label key={k}>{label}<select name={k} defaultValue={read(k)}><option value="">Toate</option>{opts.map(o=><option key={o}>{o}</option>)}</select></label>)}
  <button type="submit">Caută</button><Link href="/scoala/crese-gradinite">Șterge filtrele</Link></form>
- <p>Programul este cel din denumirea oficială. „Neprecizat” înseamnă că nu am confirmat dacă unitatea este de stat sau privată. Unele unități au secretariat comun.</p>
+ <p>Programul este cel din denumirea oficială. Verifică orarul și tarifele înainte de înscriere. Unele unități au secretariat comun.</p>
  <h2 id="lista" style={{scrollMarginTop:185}}>{list.length===1?"O unitate":list.length+" unități"}</h2>
  {!list.length&&<p>Încearcă altă localitate sau elimină filtrul de program dacă alegi o creșă. <Link href="/scoala/crese-gradinite">Vezi lista completă</Link></p>}
  <section aria-label="Rezultate">{list.map(u=><article key={[u.town,u.title,u.program].join("-")}>
@@ -136,10 +140,13 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
  <h3>{u.title}{!u.title.includes("nr.")&&u.title.split(" ").length===1?" "+u.town:""}</h3>
  {u.program&&<p>Program {u.program.toLowerCase()}</p>}
  {u.address&&<p>{u.address}</p>}
- {u.title.includes("Ladybird")&&<p>2026–2027 · Program scurt 2.200 lei/lună, prelungit 2.600 lei/lună. Înscriere pentru copii noi 500 lei. <a href="https://www.gradinita-ladybird.ro/program-si-tarife">Tarife și condiții ↗</a></p>}
+ {u.title.includes("Ladybird")&&<p>2026–2027 · 08:00–12:30 · 2.200 lei/lună fără prânz. 08:00–18:00 · 2.600 lei/lună, prânzul se achită separat. Înscriere pentru copii noi 500 lei. <a href="https://www.gradinita-ladybird.ro/program-si-tarife">Tarife și condiții ↗</a></p>}
+ {u.title.includes("Kipina")&&<p>08:00–18:00 · Activități în engleză cu sprijin în română. <a href="https://kipinakids.ro/">Program și înscrieri ↗</a></p>}
+ {u.title.includes("Baby Care")&&<p>Începe la 07:30, cu plecare la 13:00, 16:00, 17:00 sau 18:00. Programul până la 13:00 include mic dejun, fructe și prânz. <a href="https://gradinitababycare.ro/program-si-tarife/">Program și mese ↗</a></p>}
+ {u.title.includes("Children Care Center")&&<p><a href="https://children-care.ro/tarife/">Verifică înscrierile și lista de așteptare ↗</a> Confirmă prețul actual. Tarifele afișate sunt pentru 2025–2026.</p>}
  {u.tel&&<a href={"tel:"+u.tel}>Sună {u.tel}</a>}{u.email&&<a href={"mailto:"+u.email}>Trimite e-mail</a>}
  {u.address&&<a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(u.address+", "+u.town+", România")}>Hartă ↗</a>}
- <div>{!!u.page&&<a href={isj+"#page="+u.page}>ISJ Timiș (PDF)</a>}{!!u.municipal&&<a href={city+"#page="+u.municipal}>Rețeaua școlară (PDF)</a>}</div>
+ <div>{!!u.network&&<a href={"https://www.isj.tm.edu.ro/public/data_files/media/2026/202603251518-Retea%20scolara%20pentru%20site%202026-2027.pdf#page="+u.network}>Rețeaua ISJ (PDF)</a>}{!!u.page&&<a href={isj+"#page="+u.page}>ISJ Timiș (PDF)</a>}{!!u.municipal&&<a href={city+"#page="+u.municipal}>Rețeaua școlară (PDF)</a>}</div>
  </article>)}</section>
  <p>Selecție din documentele pentru 2026–2027, consultate la 27 decembrie 2026. Confirmă sediul, orarul, tarifele și locurile direct la unitate.</p>
  </main>
