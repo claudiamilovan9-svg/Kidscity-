@@ -1,3 +1,4 @@
+import { getCatalogProviders } from "@/lib/provider-catalog";
 import Link from "next/link";
 import { bucharestDayKey } from "@/lib/catalog-search";
 
@@ -17,6 +18,10 @@ export default async function Deals({searchParams}:{searchParams:Promise<{tip?:s
  const chosen=filters.find(([id])=>id===tip)?.[0]??"toate";
  const active=offers.filter(o=>(!o.start||today>=o.start)&&(!o.end||today<=o.end));
  const list=active.filter(o=>chosen==="gratuit" ? Boolean(o.freeEntry) : chosen==="toate"||o.tags.includes(chosen));
+ const providers = chosen==="gratuit" ? await getCatalogProviders().catch(()=>null) : [];
+ const freeGroups = (providers ?? []).map(provider=>({
+   ...provider, activities:provider.activities.filter(a=>/^(gratuit[ăe]?|intrare liberă|acces liber|0\s*lei)(?:\s|$)/i.test(a.price_label?.trim() ?? ""))
+ })).filter(p=>p.activities.length>0);
  return <main className="kc-deals">
  <style>{`
  .kc-deals{max-width:1120px;margin:auto;padding:18px 14px 120px;color:#253047;line-height:1.5}
@@ -38,8 +43,28 @@ export default async function Deals({searchParams}:{searchParams:Promise<{tip?:s
  <h1>Oferte și reduceri pentru familii</h1>
  <p>Timișoara · Alege o categorie și vezi cât plătiți împreună.</p>
  <nav aria-label="Filtrează ofertele">{filters.map(([id,label])=><Link key={id} href={id==="toate"?"/oferte":"/oferte?tip="+id} aria-current={chosen===id?"page":undefined} scroll={false} prefetch={false}>{label}</Link>)}</nav>
- {chosen==="gratuit"&&<p role="status"><strong>Intrări gratuite pentru copii</strong> · <Link href="/gratuit">Vezi și activitățile gratuite →</Link></p>}
- {!list.length&&<p>Nu avem încă oferte verificate în această categorie. <Link href="/oferte">Vezi toate ofertele →</Link></p>}
+ {chosen==="gratuit"&&<>
+ <h2>Cursuri, activități și locuri gratuite</h2>
+ <p>Verifică locurile disponibile și condițiile de înscriere la organizator.</p>
+ <p><Link href="/gratuit">Caută după vârstă sau localitate</Link> · <Link href="/gratuit#calendar-evenimente">Evenimente gratuite →</Link></p>
+ {!providers && <p role="alert">Catalogul nu s-a încărcat. <Link href="/gratuit">Deschide activitățile gratuite</Link></p>}
+ {[false,true].map(conditional=>{
+   const groups=freeGroups.map(p=>({...p,activities:p.activities.filter(a=>conditional!==/^(gratuit[ăe]?|intrare liberă|acces liber|0\s*lei)$/i.test(a.price_label?.trim() ?? ""))}))
+     .filter(p=>p.activities.length).sort((a,b)=>b.activities.length-a.activities.length);
+   if(!groups.length)return null;
+   const label=conditional?"Gratuități cu condiții":"Activități gratuite";
+   return <div key={label} style={{marginBottom:22}}>
+     {conditional&&<h2>{label}</h2>}
+     <section aria-label={label}>{groups.map(p=><article key={p.slug} style={{background:conditional?"#fff0d5":"#e4f7ef"}}>
+       <h3 style={{marginTop:0}}>{p.name}</h3>
+       <ul style={{paddingLeft:20}}>{p.activities.map(a=><li key={a.slug}>{a.activity_title}{conditional&&<strong> · {a.price_label}</strong>}</li>)}</ul>
+       <Link href={"/furnizori/"+p.slug}>Detalii și contact →</Link>
+     </article>)}</section>
+   </div>;
+ })}
+ <h2>Intrări gratuite pentru copii</h2>
+ </>}
+ {!list.length&& !freeGroups.length&&<p>Nu avem încă oferte verificate în această categorie. <Link href="/oferte">Vezi toate ofertele →</Link></p>}
  <section aria-label="Oferte disponibile">{list.map(o=><article key={o.name} style={{background:o.color}}>
  <h2>{o.icon} {o.name}</h2>
  {chosen==="gratuit" && o.freeEntry ? <><strong style={{color:"#49358c",fontSize:18}}>{o.freeEntry.title}</strong><p>{o.freeEntry.conditions}</p></> : <>
