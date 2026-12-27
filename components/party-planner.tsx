@@ -43,6 +43,12 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  const age=Number(plan.age);
  const ideas=ageThemes[age<=3?0:age<=6?1:age<=9?2:age<=12?3:4];
  const filtered=providers.filter(p=>(!location||p.locality===location)&&(!filterAge||!age||((p.minAge===null||p.minAge<=age*12+11)&&(p.maxAge===null||p.maxAge>=age*12))));
+ useEffect(()=>{
+   const id=window.location.hash.slice(1);
+   if(id!=="buget" && id!=="invitatie")return;
+   const frame=window.requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start"}));
+   return ()=>window.cancelAnimationFrame(frame);
+ },[]);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[dirty]);
  async function save(){
    if(!userId||busy)return;setBusy(true);setNotice("");
