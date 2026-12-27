@@ -9,12 +9,12 @@ const actions=[
   ["🍎","Bucătăria KidsCity","/bucataria-kids","#fff0d5"],
   ["🎂","Aniversări","/aniversari","#ffe8df"],
   ["🎨","Activități acasă","/activitati-acasa","#e0f3e9"],
-  ["🌈","Ghidul familiei","/ghid-familie","#ebe5ff"],
   ["🎁","Activități gratuite","/gratuit","#e0f3e9"],
+  ["🏷️","Oferte și reduceri","/oferte","#fce5f0"],
   ["☀️","Evenimente azi","/evenimente?period=today","#fff0d5"],
   ["📍","În apropiere","/harta","#e1edff"],
   ["🎬","Cinema","/cinema-pentru-copii","#eee6ff"],
-  ["🏷️","Oferte și reduceri","/oferte","#fce5f0"],
+  ["🌈","Ghidul familiei","/ghid-familie","#ebe5ff"],
   ["🌳","Weekend în familie","/weekend","#dff2ed"],
   ["❤️","Favoritele mele","/favorite","#fce5f0"]
 ];
