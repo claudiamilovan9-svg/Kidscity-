@@ -5,16 +5,16 @@ import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 const hourInRomania=(d:Date)=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Bucharest",hour:"2-digit",hourCycle:"h23"}).format(d));
 const actions=[
-  ["🎁","Gratuități","/oferte?tip=gratuit","#e0f3e9"],
-  ["🩺","Medici și sănătate","/sanatate","#e0f3e9"],
+  ["🎁","Activități gratuite","/oferte?tip=gratuit","#e0f3e9"],
+  ["🌈","Ghidul familiei","/ghid-familie","#ebe5ff"],
   ["🍎","Bucătăria KidsCity","/bucataria-kids","#fff0d5"],
   ["🎂","Aniversări","/aniversari","#ffe8df"],
   ["🎨","Activități acasă","/activitati-acasa","#e0f3e9"],
-  ["🏷️","Oferte și reduceri","/oferte","#fce5f0"],
+  ["🩺","Medici și sănătate","/sanatate","#e0f3e9"],
   ["☀️","Evenimente azi","/evenimente?period=today","#fff0d5"],
   ["📍","În apropiere","/harta","#e1edff"],
   ["🎬","Cinema","/cinema-pentru-copii","#eee6ff"],
-  ["🌈","Ghidul familiei","/ghid-familie","#ebe5ff"],
+  ["🏷️","Oferte și reduceri","/oferte","#fce5f0"],
   ["🌳","Weekend în familie","/weekend","#dff2ed"],
   ["❤️","Favoritele mele","/favorite","#fce5f0"]
 ];
