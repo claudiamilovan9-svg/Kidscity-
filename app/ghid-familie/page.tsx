@@ -132,6 +132,7 @@ export default async function FamilyGuide({searchParams}:{searchParams:Promise<{
  `}</style>
  <h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🌈 Ghidul familiei</h1>
  <div className="fg">
+ <Link href="/scoala/crese-gradinite" className="party-cta" style={{margin:"12px 0"}}><span aria-hidden="true">🧸</span><div><strong>Creșe și grădinițe</strong><small>Caută după localitate și program. Vezi contactele și actele de înscriere.</small></div><b aria-hidden="true">→</b></Link>
  <a href="#idei">Activități, școală și timp liber ↓</a>
  <section id="servicii" style={{scrollMarginTop:185}}>
  <h2 style={{margin:"10px 0"}}>Acte și sprijin pentru părinți</h2>
