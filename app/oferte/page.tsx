@@ -4,11 +4,11 @@ import { bucharestDayKey } from "@/lib/catalog-search";
 export const dynamic = "force-dynamic";
 export const metadata={title:"Oferte și reduceri pentru familii în Timișoara",description:"Compară biletele de familie și descoperă intrări gratuite pentru copii în Timișoara."};
 const filters=[["toate","Toate"],["apa","Aquapark și piscine"],["cinema","Cinema"],["joaca","Locuri de joacă"],["masa","Restaurante"],["cultura","Muzee și spectacole"],["petreceri","Aniversări"],["gratuit","Gratuități"]];
-type Offer={name:string;tags:string[];icon:string;color:string;headline:string;info:string;terms:string;link:string;places:string[];checked:string;start?:string;end?:string};
+type Offer={freeEntry?:{title:string;conditions:string};name:string;tags:string[];icon:string;color:string;headline:string;info:string;terms:string;link:string;places:string[];checked:string;start?:string;end?:string};
 const offers:Offer[]=[
- {name:"Amazonia Aquapark",tags:["apa","gratuit"],icon:"🏊",color:"#dff3ff",headline:"Economisești până la 65 lei",info:"O zi la aquapark pentru doi adulți și 1–3 copii. Tabelul compară pachetul cu biletele individuale la tarif întreg (140 lei/adult și 85 lei/copil).",terms:"Tariful întreg se aplică în weekend, de sărbători, în minivacanțe și în vacanțele școlare din Timiș. Parcarea nu este inclusă în aceste perioade. Copiii sub 4 ani intră gratuit. Verifică tariful de copil înainte de rezervare.",link:"https://www.amazonia.ro/en/tickets/",places:["Amazonia Aquapark, Strada Avram Imbroane 56"],checked:"2026-12-23"},
+ {name:"Amazonia Aquapark",tags:["apa"],freeEntry:{title:"Intrare gratuită pentru copiii sub 4 ani",conditions:"Adulții și copiii de 4 ani sau mai mari plătesc intrarea. Verifică tarifele înainte de rezervare."},icon:"🏊",color:"#dff3ff",headline:"Economisești până la 65 lei",info:"O zi la aquapark pentru doi adulți și 1–3 copii. Tabelul compară pachetul cu biletele individuale la tarif întreg (140 lei/adult și 85 lei/copil).",terms:"Tariful întreg se aplică în weekend, de sărbători, în minivacanțe și în vacanțele școlare din Timiș. Parcarea nu este inclusă în aceste perioade. Copiii sub 4 ani intră gratuit. Verifică tariful de copil înainte de rezervare.",link:"https://www.amazonia.ro/en/tickets/",places:["Amazonia Aquapark, Strada Avram Imbroane 56"],checked:"2026-12-23"},
  {name:"Cinema City",tags:["cinema"],icon:"🎬",color:"#eee6ff",headline:"Adulții plătesc preț de copil",info:"Alege Family 2 pentru un adult și un copil sau Family 3 ori 4 pentru trei sau patru persoane, cu minimum un copil și maximum doi adulți. Prețul depinde de proiecție.",terms:"Zilnic, la animații dublate cu clasificarea AG, în 2D sau 3D. Vârsta copilului este de 0–10 ani. Sunt excluse avanpremierele, 4DX, IMAX și VIP. Ochelarii 3D se plătesc separat.",link:"https://www.cinemacity.ro/static/ro/ro/cinema-terms-and-conditions",places:["Cinema City Iulius Mall","Cinema City Shopping City"],checked:"2026-12-23"},
- {name:"Muzeul Satului Bănățean",tags:["cultura","gratuit"],icon:"🌳",color:"#dcf5e7",headline:"Gratuit pentru elevi și preșcolari",info:"Pentru doi adulți și doi elevi, intrarea la muzeu costă în total 40 lei.",terms:"Biletul obișnuit costă 20 lei pentru adulți și 5 lei pentru studenți sau pensionari. Verifică separat programul și tarifele evenimentelor speciale.",link:"https://muzeulsatuluibanatean.ro/",places:["Muzeul Satului Bănățean"],checked:"2026-12-23"}
+ {name:"Muzeul Satului Bănățean",tags:["cultura"],freeEntry:{title:"Intrare gratuită pentru elevi și preșcolari",conditions:"Adulții plătesc intrarea. Evenimentele speciale pot avea tarife separate."},icon:"🌳",color:"#dcf5e7",headline:"Gratuit pentru elevi și preșcolari",info:"Pentru doi adulți și doi elevi, intrarea la muzeu costă în total 40 lei.",terms:"Biletul obișnuit costă 20 lei pentru adulți și 5 lei pentru studenți sau pensionari. Verifică separat programul și tarifele evenimentelor speciale.",link:"https://muzeulsatuluibanatean.ro/",places:["Muzeul Satului Bănățean"],checked:"2026-12-23"}
 ];
 const date=(key:string)=>new Date(key+"T12:00Z").toLocaleDateString("ro-RO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Bucharest"});
 export default async function Deals({searchParams}:{searchParams:Promise<{tip?:string}>}){
@@ -16,7 +16,7 @@ export default async function Deals({searchParams}:{searchParams:Promise<{tip?:s
  const tip=(await searchParams).tip;
  const chosen=filters.find(([id])=>id===tip)?.[0]??"toate";
  const active=offers.filter(o=>(!o.start||today>=o.start)&&(!o.end||today<=o.end));
- const list=active.filter(o=>chosen==="toate"||o.tags.includes(chosen));
+ const list=active.filter(o=>chosen==="gratuit" ? Boolean(o.freeEntry) : chosen==="toate"||o.tags.includes(chosen));
  return <main className="kc-deals">
  <style>{`
  .kc-deals{max-width:1120px;margin:auto;padding:18px 14px 120px;color:#253047;line-height:1.5}
@@ -38,12 +38,15 @@ export default async function Deals({searchParams}:{searchParams:Promise<{tip?:s
  <h1>Oferte și reduceri pentru familii</h1>
  <p>Timișoara · Alege o categorie și vezi cât plătiți împreună.</p>
  <nav aria-label="Filtrează ofertele">{filters.map(([id,label])=><Link key={id} href={id==="toate"?"/oferte":"/oferte?tip="+id} aria-current={chosen===id?"page":undefined} scroll={false} prefetch={false}>{label}</Link>)}</nav>
+ {chosen==="gratuit"&&<p role="status"><strong>Intrări gratuite pentru copii</strong> · <Link href="/gratuit">Vezi și activitățile gratuite →</Link></p>}
  {!list.length&&<p>Nu avem încă oferte verificate în această categorie. <Link href="/oferte">Vezi toate ofertele →</Link></p>}
  <section aria-label="Oferte disponibile">{list.map(o=><article key={o.name} style={{background:o.color}}>
- <h2>{o.icon} {o.name}</h2><strong style={{color:"#49358c",fontSize:18}}>{o.headline}</strong>
+ <h2>{o.icon} {o.name}</h2>
+ {chosen==="gratuit" && o.freeEntry ? <><strong style={{color:"#49358c",fontSize:18}}>{o.freeEntry.title}</strong><p>{o.freeEntry.conditions}</p></> : <>
+ <strong style={{color:"#49358c",fontSize:18}}>{o.headline}</strong>
  <p>{o.info}</p>
  {o.name==="Amazonia Aquapark"&&<table><thead><tr><th>Copii</th><th>Pachet</th><th>Economie</th></tr></thead><tbody>{[320,390,470].map((price,i)=><tr key={price}><td>{i+1}</td><td>{price} lei</td><td><strong>{280+(i+1)*85-price} lei</strong></td></tr>)}</tbody></table>}
- <p>{o.terms}</p>
+ <p>{o.terms}</p></>}
  <small>{o.end?"Până la "+date(o.end):"Fără termen anunțat"} · Verificat pe {date(o.checked)}</small>
  {Date.parse(today)-Date.parse(o.checked)>=30*86400000&&<p><strong>Tarifele necesită reverificare. Consultă sursa oficială.</strong></p>}
  <footer><a href={o.link} target="_blank" rel="noopener noreferrer">Oferta oficială ↗</a>
