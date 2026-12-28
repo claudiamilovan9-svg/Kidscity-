@@ -34,6 +34,7 @@ const stops = [
   ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 const translations:Record<string,string> = {
+  "Sunt o babă comunistă": "Ja sam baba komunistkinja",
   "Atelier de croșet – Geometrie printre fire": "Radionica heklanja – Geometrija među nitima",
   "Singur acasă (Home Alone) – proiecție de film": "Sam u kući – filmska projekcija",
   "Valsuri imperiale": "Carski valceri",
@@ -314,14 +315,14 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
           <strong>MINA · decembar 2026.</strong>
           {[
-            ["26","Pinokio + Božić + Skrivene priče","11:40","13:20","15:50","18:20","20:00"],
-            ["26","Dinosaurusi i drevni Egipat","14:10"],
-            ["27","Pinokio + Božić + Skrivene priče","10:00","11:40","13:20","15:50","18:20","20:00"],
-            ["27","Dinosaurusi i drevni Egipat","14:10"],
             ["28","Pinokio + Božić + Skrivene priče","11:40","13:20","15:50","18:20","20:00"],
             ["28","Dinosaurusi i drevni Egipat","14:10"],
+            ["28","Rembrant i Da Vinči","12:30","15:00","17:30","19:10"],
+            ["28","Bogovi Olimpa i U srcu okeana","16:40"],
             ["29","Pinokio + Božić + Skrivene priče","11:40","13:20","15:50","18:20","20:00"],
             ["29","Dinosaurusi i drevni Egipat","14:10"],
+            ["29","Rembrant i Da Vinči","12:30","15:00","17:30","19:10"],
+            ["29","Bogovi Olimpa i U srcu okeana","16:40"],
             ["30","Pinokio + Božić + Skrivene priče","11:00","12:40","16:00","18:30"],
             ["30","Dinosaurusi i drevni Egipat","14:20"],
             ["31","Bogovi Olimpa i U srcu okeana","11:50"],
@@ -339,6 +340,7 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
       <article id="mic" style={{background:"#e6f4df"}}><h2>MIC – interaktivni muzej za decu</h2>
         <p>Od 10 meseci do 12 godina. Interaktivne instalacije, senzorne aktivnosti i 3D slagalice; planirajte 60–90 minuta. Za radionice proverite jezik i rezervaciju.</p>
         <h3>Ulaznice za redovnu posetu</h3><ul style={{paddingInlineStart:20}}><li>Odrasli: {priceText(15,quote)}</li><li>Deca od 18 meseci: {priceText(35,quote)}</li><li>Deca ispod 18 meseci: besplatno</li><li>Organizovane grupe (8+): {priceText(20,quote)} po osobi</li></ul>
+        <p>Za dva odrasla i dvoje dece od najmanje 18 meseci redovna poseta košta ukupno {priceText(100,quote)}.</p>
         <p>Za grupe se raspitajte najmanje tri dana unapred. Za praznike proverite aktuelno radno vreme. Informativni preračun prema kursu od {quote.date.split("-").reverse().join(".")}.</p>
         <p lang="ro">📍 Bastionul Maria Theresia, Galeria B2, Str. Hector 2</p><nav><a href={mapFor("Bastionul Maria Theresia, Galeria B2, Str. Hector 2")}>Mapa ↗</a><a href="https://mic-tm.ro/viziteaza/">Program i rezervacije ↗</a><a href="https://mic-tm.ro/faq/">Cene ↗</a></nav>
       </article>
