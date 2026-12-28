@@ -1,9 +1,19 @@
 import type { NextConfig } from "next";
 
+const socialLinks = ["facebook", "instagram", "tiktok"].flatMap(channel =>
+  ["", "/gratuit", "/weekend"].map(path => ({
+    source: "/" + channel + path,
+    destination: path || "/",
+  }))
+);
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    return socialLinks;
+  },
   async headers() {
-    return [{
+    return [...socialLinks.map(({source}) => ({source, headers:[{key:"X-Robots-Tag", value:"noindex, follow"}]})), {
       source: "/:path*",
       headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
