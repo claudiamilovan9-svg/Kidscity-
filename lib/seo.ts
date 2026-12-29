@@ -5,6 +5,7 @@ export const SITE_ORIGIN = "https://www.kidscityapp.ro";
 // Only public, substantive pages; exclude account, authentication, forms and legal pages.
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
+  "/baby",
   "/activitati",
   "/activitati-acasa",
   "/bucataria-kids",
@@ -61,6 +62,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
   "/bucataria-kids/planificator": ["Planificator meniu săptămânal și listă de cumpărături | KidsCity", "Organizează mesele și pachețelul școlar folosind rețetele KidsCity. Creează o listă de ingrediente și bifează cumpărăturile de pe telefon."],
   "/bucataria-kids": ["Bucătăria KidsCity – Rețete pentru copii pe vârste", "Idei de rețete pentru copii: diversificare, mic dejun, prânz, cină, gustări și pachețel școlar, cu ingrediente și pași de preparare."],
   "/activitati-acasa": ["Activități acasă pentru copii – jocuri și idei creative | KidsCity", "40 de activități pentru copii acasă: artă, experimente, mișcare și învățare prin joacă. Filtrează după vârstă, materiale, durată și cost."],
+  "/baby": ["KidsCity Baby | Activități pentru 0–3 ani în Timișoara","Alege vârsta în luni și descoperă activități locale, jocuri acasă și servicii pentru familii."],
   "/activitati": [
     "Activități și cursuri pentru copii în Timișoara | KidsCity",
     "Găsește cursuri de sport, muzică, artă, robotică, limbi străine și activități pentru copii în Timișoara și localitățile din apropiere."
