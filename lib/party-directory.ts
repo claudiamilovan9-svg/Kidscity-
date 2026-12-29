@@ -7,7 +7,7 @@ export const partyDirectory = [
     ["Energy Kids – Iulius Town","Centru de joacă cu încăperi dedicate petrecerilor.","https://energykids.ro/despre-noi/","Timișoara"],
     ["Noso","Pachete pentru petreceri de copii.","https://noso.ro/pachet-petrecere/","Timișoara"],
     ["Joben Kids Party","Spațiu dedicat evenimentelor private pentru copii.","https://jobenkidsparty.ro/"],
-    ["KidsPark Dumbrăvița","Joacă la interior și exterior; petreceri aniversare.","https://www.clubulcopiilor.ro/locatie/kids-park/","Dumbrăvița"],
+    ["KidsPark Dumbrăvița","Kibo · 3 ore. Sub 10 copii · 110 lei/copil. Pentru 10 copii · 1.000 lei, apoi 95 lei/copil în plus. Broșura 2025, confirmă la 0754 404 404.","https://kidsparkgarden.ro/oferte.pdf#page=5","Dumbrăvița"],
     ["Kiddo4Play","Spațiu de joacă și petreceri pentru copii.","https://www.evepla.com/RO/Dumbravita/165850993274510/Kiddo4Play","Dumbrăvița"],
     ["Casa Bunicii Dumbrăvița","Restaurant cu loc de joacă și posibilitate de organizare a petrecerilor pentru copii.","https://www.casa-bunicii.ro/restaurant-loc-de-joaca-dumbravita","Dumbrăvița"],
     ["Inovo Play","Spațiu de joacă interior și exterior, cu petreceri private.","https://inovoplay.ro/","Urseni"]]},

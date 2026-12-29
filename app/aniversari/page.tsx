@@ -29,7 +29,7 @@ export default async function BirthdayPage({searchParams}:{searchParams:Promise<
     .birthday-tools a[aria-current],.birthday-tools button{background:#53349b;color:white}
     .birthday-tools input{flex:1;min-width:0;width:100%;padding:10px;border:1px solid #aaa1c7;border-radius:12px;font-size:16px}
     `}</style>
-    <div className="birthday-tools"><Link href="/aniversari/planificator#buget">💰 Calculează bugetul</Link><Link href="/aniversari/planificator#invitatie">💌 Creează invitația</Link></div>
+    <div className="birthday-tools"><Link href="/aniversari/planificator#buget">💰 Compară pachete și costuri</Link><Link href="/aniversari/planificator#invitatie">💌 Creează invitația</Link></div>
     <h2 id="alegere" style={{scrollMarginTop:190}}>Ce cauți pentru petrecere?</h2>
     <form key={query} className="birthday-tools" action="/aniversari#alegere" method="get" role="search">
       {category&&<input type="hidden" name="cat" value={category}/>}

@@ -1,4 +1,5 @@
 "use client";
+import {partyOffers} from "@/lib/party-offers";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
@@ -27,6 +28,8 @@ export default function PartyPlanner({providers}:{providers:Provider[]}){
 
 function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:string|null;loaded:boolean;providers:Provider[]}){
  const [plan,setPlan]=useState(initial);
+ const [weekend,setWeekend]=useState(true);
+ const [selectedOffer,setSelectedOffer]=useState("");
  const [saved,setSaved]=useState(JSON.stringify(initial));
  const [hasSaved,setHasSaved]=useState(loaded);
  const [busy,setBusy]=useState(false);
@@ -38,7 +41,7 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  const [providerLimit,setProviderLimit]=useState(8);
  const [cardNotice,setCardNotice]=useState("");
  const dirty=JSON.stringify(plan)!==saved;
- const update=<K extends keyof Plan,>(key:K,value:Plan[K])=>{setPlan(p=>({...p,[key]:value}));setNotice("");};
+ const update=<K extends keyof Plan,>(key:K,value:Plan[K])=>{setPlan(p=>({...p,...(key==="place"&&p.kibo&&value!=="KidsPark Dumbrăvița"?{kibo:false,autoPrice:false}:{}),[key]:value}));setNotice("");};
  const t=totals(plan);const done=plan.done.filter(Boolean).length;
  const color=palettes[plan.palette];const card=cardLines(plan);
  const age=Number(plan.age);
@@ -98,14 +101,35 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  <details><summary style={{cursor:"pointer",padding:"12px 0",fontWeight:800}}>✨ Idei de tematici {age?"pentru "+age+(age===1?" an":" ani"):"pe vârste"}</summary>
  {(age?[ideas]:ageThemes).map(group=><div key={group.label} className="party-themes"><strong>{group.label}</strong><div>{group.themes.map(theme=><button type="button" key={theme} aria-pressed={plan.theme===theme} className="party-chip" onClick={()=>update("theme",theme)}>{theme}</button>)}</div></div>)}</details></section>
  <section className="party-panel" id="buget"><h2>💰 Calculator de buget</h2><p>Introdu numărul de participanți. Lista de confirmări se ține separat.</p><div className="party-grid"><label>Buget maxim (lei)<input type="number" min="0" max="1000000" step="0.01" value={plan.limit||""} onChange={e=>update("limit",amount(Number(e.target.value)))}/></label><label>Copii (inclusiv sărbătoritul)<input type="number" min="0" max="500" step="1" value={plan.children||""} onChange={e=>update("children",Math.round(amount(Number(e.target.value),500)))}/></label><label>Adulți estimați<input type="number" min="0" max="500" step="1" value={plan.adults||""} onChange={e=>update("adults",Math.round(amount(Number(e.target.value),500)))}/></label></div>
- <div style={{background:"#fff3df",padding:14,borderRadius:16,marginBottom:14}}>
+ <div style={{background:"#f3efff",borderRadius:16,padding:14,marginBottom:14}}>
+ <h3 style={{marginTop:0}}>Compară pachetele pentru {plan.children||12} copii</h3>
+ {!plan.children&&<p>Exemplu pentru 12 copii. Completează numărul de copii ca să aplici oferta.</p>}
+ {plan.date?<p>Tarife pentru {plan.date.split("-").reverse().join(".")} · <a href="#detalii">Schimbă data</a></p>:<label>Zi orientativă<select value={weekend?"1":"0"} onChange={e=>setWeekend(e.target.value==="1")}><option value="0">Luni – joi</option><option value="1">Vineri – duminică</option></select></label>}
+ <details><summary style={{cursor:"pointer",padding:"12px 0",fontWeight:800}}>Vezi tarifele · KidsPark, Noso, Camelot și Zero Gravity</summary><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,215px),1fr))",gap:10,marginTop:12}} aria-live="polite">
+ {partyOffers(plan.children||12,age,plan.date,weekend).map(o=><article key={o.label} style={{padding:14,background:"white",borderRadius:14}}>
+ <strong>{o.label}</strong>
+ <div style={{fontWeight:800,fontSize:19,color:"#54399d",marginTop:6}}>{o.reason||money(o.cost)}</div>
+ <small>{o.included===10?"Sub 10 copii · 110 lei/copil. 10 copii · 1.000 lei, apoi 95 lei/copil în plus.":o.base?money(o.base)+" pentru până la 15 copii + 50 lei/copil în plus":money(o.extra)+" / copil"}</small>
+ <p>{o.detail}</p>
+ <a href={o.url} target="_blank" rel="noopener noreferrer">Tarif la furnizor ↗</a>
+ {!o.reason&&plan.children>0&&<div style={{marginTop:12}}><button type="button" className="party-secondary" onClick={()=>{
+ if((plan.place||plan.autoPrice||Object.values(plan.rates).some(Boolean))&&!window.confirm("Înlocuiești locația și tarifele pachetului? Tariful per adult se resetează la zero. Celelalte cheltuieli rămân."))return;
+ setPlan(prev=>({...prev,place:o.place,kibo:o.included===10,autoPrice:true,rates:{base:o.base,included:o.included,extra:o.extra,adult:0}}));setNotice("");setSelectedOffer(o.label);document.getElementById("auto-package")?.scrollIntoView({block:"center"});
+ }}>Aplică în buget</button></div>}
+ </article>)}
+ </div>
+ </details><p>Estimări pentru pachetul copiilor, fără consumul adulților și alte opțiuni. Verifică prețul și disponibilitatea înainte de rezervare. Surse consultate pe 29.12.2026.</p>
+ {selectedOffer&&plan.autoPrice&&<strong role="status">Ultima ofertă copiată · {selectedOffer}. Dacă schimbi data, vârsta sau grupul, verifică și reaplică oferta.</strong>}
+ </div>
+ <div id="auto-package" style={{background:"#fff3df",padding:14,borderRadius:16,marginBottom:14}}>
  <label className="party-check"><input type="checkbox" checked={plan.autoPrice} onChange={e=>update("autoPrice",e.target.checked)}/> Calculează automat pachetul locației</label>
  {plan.autoPrice && <>
+ {plan.kibo&&<p>Tarif KidsPark Kibo activ. <button className="party-chip" type="button" onClick={()=>update("kibo",false)}>Treci la tarife personalizate</button></p>}
  <p>Folosește prețurile din oferta primită. Pentru tarif per copil lasă primele două câmpuri la zero. Suma manuală pentru locație revine dacă debifezi opțiunea.</p>
  <div className="party-grid">{rateKeys.map((key,i)=><label key={key}>{["Pachet de bază (lei)","Copii incluși în pachet","Lei / copil suplimentar","Lei / adult"][i]}
- <input type="number" placeholder="0" min={0} max={i===1?500:1000000} step={i===1?1:0.01} value={plan.rates[key]||""} onChange={e=>update("rates",{...plan.rates,[key]:i===1?Math.floor(amount(Number(e.target.value),500)):amount(Number(e.target.value))})}/></label>)}</div>
+ <input type="number" placeholder="0" min={0} max={i===1?500:1000000} readOnly={plan.kibo&&i!==3} step={i===1?1:0.01} value={plan.rates[key]||""} onChange={e=>update("rates",{...plan.rates,[key]:i===1?Math.floor(amount(Number(e.target.value),500)):amount(Number(e.target.value))})}/></label>)}</div>
  <strong aria-live="polite">Pachet estimat · {money(packageCost(plan))}</strong>
- <p>{money(plan.rates.base)} + {Math.max(0,plan.children-plan.rates.included)} copii × {money(plan.rates.extra)} + {plan.adults} adulți × {money(plan.rates.adult)}</p>
+ <p>{plan.kibo&&plan.children<10?plan.children+" copii × 110 lei":money(plan.rates.base)+" + "+Math.max(0,plan.children-plan.rates.included)+" copii × "+money(plan.rates.extra)} + {plan.adults} adulți × {money(plan.rates.adult)}</p>
  <small>Lasă goale categoriile deja incluse în pachet pentru a evita dublarea costurilor.</small>
  </>}
  </div>

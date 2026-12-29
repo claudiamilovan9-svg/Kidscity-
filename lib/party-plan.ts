@@ -11,13 +11,13 @@ export const palettes=[{name:"Curcubeu",bg:"#fff1e0",ink:"#593b8f",accent:"#f29c
 export type Guest={name:string;status:"Aștept"|"Confirmat"|"Nu vine"};
 export const rateKeys=["base","included","extra","adult"] as const;
 export type Rates=Record<typeof rateKeys[number],number>;
-export type Plan={rates:Rates;autoPrice:boolean;services:Record<string,string>;name:string;age:string;date:string;time:string;place:string;theme:string;limit:number;children:number;adults:number;budget:{planned:number;actual:number}[];done:boolean[];guests:Guest[];shopping:{name:string;done:boolean}[];palette:number;message:string;cardMode:"invite"|"greeting";greeting:string;};
+export type Plan={kibo?:boolean;rates:Rates;autoPrice:boolean;services:Record<string,string>;name:string;age:string;date:string;time:string;place:string;theme:string;limit:number;children:number;adults:number;budget:{planned:number;actual:number}[];done:boolean[];guests:Guest[];shopping:{name:string;done:boolean}[];palette:number;message:string;cardMode:"invite"|"greeting";greeting:string;};
 export const initialPlan=():Plan=>({rates:{base:0,included:0,extra:0,adult:0},autoPrice:false,services:{},name:"",age:"",date:"",time:"",place:"",theme:"",limit:0,children:0,adults:0,budget:budgetCategories.map(()=>({planned:0,actual:0})),done:checklist.map(()=>false),guests:[],shopping:[],palette:0,message:"Te așteptăm cu drag să sărbătorim împreună!",cardMode:"invite",greeting:"La mulți ani! Îți dorim o zi plină de zâmbete, bucurie și surprize frumoase!"});
 export function amount(v:unknown,max=1000000){return typeof v==="number"&&Number.isFinite(v)?Math.min(max,Math.max(0,Math.round(v*100)/100)):0;}
 function str(v:unknown,max:number){return typeof v==="string"?v.slice(0,max):"";}
 export function restorePlan(input:unknown):Plan{
  const p=(input&&typeof input==="object"?input:{}) as Partial<Plan>;const d=initialPlan();
- return {...d,
+ return {...d,kibo:p.kibo===true,
  rates:{base:amount(p.rates?.base),included:Math.floor(amount(p.rates?.included,500)),extra:amount(p.rates?.extra),adult:amount(p.rates?.adult)},
  autoPrice:p.autoPrice===true && !!p.rates,
  services:Object.fromEntries(["torturi","animatori","decoruri","fotografi"].filter(k=>!!str(p.services?.[k],120)).map(k=>[k,str(p.services?.[k],120)])),
@@ -25,5 +25,5 @@ export function restorePlan(input:unknown):Plan{
 }
 export function displayDate(date:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return "";const d=new Date(date+"T12:00:00");return Number.isNaN(d.getTime())?"":d.toLocaleDateString("ro-RO",{day:"numeric",month:"long",year:"numeric"});}
 export function cardLines(p:Plan){return p.cardMode==="greeting"?{title:p.name?"La mulți ani, "+p.name+"!":"La mulți ani!",subtitle:"O zi specială pentru tine",lines:[p.greeting]}:{title:p.name?"Sărbătorim: "+p.name:"Ești invitat la petrecere!",subtitle:[p.age?p.age+(p.age==="1"?" an":" ani"):"",p.theme].filter(Boolean).join(" · ")||"Hai să sărbătorim!",lines:[displayDate(p.date),p.time?"Ora "+p.time:"",p.place,p.message].filter(Boolean)};}
-export function packageCost(p:Plan){const r=p.rates;return Math.round((r.base+Math.max(0,p.children-r.included)*r.extra+p.adults*r.adult)*100)/100;}
+export function packageCost(p:Plan){const r=p.rates;return Math.round(((p.kibo&&p.children<10?p.children*110:r.base+Math.max(0,p.children-r.included)*r.extra)+p.adults*r.adult)*100)/100;}
 export function totals(p:Plan){const planned=Math.round(p.budget.reduce((s,b,i)=>s+(i===0&&p.autoPrice?packageCost(p):b.planned),0)*100)/100,actual=p.budget.reduce((s,b)=>s+b.actual,0),guests=p.children+p.adults;return {planned,actual,guests,remaining:Math.round((p.limit-planned)*100)/100,perGuest:guests?planned/guests:0};}
