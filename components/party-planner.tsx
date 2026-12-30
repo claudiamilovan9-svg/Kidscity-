@@ -147,7 +147,7 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  <div style={{background:"#f3efff",borderRadius:16,padding:14,marginBottom:14}}>
  <h3 style={{marginTop:0}}>Compară pachetele pentru {plan.children||12} copii</h3>
  {!plan.children&&<p>Exemplu pentru 12 copii. Completează numărul de copii ca să aplici oferta.</p>}
- {plan.date?<p>Tarife pentru {plan.date.split("-").reverse().join(".")} · <a href="#detalii">Schimbă data</a></p>:<label>Zi orientativă<select value={weekend?"1":"0"} onChange={e=>setWeekend(e.target.value==="1")}><option value="0">Luni – joi</option><option value="1">Vineri – duminică</option></select></label>}
+ {plan.date?<p>Tarife pentru {plan.date.split("-").reverse().join(".")} · <a href="#detalii">Schimbă data</a></p>:<label>Zi orientativă<select value={weekend?"1":"0"} onChange={e=>update("weekday",e.target.value==="0")}><option value="0">Luni – joi</option><option value="1">Vineri – duminică</option></select></label>}
  <details><summary style={{cursor:"pointer",padding:"12px 0",fontWeight:800}}>Vezi tarifele · Animus Arena, KidsPark, Noso, Camelot și Zero Gravity</summary><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,215px),1fr))",gap:10,marginTop:12}} aria-live="polite">
  {partyOffers(plan.children||12,age,plan.date,weekend,plan.adults).map(o=><article key={o.label} style={{padding:14,background:"white",borderRadius:14}}>
  <strong>{o.label}</strong>
