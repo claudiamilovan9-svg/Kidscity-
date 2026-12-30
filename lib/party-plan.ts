@@ -11,13 +11,13 @@ export const palettes=[{name:"Curcubeu",bg:"#fff1e0",ink:"#593b8f",accent:"#f29c
 export type Guest={name:string;status:"Aștept"|"Confirmat"|"Nu vine"};
 export const rateKeys=["base","included","extra","adult"] as const;
 export type Rates=Record<typeof rateKeys[number],number>;
-export type Plan={kibo?:boolean;rates:Rates;autoPrice:boolean;services:Record<string,string>;name:string;age:string;date:string;time:string;place:string;theme:string;limit:number;children:number;adults:number;budget:{planned:number;actual:number}[];done:boolean[];guests:Guest[];shopping:{name:string;done:boolean}[];palette:number;message:string;cardMode:"invite"|"greeting";greeting:string;};
+export type Plan={offer?:string;weekday?:boolean;kibo?:boolean;rates:Rates;autoPrice:boolean;services:Record<string,string>;name:string;age:string;date:string;time:string;place:string;theme:string;limit:number;children:number;adults:number;budget:{planned:number;actual:number}[];done:boolean[];guests:Guest[];shopping:{name:string;done:boolean}[];palette:number;message:string;cardMode:"invite"|"greeting";greeting:string;};
 export const initialPlan=():Plan=>({rates:{base:0,included:0,extra:0,adult:0},autoPrice:false,services:{},name:"",age:"",date:"",time:"",place:"",theme:"",limit:0,children:0,adults:0,budget:budgetCategories.map(()=>({planned:0,actual:0})),done:checklist.map(()=>false),guests:[],shopping:[],palette:0,message:"Te așteptăm cu drag să sărbătorim împreună!",cardMode:"invite",greeting:"La mulți ani! Îți dorim o zi plină de zâmbete, bucurie și surprize frumoase!"});
 export function amount(v:unknown,max=1000000){return typeof v==="number"&&Number.isFinite(v)?Math.min(max,Math.max(0,Math.round(v*100)/100)):0;}
 function str(v:unknown,max:number){return typeof v==="string"?v.slice(0,max):"";}
 export function restorePlan(input:unknown):Plan{
  const p=(input&&typeof input==="object"?input:{}) as Partial<Plan>;const d=initialPlan();
- return {...d,kibo:p.kibo===true,
+ return {...d,offer:str(p.offer,100),weekday:p.weekday===true,kibo:p.kibo===true,
  rates:{base:amount(p.rates?.base),included:Math.floor(amount(p.rates?.included,500)),extra:amount(p.rates?.extra),adult:amount(p.rates?.adult)},
  autoPrice:p.autoPrice===true && !!p.rates,
  services:Object.fromEntries(["torturi","animatori","decoruri","fotografi"].filter(k=>!!str(p.services?.[k],120)).map(k=>[k,str(p.services?.[k],120)])),
