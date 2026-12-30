@@ -46,6 +46,7 @@ const translations:Record<string,string> = {
   "Crăciun vs Picasso – atelier de colaj și desen cu Andrei Dinică": "Božić i Pikaso – radionica kolaža i crtanja (Andrei Dinică)",
   "Liliacul – operetă": "Slepi miš – opereta",
   "Plimbare de Anul Nou – bradul iluminat": "Novogodišnja šetnja do osvetljene jelke",
+  "Frozen 2 – proiecție de film de Crăciun": "Zaleđeno kraljevstvo 2 – praznična projekcija",
   "Frozen – proiecție de film de Crăciun": "Zaleđeno kraljevstvo – božićna filmska projekcija",
   "Cinema City Iulius – program special de Anul Nou": "Cinema City Iulius – poseban novogodišnji program",
   "Enigmele și misterele Iosefinului multicultural": "Zagonetke i tajne multikulturnog naselja Iosefin",
