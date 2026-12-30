@@ -320,10 +320,6 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
           <strong>MINA · decembar 2026.</strong>
           {[
-            ["29","Pinokio + Božić + Skrivene priče","11:40","13:20","15:50","18:20","20:00"],
-            ["29","Dinosaurusi i drevni Egipat","14:10"],
-            ["29","Rembrant i Da Vinči","12:30","15:00","17:30","19:10"],
-            ["29","Bogovi Olimpa i U srcu okeana","16:40"],
             ["30","Pinokio + Božić + Skrivene priče","11:00","12:40","16:00","18:30"],
             ["30","Dinosaurusi i drevni Egipat","14:20"],
             ["30","Rembrant i Da Vinči","13:30","17:40","19:20"],
@@ -359,6 +355,13 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
     <section aria-label="Praktični saveti">
       {places.map(([id,name,body,address,url,label,background])=><article id={id} key={id} style={{background}}>
         <h2>{name}</h2><p>{body}</p>
+        {id==="kupovina" && today<="2027-01-10" && <>
+          <h3>Zimske aktivnosti do 10. januara 2027.</h3>
+          <p>🚂 Vozić oko jelke u Atrijumu · {priceText(10,quote)} po detetu. Od ponedeljka do četvrtka 12–20 h, od petka do nedelje 10–21 h. Karte možete kupiti na info-pultu.</p>
+          <p>⛸️ Klizalište · radnim danima 14–22 h, vikendom 12–22 h. Deca do 10 godina plaćaju {priceText(30,quote)}, odrasli {priceText(40,quote)}. Iznajmljivanje klizaljki je uključeno.</p>
+          <small>Redovno radno vreme po rumunskom vremenu. Za praznike proverite izmene pre polaska.</small>
+          <nav><a href="https://www.iuliustown.ro/ro/evenimente/o-aventura-de-craciun-cu-trenuletul-la-iulius-town-608">Vozić ↗</a><a href="https://iuliustown.ro/ro/evenimente/tu-dai-magie-craciunului-sarbatoreste-l-pe-patine-la-iulius-town-timisoara-7751">Klizalište ↗</a></nav>
+        </>}
         {id==="voda" && <>
           <h3>Porodične ulaznice za ceo dan</h3>
           <p>Za dvoje odraslih i decu · samo akvapark</p>
