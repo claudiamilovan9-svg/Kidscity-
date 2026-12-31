@@ -42,7 +42,7 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
    const changed=place!==plan.place;
    if(!changed&&!item)return;
    if((changed||item)&&((!plan.offer&&(Object.values(plan.rates).some(Boolean)||plan.budget[0].planned))||(changed&&draft.rates.adult))&&!window.confirm("Înlocuiești tariful locației? Celelalte categorii de buget se păstrează."))return;
-   setPlan({...draft,place,offer:item?.label,autoPrice:!!item,kibo:false,rates:{base:0,included:0,extra:0,adult:changed?0:draft.rates.adult},budget:plan.budget.map((b,i)=>i?b:{...b,planned:0})});
+   setPlan({...draft,place,offer:item?.label,autoPrice:!!item,kibo:false,rates:{base:0,included:0,extra:0,adult:draft.autoPrice?draft.rates.adult:0},budget:plan.budget.map((b,i)=>i?b:{...b,planned:0})});
    setNotice("");
  };
  const manual=()=>setPlan({...plan,offer:"",autoPrice:true,kibo:false,rates:initialPlan().rates});
@@ -60,7 +60,10 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  const [cardNotice,setCardNotice]=useState("");
  const dirty=JSON.stringify(plan)!==saved;
  const update=<K extends keyof Plan,>(key:K,value:Plan[K])=>{setPlan(p=>({...p,[key]:value}));setNotice("");};
- const t=totals(plan);const done=plan.done.filter(Boolean).length;
+ const t=totals(plan);const done=plan.done.filter(Boolean).length; 
+ const extras=plan.budget.slice(1).reduce((sum,row)=>sum+row.planned,0)+(draft.autoPrice?draft.rates.adult*plan.adults:0);
+ const ranked=offers.filter(o=>!o.reason).map(o=>({...o,total:Math.round((o.cost+extras)*100)/100})).sort((a,b)=>a.total-b.total);
+ const fits=ranked.filter(o=>o.total<=plan.limit);
  const color=palettes[plan.palette];const card=cardLines(plan);
  const age=Number(plan.age);
  const ideas=ageThemes[age<=3?0:age<=6?1:age<=9?2:age<=12?3:4];
@@ -115,6 +118,17 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  <label>Data petrecerii<input type="date" value={plan.date} onChange={e=>update("date",e.target.value)}/></label>
  <label>Ora<input type="time" value={plan.time} onChange={e=>update("time",e.target.value)}/></label>
 <label>Copii (inclusiv sărbătoritul)<input type="number" inputMode="numeric" min="0" max="500" step="1" value={plan.children||""} onChange={e=>update("children",Math.round(amount(Number(e.target.value),500)))}/></label><label>Adulți estimați<input type="number" inputMode="numeric" min="0" max="500" step="1" value={plan.adults||""} onChange={e=>update("adults",Math.round(amount(Number(e.target.value),500)))}/></label></div>
+ <label>Buget maxim pentru petrecere (lei)<input type="number" min="0" max="1000000" inputMode="decimal" step="0.01" placeholder="Ex. 1500" value={plan.limit||""} onChange={e=>update("limit",amount(Number(e.target.value)))}/></label>
+ {plan.limit>0&&<section style={{background:"#e6f7ef",padding:14,borderRadius:18,margin:"12px 0"}} aria-label="Pachete în buget">
+ <strong aria-live="polite">{!plan.children||!plan.age?"Completează vârsta și numărul de copii pentru recomandări.":fits.length?"În buget · "+fits.length+(fits.length===1?" pachet":" pachete"):ranked.length?"Cel mai mic total depășește bugetul cu "+money(ranked[0].total-plan.limit):"Nu avem pachete cu tarif pentru vârsta și grupul selectate."}</strong>
+ {plan.children>0&&plan.age&&<>
+ <p>{!plan.date&&(weekend?"Estimare pentru vineri–duminică. ":"Estimare pentru luni–joi. ")}Totalul include pachetul și {money(extras)} pentru alte cheltuieli estimate și tariful introdus pentru adulți. Verifică serviciile incluse la fiecare locație.</p>
+ {fits.map(o=><div key={o.label} style={{padding:"10px 0",borderTop:"1px solid #bddcd0"}}>
+ <strong>{o.label} · {money(o.total)}</strong><div>Pachet {money(o.cost)} · Rămân {money(plan.limit-o.total)}</div>
+ <details><summary style={{cursor:"pointer",padding:"8px 0"}}>Ce include?</summary>{o.detail} <a href={o.url} target="_blank" rel="noopener noreferrer">Oferta locației ↗</a></details>
+ <button type="button" className="party-chip" disabled={plan.offer===o.label} onClick={()=>choose(o.place,o.label)}>{plan.offer===o.label?"✓ În plan":"Alege pachetul"}</button></div>)}
+ <a href="#buget">Modifică cheltuielile ↓</a></>}
+ </section>}
  <label>Locație și pachet<select style={{width:"100%",maxWidth:"100%"}} value={chosen?.label||(!plan.place?"":venues.includes(plan.place)&&!matchPlace(plan.place).length?"v:"+plan.place:"custom")} onChange={e=>{
  const v=e.target.value;
  if(v==="custom"||!v){choose("");return;}
