@@ -34,6 +34,15 @@ const stops = [
   ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 const translations:Record<string,string> = {
+  "Atelier de pictură pe ceramică cu obiecte de veselă": "Radionica oslikavanja keramičkog posuđa",
+  "Aventură pe schiuri – Muntele Mic (plecare din Timișoara)": "Skijaška avantura na planini Muntele Mic (polazak iz Temišvara)",
+  "Joacă indoor la Zero Gravity Center – program de Revelion": "Igra u zatvorenom u centru Zero Gravity – radno vreme za doček Nove godine",
+  "Joacă indoor la Zero Gravity Center – vacanța de iarnă": "Igra u zatvorenom u centru Zero Gravity tokom zimskog raspusta",
+  "Patinoar gratuit de iarnă – Moșnița Nouă": "Besplatno zimsko klizalište – Moșnița Nouă",
+  "Tabăra de schi pentru preșcolari – Straja": "Škola skijanja za predškolce u kampu Straja",
+  "Tabăra de schi și snowboard pentru elevi – Straja": "Kamp skijanja i snouborda za školarce – Straja",
+  "Tur ghidat – Descoperă culisele Operei": "Obilazak sa vodičem – Iza kulisa Opere",
+  "Zbor în tunelul de vânt – program de Revelion la Zero Gravity": "Let u vazdušnom tunelu – novogodišnje radno vreme centra Zero Gravity",
   "Atelier de caligrafie – Penița fermecată": "Radionica kaligrafije – Čarobno pero",
   "Atelier de biologie și artă – Morfogeneză": "Radionica biologije i umetnosti – Morfogeneza",
   "Giorgio de Chirico – Sensul spațiului urban": "Đorđo de Kiriko – Smisao gradskog prostora",
@@ -126,7 +135,7 @@ const day = new Intl.DateTimeFormat("sv-SE",{timeZone:zone,year:"numeric",month:
 const when = new Intl.DateTimeFormat("sr-Latn-RS",{timeZone:zone,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 export const dynamic = "force-dynamic";
 type RateQuote={rate:number;date:string;source:string};
-type GuideEvent={id:string;title:string;starts_at:string;ends_at:string|null;venue:string|null;source_url:string|null;ticket_url:string|null;verification_status:string;price_label:string|null;category:string|null};
+type GuideEvent={locality:string;id:string;title:string;starts_at:string;ends_at:string|null;venue:string|null;source_url:string|null;ticket_url:string|null;verification_status:string;price_label:string|null;category:string|null};
 const priceText=(n:number,q:RateQuote)=>n+" RON · ≈ "+Math.round(n*q.rate).toLocaleString("sr-Latn-RS")+" RSD";
 const friendly=(e:GuideEvent)=>/^(Brad Carusel|Carusel tematic|Patinoar|Roată panoramică|Trenuleț|Plimbare de Crăciun|ANIMUS Arena)/i.test(e.title)||/expoziție de (artă|ilustrație)|^Picasso en visite/i.test(e.title);
 const cinema=(e:GuideEvent)=>/cinema/i.test(e.category||"");
@@ -149,16 +158,16 @@ async function Calendar({period,filter,quote}:{period:string;filter:string;quote
   const first = shift(offset), last=period==="vikend"?shift(sat+1):first;
   try {
     const db=createClient("https://nwjbqulxdzjsswrbkbsh.supabase.co","sb_publishable_evfql3aND0_BiIfzP5R6Nw_hOa0jy_r",{auth:{persistSession:false,autoRefreshToken:false}});
-    const {data,error}=await db.from("kidscity_events").select("id,title,starts_at,ends_at,venue,source_url,ticket_url,verification_status,category,price_label")
-      .eq("locality","Timișoara").in("verification_status",["verified","pending"])
-      .gte("starts_at",new Date(base+(offset-1)*86400000).toISOString())
+    const {data,error}=await db.from("kidscity_events").select("id,locality,title,starts_at,ends_at,venue,source_url,ticket_url,verification_status,category,price_label")
+      .in("verification_status",["verified","pending"])
+      .or(`starts_at.gte.${new Date(base+(offset-1)*86400000).toISOString()},ends_at.gt.${new Date(base+(offset-1)*86400000).toISOString()}`)
       .lt("starts_at",last+"T23:59:59Z").order("starts_at").limit(1000);
     if(error) throw error;
     const seen=new Set<string>();
     const rows=((data??[]) as GuideEvent[]).filter(e=>{
       const date=day.format(new Date(e.starts_at));
-      const key=e.title+e.starts_at+e.venue;
-      if(date<first||date>last||Date.parse(e.ends_at||e.starts_at)<now.getTime()||seen.has(key)||/Muntele Mic/.test(e.title))return false;
+      const key=JSON.stringify([e.locality,e.title,e.starts_at,e.venue]);
+      if((date<first&&(!e.ends_at||day.format(new Date(Date.parse(e.ends_at)-1))<first))||date>last||Date.parse(e.ends_at||e.starts_at)<=now.getTime()||seen.has(key))return false;
       seen.add(key);return true;
     });
     const selected=rows.filter(e=>filter==="bez-jezika"?friendly(e):filter==="bioskop"?cinema(e):filter==="besplatno"?free(e):true);
@@ -166,9 +175,9 @@ async function Calendar({period,filter,quote}:{period:string;filter:string;quote
     const renderEvent=(e:GuideEvent)=>{
       const translated=translations[e.title],verified=e.verification_status==="verified";
       return <article key={e.id} style={{background:verified?"#edf7ff":"#fff0d6"}}>
-        <strong>{when.format(new Date(e.starts_at))}</strong>
+        <strong>{when.format(new Date(e.starts_at))}{e.ends_at&&day.format(new Date(e.starts_at))!==day.format(new Date(e.ends_at))?" – "+when.format(new Date(e.ends_at)):""}</strong>
         {!verified&&<b>Termin još nije potvrđen</b>}
-        <h3>{translated||<span lang="ro">{e.title}</span>}</h3><p>{e.venue||"Timișoara"}</p>
+        <h3>{translated||<span lang="ro">{e.title}</span>}</h3><p>{[e.locality,e.venue].filter(Boolean).join(" · ")}</p>
         {friendly(e)&&<p className="sr-event-tag">Pretežno vizuelno ili fizičko iskustvo</p>}
         {cinema(e)&&<p>Proverite jezik projekcije: „dublat” = sinhronizovano na rumunski.</p>}
         <PriceLabel e={e} quote={quote}/>
@@ -179,10 +188,13 @@ async function Calendar({period,filter,quote}:{period:string;filter:string;quote
       </article>
     };
     const sorted=[...selected].sort((a,b)=>Number(b.verification_status==="verified")-Number(a.verification_status==="verified"));
-    const films=sorted.filter(cinema),other=sorted.filter(e=>!cinema(e));
+    const outside=(e:GuideEvent)=>e.locality!=="Timișoara"||/Muntele Mic/.test(e.title);
+    const trips=sorted.filter(outside),city=sorted.filter(e=>!outside(e));
+    const films=city.filter(cinema),other=city.filter(e=>!cinema(e));
     return <><p>{selected.length} najavljenih termina · informativni kurs od {quote.date.split("-").reverse().join(".")}. Konačne cene kod organizatora.</p>
       {other.length>0&&<section aria-label="Program">{other.map(renderEvent)}</section>}
       {films.length>0&&<details className="sr-cinema" open={filter==="bioskop"||other.length===0?true:undefined}><summary>Bioskop · {films.length} termina (otvorite raspored)</summary><section aria-label="Bioskop">{films.map(renderEvent)}</section></details>}
+      {trips.length>0&&<details><summary>Van Temišvara i izleti ({trips.length})</summary><section aria-label="Van Temišvara">{trips.map(renderEvent)}</section></details>}
     </>;
   }catch{return <p>Program trenutno nije dostupan. <Link href="/evenimente">Pogledajte kalendar na rumunskom</Link></p>}
 }
@@ -321,10 +333,6 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
         {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
           <strong>MINA · decembar 2026.</strong>
           {[
-            ["30","Pinokio + Božić + Skrivene priče","11:00","12:40","16:00","18:30"],
-            ["30","Dinosaurusi i drevni Egipat","14:20"],
-            ["30","Rembrant i Da Vinči","13:30","17:40","19:20"],
-            ["30","Bogovi Olimpa i U srcu okeana","11:50","15:10","16:50"],
             ["31","Bogovi Olimpa i U srcu okeana","11:50"],
             ["31","Rembrant i Da Vinči","13:30"]
           ].map(([d,title,...times])=>{
