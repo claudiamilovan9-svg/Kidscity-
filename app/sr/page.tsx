@@ -34,6 +34,7 @@ const stops = [
   ["05  ·  SHOPPING CITY", "Energy Kids na jugu grada", "Ako autobus staje u Shopping City centru, ovo je igraonica na adresi Calea Șagului 100. Na mapi se može pojaviti pod nazivom Energy Games.", "Energy Kids Shopping City", "#dceeff", "Cene i radno vreme", "https://energykids.ro/locatii/timisoara-shopping-city/"]
 ];
 const translations:Record<string,string> = {
+  "Creează obiecte din ceramică cu mâinile tale": "Napravi predmete od keramike svojim rukama",
   "Atelier de pictură pe ceramică cu obiecte de veselă": "Radionica oslikavanja keramičkog posuđa",
   "Aventură pe schiuri – Muntele Mic (plecare din Timișoara)": "Skijaška avantura na planini Muntele Mic (polazak iz Temišvara)",
   "Joacă indoor la Zero Gravity Center – program de Revelion": "Igra u zatvorenom u centru Zero Gravity – radno vreme za doček Nove godine",
@@ -315,7 +316,7 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
     {today<="2027-01-07"&&<article id="raspust" style={{background:"#ffe9d0",marginTop:18}}>
       <h2>Zimski raspust u Temišvaru · do 7. januara</h2>
       <p><strong>Pola dana:</strong> tri trga, božićni vašar i vozić ili klizanje, ako rade. <strong>Ceo dan:</strong> dodajte MIC ili Amazoniju, uz prethodnu proveru termina.</p>
-      <p>{today<="2027-01-02" && "Od 31. decembra do 2. januara očekujte izmene radnog vremena. "} Za pravoslavni Božić 7. januara takođe proverite program i rezervišite unapred.</p>
+      <p>{today<="2027-01-02" && "Za 1. i 2. januar proverite praznično radno vreme. "} Za pravoslavni Božić 7. januara takođe proverite program i rezervišite unapred.</p>
       <nav>{["2026-12-24","2026-12-25","2026-12-26","2026-12-31","2027-01-01","2027-01-02","2027-01-06","2027-01-07"].filter(d=>d>=today).map(d=><Link key={d} href={eventHref(d,"bez-jezika")}>{d.slice(8)}.{d.slice(5,7)}. →</Link>)}<a href="#mic">MIC</a><a href="#voda">Amazonia</a></nav>
     </article>}
     <h2 id="gratis">Besplatno u Temišvaru</h2>
@@ -323,25 +324,13 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
       <h3>Nacionalni muzej umetnosti · Piața Unirii 1</h3>
       <p>Za decu i učenike ulaz je besplatan. Preuzmite ulaznice na blagajni uz odgovarajući dokument. Vođene ture se plaćaju posebno.</p>
       {today<="2027-01-06" && <strong>U sredu, 6. januara 2027, ulaz je besplatan za sve.</strong>}
-      <p>Od srede do nedelje od 10 do 18 h. Poslednji ulazak u 17.15. {today<="2027-01-01" && "Muzej je zatvoren 1. januara. "}Muzej nema lift.</p>
+      <p>Od srede do nedelje od 10 do 18 h. Poslednji ulazak u 17.15. {today<="2027-01-01" && "Muzej je zatvoren 1. januara. "}{today<="2027-01-03" && "Muzej radi tokom vikenda 2. i 3. januara. "}Muzej nema lift.</p>
       <nav><a href={mapFor("Muzeul Național de Artă, Piața Unirii 1")}>Mapa ↗</a><a href="https://mnart.museum/informatii/">Radno vreme i ulaznice · RO ↗</a></nav>
     </article>}
     <p>Šetnja trgovima i igra u parku su besplatne. Za kišni dan pogledajte i muzej ili igraonice sa ulaznicama.</p>
     <section aria-label="Predlozi za porodice">
       {stops.map(([tag,name,body,place,color,label,url],i)=><article key={place} id={"izlet-"+i} style={{background:color}}>
         <small>{tag}{i<2?" · BESPLATNO":" · ULAZNICE"}</small><h2>{name}</h2><p>{body}</p>
-        {i===2 && day.format(new Date())<="2026-12-31" && <div style={{background:"white",padding:14,borderRadius:14,marginBottom:12}}>
-          <strong>MINA · decembar 2026.</strong>
-          {[
-            ["31","Bogovi Olimpa i U srcu okeana","11:50"],
-            ["31","Rembrant i Da Vinči","13:30"]
-          ].map(([d,title,...times])=>{
-            const upcoming=times.filter(t=>Date.parse("2026-12-"+d+"T"+t+":00+02:00")>Date.now());
-            return upcoming.length?<p key={d+title}>{d}. decembra · {title} · {upcoming.join(" / ")}</p>:null;
-          })}
-          <p>31. decembra program je skraćen. Svi termini su po lokalnom vremenu.</p>
-          <a href="https://minamuseum.com/timisoara/program/">Raspored projekcija ↗</a>
-        </div>}
         <p lang="ro">📍 {locations[place][0]}, Timișoara</p>
         <nav aria-label={name}><a aria-label={"Google Maps · "+place} href={mapUrl(place)}>Mapa ↗</a>{url && <a href={url}>{label} ↗</a>}</nav>
       </article>)}
@@ -385,7 +374,7 @@ export default async function SerbianGuide({searchParams}:{searchParams:Promise<
             <a href="#novac">Preračunajte u dinare ↓</a>
             <div style={{background:"white",borderRadius:16,padding:14}}>
               <strong>Praznično radno vreme</strong>
-              <p>{day.format(new Date())<="2026-12-31" && <>31. decembra · 09–17 h<br/></>}1. januara 2027. · 11–21 h</p>
+              <p>1. januara 2027. · 11–21 h</p>
               <small>Lokalno vreme u Rumuniji</small>
             </div>
           </>}
