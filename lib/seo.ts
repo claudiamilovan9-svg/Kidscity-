@@ -29,6 +29,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/ghid-familie/locuri",
   "/ghid-familie/ploaie",
   "/ghid-familie/specialisti",
+  "/tabere-2027",
   "/ghid-familie/tabere",
   "/gratuit",
   "/harta",
@@ -113,6 +114,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
     "Specialiști și sprijin educațional pentru copii | KidsCity",
     "Descoperă surse și servicii de consiliere, logopedie și orientare educațională pentru copii și familii din Timiș."
   ],
+  "/tabere-2027": ["Tabere 2027 pentru copii | KidsCity", "Compară taberele din februarie, iulie și august după vârstă și plecarea din Timișoara."],
   "/ghid-familie/tabere": [
     "Tabere și activități în vacanțele copiilor | KidsCity",
     "Explorează idei de tabere, activități de vacanță și experiențe pentru copii, cu informații despre organizatori și înscrieri."
