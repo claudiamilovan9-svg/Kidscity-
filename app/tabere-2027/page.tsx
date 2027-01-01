@@ -12,6 +12,13 @@ const camps=[
   {name:"Retezatul Mic",month:"August",days:"16–21",min:10,max:13,org:"Tabere Active Copii",note:"Trasee montane și chei. Întreabă despre durata drumețiilor. Tarif afișat la verificare: 3.140 lei/copil.",url:active}
 ];
 
+const dayCamps=[
+  {name:"Bee Friends",edition:"Vara 2026 · Lipovei",hours:"07:30–18:00",end:18,age:"Vârsta se confirmă la centru",info:"Sosire recomandată între 07:30 și 09:00, preluare între 16:30 și 18:00. Programul includea mic dejun, prânz și gustare.",url:"https://beefriends.ro/summerschool"},
+  {name:"YuHuu Learning",edition:"Școală de vară · ediție nedatată",hours:"08:00–18:00",end:18,age:"4–11 ani",info:"Program complet sau intervale de 08:00–13:00 și 12:00–18:00. Prânzul și gustările se plăteau separat.",url:"https://yuhuulearning.ro/servicii/scoala-de-vara-yuhuu-learning/"},
+  {name:"Kids Community",edition:"Vara 2026 · Calea Șagului",hours:"08:30–17:00",end:17,age:"6–12 ani",info:"Descrierea școlii de vară indică 08:30, iar orarul general de vacanță indică 08:00. Confirmă ora de primire. Masa și excursiile se plăteau separat.",url:"https://www.thekidscommunity.com/vacante"},
+  {name:"Centrul Camelot",edition:"Octombrie 2026 · Str. Constantin cel Mare 26",hours:"08:30–17:00",end:17,age:"3–12 ani",info:"Tabăra urbană de toamnă a avut activități creative, prânz și gustări. Întreabă dacă se organizează și în alte vacanțe.",url:"https://www.onevent.ro/evenimente/tabara-urbana-la-centrul-camelot-26-30-octombrie/"}
+];
+
 export default async function Camps({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   const p=await searchParams;
   const months=["Februarie","Iulie","August"];
@@ -20,12 +27,16 @@ export default async function Camps({searchParams}:{searchParams:Promise<Record<
   const age=ages.find(a=>p.varsta===a)||"";
   const tm=p.plecare==="tm";
   const list=camps.filter(c=>(!month||c.month===month)&&(!age||(c.min<=Number(age)&&Number(age)<=c.max))&&(!tm||c.fromTM));
+  const late=p.preluare==="18";
+  const dayList=dayCamps.filter(c=>!late||c.end>=18);
+  const base={...(month?{luna:month}:{}),...(age?{varsta:age}:{}),...(tm?{plecare:"tm"}:{})};
   return <main className="camp27">
     <Link href="/ghid-familie">← Ghidul familiei</Link>
-    <header><small>FEBRUARIE · IULIE · AUGUST</small><h1>Tabere 2027</h1>
+    <header><small>FEBRUARIE · IULIE · AUGUST</small><h1>Tabere 2027</h1><a href="#zi">Cauți o tabără de zi în Timișoara? Compară orarele ↓</a>
     <p>În Timiș, săptămâna de vacanță este 22–28 februarie. <a href="https://educa.ro/calendar-scolar/timis">Vezi calendarul școlar ↗</a></p>
-    <p>Datele sunt cele anunțate de organizatori la 1 ianuarie 2027. Confirmă locurile, costul total și transportul înainte de rezervare.</p></header>
+    <p>Pentru seriile cu cazare, datele sunt cele anunțate de organizatori la 1 ianuarie 2027. Confirmă locurile, costul total și transportul înainte de rezervare.</p></header>
     <form method="get" action="/tabere-2027#serii" key={[month,age,tm].join("-")}>
+      {late&&<input type="hidden" name="preluare" value="18"/>}
       <label>Luna<select name="luna" defaultValue={month}><option value="">Toate</option>{months.map(m=><option key={m}>{m}</option>)}</select></label>
       <label>Vârsta la plecare<select name="varsta" defaultValue={age}><option value="">Toate</option>{ages.map(a=><option value={a} key={a}>{a} ani</option>)}</select></label>
       <label><input name="plecare" type="checkbox" value="tm" defaultChecked={tm}/> Plecare anunțată din Timișoara</label>
@@ -39,6 +50,16 @@ export default async function Camps({searchParams}:{searchParams:Promise<Record<
       {!c.fromTM&&<p>Plecarea din Timișoara nu este confirmată.</p>}
       <a href={c.url} target="_blank" rel="noopener noreferrer">Vezi oferta organizatorului ↗</a>
     </article>)}</section>
+    <h2 id="zi">Tabere de zi în Timișoara</h2>
+    <p><strong>Fără serii confirmate pentru 2027 la verificarea din 1 ianuarie.</strong> Orarele și vârstele de mai jos sunt orientative, din programe anterioare sau nedatate. Confirmă perioada, ora de preluare și costul meselor înainte să îți planifici vacanța.</p>
+    <nav aria-label="Orar tabere de zi">
+      <Link aria-current={!late?"page":undefined} href={{pathname:"/tabere-2027",query:base,hash:"zi"}}>Toate programele</Link>
+      <Link aria-current={late?"page":undefined} href={{pathname:"/tabere-2027",query:{...base,preluare:"18"},hash:"zi"}}>Program până la 18:00</Link>
+    </nav>
+    <section aria-label="Programe de zi orientative">{dayList.map(c=><article key={c.name}>
+      <small>{c.edition}</small><h3>{c.name}</h3><strong>{c.hours} · {c.age}</strong>
+      <p>{c.info}</p><a href={c.url} target="_blank" rel="noopener noreferrer">Vezi programul publicat ↗</a>
+    </article>)}</section>
     <aside><h2>În așteptarea seriilor de vară</h2><p>Haiduc Adventure Club încă nu a publicat datele. <a href="https://taberehaiduc.ro/tabere-de-vara/">Urmărește anunțul organizatorului ↗</a></p>
     <Link href="/weekend?km=100">Preferi o excursie de o zi? Vezi destinațiile apropiate →</Link></aside>
     <style>{`
@@ -51,6 +72,9 @@ export default async function Camps({searchParams}:{searchParams:Promise<Record<
     .camp27 select,.camp27 button{display:block;font:inherit;border:1px solid #969ab2;border-radius:12px;padding:10px 14px;background:white;color:inherit}
     .camp27 button{color:white;background:#493891;cursor:pointer;font-weight:700}
     .camp27 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+    .camp27 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+    .camp27 nav a{padding:10px 15px;border-radius:22px;background:#efedff}
+    .camp27 nav a[aria-current]{background:#493891;color:white;text-decoration:none}
     .camp27 article{display:flex;flex-direction:column;background:white;border:1px solid #dae2eb;padding:22px;border-radius:20px}
     .camp27 h3{margin:8px 0;font-size:22px}.camp27 article a{margin-top:auto}.camp27 aside{background:#fff2d9}
     `}</style>
