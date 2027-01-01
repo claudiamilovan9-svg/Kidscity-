@@ -16,10 +16,14 @@ function interpret(q:string){
  const budget=term.match(/\b(?:(?:sub|pana la|maxim|max|buget)\s*)?(\d+)\s*(?:lei|ron)\b/);
  if(budget)term=term.replace(budget[0],"");
  const free=/\b(gratuit\w*|gratis|intrare libera)\b/.test(term);
- const period=/\bweekend\b/.test(term)?"weekend":/\bmaine\b/.test(term)?"tomorrow":/\b(astazi|azi)\b/.test(term)?"today":"";
+ const period=/\b(?:joaca|playgrounds?)\b/.test(term)?"":/\bweekend\b/.test(term)?"weekend":/\bmaine\b/.test(term)?"tomorrow":/\b(astazi|azi)\b/.test(term)?"today":"";
  const travel=/\b(safari|capibara|capybara|ungaria|serbia|excursii|aquapark)\b/.test(term);
  const cinema=/\b(cinema|film|filme)\b/.test(term);
  term=term.replace(/\b(gratuit\w*|gratis|intrare libera|weekend|maine|astazi|azi|pentru|copilul|copilului|copil|copiii|copii|familie|de|in|la|cu|unde|mergem|pot|merge|activitati|eveniment|evenimente|ce|facem)\b/g," ").replace(/\b(innot|swimming)\b/g,"inot").replace(/\b(football|soccer)\b/g,"fotbal").replace(/\s+/g," ").trim();
+ if(/\b(?:joaca|playgrounds?)\b/.test(term)){
+   term=term.replace(/\bindoor\b/g,"interior").replace(/\b(outdoor|aer liber)\b/g,"exterior").replace(/\bplaygrounds?\b/g,"locuri joaca");
+   if(/^joaca\b/.test(term))term="locuri "+term;
+ }
  const setting=/\bjoaca\b/.test(term)?term.match(/\b(interior|exterior)\b/)?.[1]:undefined;
  const distance=travel?term.match(/\b(\d+)\s*km\b/)?.[1]:undefined;
  if(setting)term=term.replace(setting,"").trim();
@@ -103,4 +107,4 @@ function applyFilters(data:FormData){
 <div style={{background:"white",borderRadius:14,padding:12,margin:"12px 0",display:info.kind==="trip"?"none":"flex",flexDirection:"column",alignItems:"stretch",gap:10}}><button type="button" className="filter-reset" disabled={locating} onClick={locate}><LocalText>{locating?"Se caută locația…":"📍 Folosește locația mea"}</LocalText></button>{gpsStatus&&<p role="status" style={{fontSize:13,margin:0}}>{gpsStatus}</p>}{(gps||locating)&&<button type="button" className="filter-reset" onClick={()=>{requestId.current++;setGps(null);setLocating(false);setGpsStatus("");}}><LocalText>Renunță la locație</LocalText></button>}<p style={{display:"block",width:"100%",fontSize:12,lineHeight:1.4,margin:0,color:"#69758a"}}><LocalText>Locația GPS nu este salvată.</LocalText></p></div></details>
 {hasResults&&<div aria-live="polite">
 {result.kind==="trip"&&<Link className="text-link" href="/weekend">Planifică după durata drumului și buget →</Link>}
-<BusolaResults key={submitted??""} criteria={result} removeFilter={removeFilter} edit={()=>editSearch(false)}/><p><LocalText>Explorează și cataloagele complete:</LocalText></p><div style={{display:"flex",flexWrap:"wrap",gap:10}}>{result.links.map(l=><Link className="button" key={l.name} href={l.href}>{l.name} →</Link>)}</div></div>}</div></div></section>;}
+<BusolaResults key={submitted??""} criteria={result} removeFilter={removeFilter} edit={()=>editSearch(false)}/><p><LocalText>Explorează și cataloagele complete:</LocalText></p><div style={{display:"flex",flexWrap:"wrap",gap:10}}>{result.links.map(l=><Link className="button" key={l.name} href={l.href}>{l.href.startsWith("/locuri-de-joaca")?"Locuri de joacă":l.name} →</Link>)}</div></div>}</div></div></section>;}

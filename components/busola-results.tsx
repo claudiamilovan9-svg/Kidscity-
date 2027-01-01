@@ -79,7 +79,7 @@ if(c.kind!=="events"&&!wantsCinema&&!c.period)for(const a of ar?.data??[]){
  if(!matches([a.activity_title,a.description,a.provider_name,category].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;
  if(c.setting){
    const text=norm([a.activity_title,a.description,category].join(" "));
-   if(!(c.setting==="interior"?/interior|indoor|acoperit/:/exterior|outdoor|aer liber/).test(text))continue;
+   if(!(c.setting==="interior"?/\b(interior|indoor)\b/:/\b(exterior|outdoor|aer liber)\b/).test(text))continue;
  }
  const ageKnown=a.min_age_months!=null&&a.max_age_months!=null&&!(a.min_age_months===0&&a.max_age_months===216);
  const ageFit=age!==undefined?catalogAgeFit(a.min_age_months,a.max_age_months,age*12,age*12+11):"yes";
@@ -139,14 +139,14 @@ return <div style={{display:"grid",gap:12,marginTop:12}}>
  {removeFilter&&relax.length>0?<><p style={{margin:"6px 0"}}>Încearcă să schimbi un singur filtru.</p>
  <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{relax.map(([field,label])=><button type="button" key={field} className="filter-reset" onClick={()=>removeFilter(field)}>{label}</button>)}</div></>:<p>Încearcă un termen mai general.</p>}
  {edit&&<button type="button" className="kc-search-action" onClick={edit}>Reformulează căutarea</button>}
- {c.links[0]&&<a href={c.links[0].href.split("?")[0]} style={{display:"block",color:"#493180",fontWeight:700}}>Explorează toate opțiunile din „{c.links[0].name}” →</a>}
+ {c.links[0]&&<a href={c.links[0].href.split("?")[0]} style={{display:"block",color:"#493180",fontWeight:700}}>Explorează toate opțiunile din „{c.kind==="play"?"Locuri de joacă":c.links[0].name}” →</a>}
  </div>}
  {groups.map(g=>{
   const limit=limits[g.name]??pageSize;
   const firstUncertain=g.hits.findIndex(h=>h.uncertain);
   return <section key={g.name} style={{background:"white",borderRadius:14,padding:12,minWidth:0}}>
-   <h3 style={{margin:"0 0 4px",fontSize:17}}>{c.kind==="course"&&g.name===names[1]?"Evenimente conexe":g.name} · {g.hits.length}</h3>
-   {g.hits.length>0&&<p style={{fontSize:12,color:"#62596e",margin:"0 0 8px"}}>{groupDescriptions[names.indexOf(g.name)]}</p>}
+   <h3 style={{margin:"0 0 4px",fontSize:17}}>{c.kind==="play"?"Locuri de joacă":c.kind==="course"&&g.name===names[1]?"Evenimente conexe":g.name} · {g.hits.length}</h3>
+   {g.hits.length>0&&<p style={{fontSize:12,color:"#62596e",margin:"0 0 8px"}}>{c.kind==="play"?"Verifică programul și condițiile de acces înainte de vizită.":groupDescriptions[names.indexOf(g.name)]}</p>}
    {g.error&&<p role="status">O parte din rezultate nu a putut fi încărcată. <a href={c.links.find(l=>l.name===g.name)?.href??"/evenimente"}>Deschide catalogul →</a></p>}
    {g.hits.slice(0,limit).map((h,i)=><article key={h.id} style={{padding:"12px 0",borderTop:"1px solid #eee9ff"}}>
     {i===firstUncertain&&<h4 style={{margin:"4px 0 12px"}}>Alte opțiuni – de confirmat la organizator</h4>}
