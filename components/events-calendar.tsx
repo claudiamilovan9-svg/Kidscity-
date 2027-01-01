@@ -1,4 +1,5 @@
 "use client";
+import {AddToCalendar} from "@/components/event-actions";
 import LocalText from "@/components/local-text";
 import { campPeriod } from "@/lib/event-period";
 
@@ -44,26 +45,6 @@ function FilmCards({items}:{items:EventItem[]}) {
  <div style={{display:"flex",gap:16,alignItems:"flex-start"}}><FilmPoster title={title}/><div style={{minWidth:0}}><h3 style={{margin:"4px 0 8px"}}>{title}</h3><p>{Array.from(new Set(screenings.map(e=>e.age_label).filter(Boolean))).join(" · ")}</p>{approvedPosters[title]&&<small>{approvedPosters[title].credit}</small>}</div></div>
  {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id} id={"event-"+e.id} style={{scrollMarginTop:180}}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}><LocalText>Vezi bilete ↗</LocalText></a></section>)}
  </article>})}</div>;
-}
-
-function AddToCalendar({event}:{event:EventItem}) {
- const [error,setError]=useState("");
- const start=new Date(event.starts_at);
- const end=event.ends_at?new Date(event.ends_at):null;
- const valid=Number.isFinite(start.getTime());
- const validEnd=end&&Number.isFinite(end.getTime())&&end>start?end:null;
- const camp=campPeriod(event);
- const startStamp=camp?camp.start.replace(/-/g,""):null;
- const endStamp=camp?camp.endExclusive.replace(/-/g,""):null;
- const stamp=(d:Date)=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
- const escapeText=(s:string)=>s.replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
- const fold=(line:string)=>{let out="",bytes=0;const encoder=new TextEncoder();for(const ch of line){const n=encoder.encode(ch).length;if(bytes+n>75){out+="\r\n ";bytes=1;}out+=ch;bytes+=n;}return out;};
- const location=[event.venue,event.locality].filter(Boolean).join(", ");
- const description=[event.description,event.source_url,"Descoperit pe https://kidscityapp.ro/evenimente",camp?"Orele de sosire și plecare se confirmă la organizator.":!validEnd?"Ora de final nu este comunicată.":""].filter(Boolean).join("\n");
- const download=()=>{try{const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KidsCity//Planificatorul familiei//RO","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+escapeText(String(event.id))+"@kidscityapp.ro","DTSTAMP:"+stamp(new Date()),camp?"DTSTART;VALUE=DATE:"+startStamp:"DTSTART:"+stamp(start),...(camp?["DTEND;VALUE=DATE:"+endStamp]:validEnd?["DTEND:"+stamp(validEnd)]:[]),"SUMMARY:"+escapeText(event.title),"LOCATION:"+escapeText(location),"DESCRIPTION:"+escapeText(description),"END:VEVENT","END:VCALENDAR"];const url=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="kidscity-eveniment.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setError("");}catch{setError("Nu am putut pregăti fișierul de calendar.");}};
- if(!valid)return null;
- const google="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:event.title,dates:camp?startStamp+"/"+endStamp:stamp(start)+"/"+stamp(validEnd??start),location,details:description}).toString();
- return <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",marginTop:8}}><button type="button" className="filter-reset" onClick={download}>📅 Adaugă în calendar (.ics)</button><a href={google} target="_blank" rel="noopener noreferrer" style={{color:"#7257d8",fontWeight:700,fontSize:13}}>Google Calendar ↗</a>{error&&<span role="alert">{error}</span>}</div>;
 }
 
 function ShareEvent({event}:{event:EventItem}) {
