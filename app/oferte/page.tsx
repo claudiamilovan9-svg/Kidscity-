@@ -3,7 +3,7 @@ import Link from "next/link";
 import { bucharestDayKey } from "@/lib/catalog-search";
 
 export const dynamic = "force-dynamic";
-export const metadata={title:"Oferte și reduceri pentru familii în Timișoara",description:"Compară biletele de familie și descoperă intrări gratuite pentru copii în Timișoara."};
+export const metadata={alternates:{canonical:"/oferte"},title:"Oferte și reduceri pentru familii în Timișoara",description:"Compară biletele de familie și descoperă intrări gratuite pentru copii în Timișoara."};
 const filters=[["toate","Toate"],["apa","Aquapark și piscine"],["cinema","Cinema"],["joaca","Locuri de joacă"],["masa","Restaurante"],["cultura","Muzee și spectacole"],["petreceri","Aniversări"],["gratuit","Gratuități"]];
 type Offer={freeEntry?:{title:string;conditions:string};name:string;tags:string[];icon:string;color:string;headline:string;info:string;terms:string;link:string;places:string[];checked:string;start?:string;end?:string};
 const offers:Offer[]=[

@@ -158,7 +158,8 @@ const ageOptions = [
   { label: "15–18 ani", min: 180, max: 227 },
 ];
 
-export default function ActivityDirectory({ compact = false, freeOnly = false, partyOnly = false, favoritesOnly = false, playgroundOnly = false }: { compact?: boolean; freeOnly?: boolean; partyOnly?: boolean; favoritesOnly?: boolean; playgroundOnly?: boolean }) {
+export default function ActivityDirectory({ primary = false, compact = false, freeOnly = false, partyOnly = false, favoritesOnly = false, playgroundOnly = false }: { primary?: boolean; compact?: boolean; freeOnly?: boolean; partyOnly?: boolean; favoritesOnly?: boolean; playgroundOnly?: boolean }) {
+  const Heading = primary ? "h1" : "h2";
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [favoritesError, setFavoritesError] = useState("");
@@ -264,6 +265,8 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setSearch(params.get("q") ?? "");
+    const space=params.get("playType");
+    setPlayType(space==="indoor"||space==="outdoor"?space:"");
     setLocality(params.get("locality") ?? "");
     setCategory(params.get("category") ?? "");
     const requestedAge = params.get("age") ?? "";
@@ -271,7 +274,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
     setAge(validAge);
     const exact=params.get("exactAge")??"";setExactAge(/^\d{1,2}$/.test(exact)&&Number(exact)<=18?exact:"");
     const budget=params.get("maxPrice")??"";setMaxPrice(/^\d+$/.test(budget)?budget:"");setSmartFree(params.get("free")==="1");
-    const direct = Boolean(params.get("category") || params.get("q") || params.get("locality") || validAge || exact || budget || params.get("free"));
+    const direct = Boolean(space || params.get("category") || params.get("q") || params.get("locality") || validAge || exact || budget || params.get("free"));
     setEntryMode(direct ? "filtered" : "browse");
     if (direct) setScrollRequest(n => n + 1);
   }, []);
@@ -389,14 +392,14 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {favoritesOnly && <div style={{marginBottom:20}}><p>{!favoritesReady ? "Se verifică salvarea favoritelor…" : userId ? "Favoritele din cont sunt disponibile pe alte dispozitive. Cele din browser apar și aici." : "✓ Favoritele sunt salvate în acest browser."}</p>{!userId && <Link className="text-link" href="/autentificare">Intră în cont pentru sincronizare →</Link>}{userId && guestFavorites.length > 0 && <button className="filter-reset" disabled={saving || loading || !favoritesReady} onClick={importGuest}>Salvează în cont și favoritele din browser ({guestFavorites.length})</button>}</div>}{!favoritesOnly && !playgroundOnly && <div className="directory-heading">
         <div>
           <span className="eyebrow"><Sparkles size={14}/> CATALOG KIDSCITY</span>
-          <h2>{partyOnly ? <>Locații și petreceri <span>din catalog</span></> : compact ? <>Descoperă activități <span>din apropiere</span></> : <>Găsește activitatea <span>potrivită</span></>}</h2>
+          <Heading className={primary?"kc-primary":undefined}>{partyOnly ? <>Locații și petreceri <span>din catalog</span></> : compact ? <>Descoperă activități <span>din apropiere</span></> : <>Găsește activitatea <span>potrivită</span></>}</Heading>
           <p><LocalText>Explorează activități identificate în surse publice. Verifică direct cu organizatorul programul, tariful și locurile disponibile înainte de înscriere.</LocalText></p>
         </div>
         {compact && <Link className="text-link" href="/activitati">Vezi toate activitățile <ArrowRight size={16}/></Link>}
       </div>}
 
       <div style={favoritesOnly ? {display:"none",scrollMarginTop:"160px"} : {scrollMarginTop:"160px"}} className="directory-tools" id="activity-filters">
-        <label className="directory-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={partyOnly?"Caută o locație pentru petreceri...":playgroundOnly?"Caută o locație de joacă sau recreere...":"Caută sport, dans, pictură sau furnizor..."} /></label>
+        <label className="directory-search"><Search size={18}/><input aria-label={playgroundOnly?"Caută locuri de joacă":partyOnly?"Caută locații pentru petreceri":"Caută o activitate sau un furnizor"} value={search} onChange={e => setSearch(e.target.value)} placeholder={partyOnly?"Caută o locație pentru petreceri...":playgroundOnly?"Caută o locație de joacă sau recreere...":"Caută sport, dans, pictură sau furnizor..."} /></label>
         <label><span><LocalText>Localitate</LocalText></span><select value={locality} onChange={e => setLocality(e.target.value)}><option value="">Toate localitățile</option>{localities.map(v => <option key={v}>{v}</option>)}</select></label>
         {playgroundOnly && <label><span>Tip loc de joacă</span><select value={playType} onChange={e=>setPlayType(e.target.value)}><option value="">Toate tipurile</option><option value="indoor">Interior</option><option value="outdoor">Exterior</option><option value="private">Petreceri private</option><option value="free">Gratuit</option><option value="adventure">Aventură</option></select></label>}
         {!playgroundOnly && !partyOnly && <label><span><LocalText>Categorie</LocalText></span><select value={category} onChange={e => setCategory(e.target.value)}><option value="">Toate categoriile</option>{categories.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></label>}
@@ -429,7 +432,7 @@ export default function ActivityDirectory({ compact = false, freeOnly = false, p
       {favoritesError && <p role="alert">{favoritesError}</p>}{!favoritesOnly && <p><Link href="/favorite" className="text-link">♥ Favoritele mele ({favorites.length})</Link></p>}{(exactAge || smartFree) && <p>Filtre Busola: {exactAge ? exactAge+" ani " : ""}{smartFree?"· Gratuit":""} <button type="button" className="filter-reset" onClick={()=>{setExactAge("");setSmartFree(false);}}><LocalText>Elimină filtrele Busola</LocalText></button></p>}<div className="directory-results-head" id="activity-results" aria-live="polite" style={{scrollMarginTop:"180px"}}><strong>{loading ? "Se încarcă activitățile..." : error ? "Activitățile nu au putut fi verificate" : playgroundOnly ? `${filtered.length} ${filtered.length===1?"locație găsită":"locații găsite"}` : `${filtered.length} ${filtered.length === 1 ? "activitate găsită" : "activități găsite"}`}</strong><span><LocalText>Activități din surse publice · confirmare directă necesară</LocalText></span></div>{!loading && !error && toConfirm.length > 0 && <p role="status" style={{margin:"8px 0 16px"}}>{confirmed.length} se încadrează în filtre · {toConfirm.length} cu informații de confirmat la organizator.</p>}
       {loading ? <div className="directory-state"><LoaderCircle className="spin" size={25}/> Încărcăm opțiunile pentru familia ta...</div> :
         error ? <div className="directory-state directory-error">{error}</div> :
-        favoritesOnly && !favoritesReady ? <p>{favoritesError ? "Reîncarcă pagina pentru a încerca din nou." : "Se încarcă favoritele..."}</p> : favoritesOnly && displayedFavorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu am găsit rezultate în ${locality} pentru aceste filtre.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Încearcă să elimini un filtru sau să alegi o altă localitate." : "Încearcă o altă categorie sau resetează filtrele."}</span><button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
+        favoritesOnly && !favoritesReady ? <p>{favoritesError ? "Reîncarcă pagina pentru a încerca din nou." : "Se încarcă favoritele..."}</p> : favoritesOnly && displayedFavorites.length === 0 ? <div className="directory-state"><strong><LocalText>Nu ai salvat încă activități.</LocalText></strong><Link href="/activitati"><LocalText>Explorează activitățile →</LocalText></Link></div> : filtered.length === 0 ? <div className="directory-state"><strong>{locality ? `Nu am găsit rezultate în ${locality} pentru aceste filtre.` : playgroundOnly ? "Nu am găsit locuri de joacă pentru aceste filtre." : "Momentan nu am găsit activități pentru aceste filtre."}</strong><span>{locality ? "Încearcă să elimini un filtru sau să alegi o altă localitate." : "Încearcă o altă categorie sau resetează filtrele."}</span>{locality&&<button type="button" className="filter-reset" onClick={()=>setLocality("")}>Caută în toate localitățile</button>}<button className="filter-reset" onClick={reset}><LocalText>Resetează filtrele</LocalText></button></div> :
         compact ? <div className="directory-category-list">{grouped.map(([name, items]) => (
           <section className="directory-category" key={name}>
             <div className="directory-category-heading"><h3>{name}</h3><span>{items.length} {items.length === 1 ? "activitate" : "activități"}</span></div>

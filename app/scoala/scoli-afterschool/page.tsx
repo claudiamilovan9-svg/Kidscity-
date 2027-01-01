@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata={title:"Școli și afterschool în Timișoara și împrejurimi | KidsCity"};
+export const metadata={alternates:{canonical:"/scoala/scoli-afterschool"},description:"Explorează școli și servicii afterschool din Timișoara și împrejurimi pentru anul școlar 2026–2027.",title:"Școli și afterschool în Timișoara și împrejurimi | KidsCity"};
 const network="https://www.isj.tm.edu.ro/public/data_files/media/2026/202603251518-Retea%20scolara%20pentru%20site%202026-2027.pdf";
 const schools:[string,string,string,string,string,number,string][]=[
 ["Școala Gimnazială Dumbrăvița","Dumbrăvița","PETŐFI SÁNDOR 29","0256214274","Stat",7,"Școală gimnazială"],

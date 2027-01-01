@@ -55,7 +55,7 @@ export default function FamilyCalendar(){
  const start=(month.getDay()+6)%7,days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
  const visible=entries.filter(e=>!filter||e.child_id===filter);
  const agenda=visible.filter(e=>e.event_date===selected);
- if(!ready)return <main className="auth-shell"><p>Se încarcă...</p></main>;
+ if(!ready)return <main className="auth-shell"><p role="status">Se încarcă calendarul familiei…</p></main>;
  if(!uid)return <main className="auth-shell"><section className="auth-card"><h1>Calendar comun de familie</h1><p>Autentifică-te în contul tău KidsCity pentru a crea o familie sau a accepta o invitație.</p><Link className="button" href="/autentificare">Autentificare</Link></section></main>;
  return <main style={{maxWidth:1000,margin:"0 auto",padding:"18px 14px 90px",color:"#253047"}}>
  <Link href="/cont">← Contul meu</Link><h1>👨‍👩‍👧 Familia mea</h1><p>Un calendar comun, conturi separate. Activitățile personale nu sunt distribuite automat.</p>

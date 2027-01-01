@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata={title:"Creșe și grădinițe în Timișoara și împrejurimi | KidsCity",description:"Caută după localitate, program sau adresă. Contacte și înscrieri pentru anul școlar 2026–2027."};
+export const metadata={alternates:{canonical:"/scoala/crese-gradinite"},title:"Creșe și grădinițe în Timișoara și împrejurimi | KidsCity",description:"Caută după localitate, program sau adresă. Contacte și înscrieri pentru anul școlar 2026–2027."};
 const isj="https://www.isj.tm.edu.ro/public/data_files/media/gradinita2026/202605111301-Informat%CC%A6ii%20i%CC%82nscriere%20educat%CC%A6ie%20timpurie%20pe%20unita%CC%86t%CC%A6i%20de%20i%CC%82nva%CC%86t%CC%A6a%CC%86ma%CC%82nt%20pentru%20anul%20s%CC%A6colar%202026%20-%202027.pdf";
 const city="https://assets.primariatm.ro/f238a5f5-6b0b-4def-bb40-8738bda29f7e";
 const raw:[string,string,string,string,string,number,string,number,string,number?][]=[

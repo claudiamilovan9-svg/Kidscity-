@@ -22,10 +22,12 @@ export default function RecipeCatalog({ recipes, initialAge, fixedMeal }: { reci
       </div>
       <fieldset className="recipe-allergen-filter"><legend>Exclude alergeni declarați în ingrediente</legend>{declaredAllergens.map(a=><label key={a}><input type="checkbox" checked={exclude.includes(a)} onChange={()=>setExclude(v=>v.includes(a)?v.filter(x=>x!==a):[...v,a])}/>{a}</label>)}</fieldset>
       <p className="recipe-small">Filtrul nu garantează absența urmelor de alergeni; verifică etichetele.</p>
-      <button type="button" className="filter-reset" onClick={clear}>Resetează filtrele</button>
+      <button type="button" className="filter-reset" onClick={clear}>{exclude.length?"Resetează inclusiv excluderile":"Resetează filtrele"}</button>
     </div>
     <p className="recipe-results" aria-live="polite">{filtered.length} {filtered.length===1?"rețetă":"rețete"}</p>
-    {filtered.length===0 ? <p>Nu am găsit rețete pentru combinația aleasă. Încearcă alte filtre.</p> : <div className="recipe-grid">{filtered.map(r=><article className="recipe-card" key={r.slug}>
+    {filtered.length===0 ? <div className="directory-state"><strong>Nu am găsit rețete cu aceste filtre.</strong>
+{(query||time||(!fixedMeal&&meal))&&<button type="button" className="filter-reset" onClick={()=>{setQuery("");setTime("");setMeal(fixedMeal||"")}}>{fixedMeal?"Elimină textul și durata":"Elimină textul, durata și tipul mesei"}</button>}
+{exclude.length>0&&<small>Ingredientele excluse rămân bifate când lărgești căutarea.</small>}</div> : <div className="recipe-grid">{filtered.map(r=><article className="recipe-card" key={r.slug}>
       <div className="recipe-card-top"><span className="recipe-icon" aria-hidden="true">{r.icon}</span><span className="recipe-age">{recipeGroups.find(g=>g.id===r.age)?.label}</span></div>
       <h3><Link href={`/bucataria-kids/retete/${r.slug}`}>{r.title}</Link></h3>
       <p className="recipe-card-meta"><Clock size={16}/> {r.minutes} min · {r.meal}</p>

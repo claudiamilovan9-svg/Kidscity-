@@ -274,7 +274,8 @@ function GroupedEventCard({group,focusEvent=""}:{group:EventGroup;focusEvent?:st
 }
 
 const eventFilterSelect: CSSProperties={width:"100%",minWidth:0,minHeight:44,padding:"8px 10px",border:"1px solid #dcd2ef",borderRadius:10,background:"white",color:"#28324b",fontSize:16};
-export default function EventsCalendar({ compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false, streamlined = false }: { compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean; streamlined?: boolean }) {
+export default function EventsCalendar({ primary = false, compact = false, cinemaOnly = false, christmasOnly = false, lockedFree = false, streamlined = false }: { primary?: boolean; compact?: boolean; cinemaOnly?: boolean; christmasOnly?: boolean; lockedFree?: boolean; streamlined?: boolean }) {
+  const Heading = primary ? "h1" : "h2";
   const [clock,setClock]=useState(()=>Date.now());
   const today=dayKey(new Date(clock));
   useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),60000);return()=>clearInterval(timer);},[]);
@@ -460,7 +461,7 @@ export default function EventsCalendar({ compact = false, cinemaOnly = false, ch
   return (
     <section id="calendar-evenimente" className={compact ? "section" : "directory-section directory-full"} style={{ maxWidth: 1120, margin: streamlined ? "0 auto" : "32px auto", padding: streamlined ? "18px 16px 26px" : "24px 18px", scrollMarginTop: 8 }}>
       <div className="section-heading" style={streamlined?{marginBottom:12}:undefined}>
-        <div><span className="eyebrow">KIDSCITY · ÎN ORAȘUL TĂU</span><h2 style={streamlined?{margin:"6px 0"}:undefined}>{compact ? <>Ce facem <span>cu cei mici?</span></> : <>{christmasOnly ? <>Magia <span>Crăciunului</span></> : cinemaOnly ? <>Cinema <span>pentru copii</span></> : <>Evenimente <span>în oraș</span></>}</>}</h2><p style={streamlined?{margin:"6px 0 0",lineHeight:1.5,fontSize:14}:undefined}>{compact ? "Evenimente în oraș · Timișoara, Dumbrăvița și împrejurimi. Alege o zi și descoperă ce se întâmplă." : (cinemaOnly ? "Proiecții pentru copii în Timișoara și împrejurimi. Afișăm doar programările confirmate." : streamlined ? "Alege o zi și descoperă evenimentele pentru copii din Timișoara și împrejurimi." : "Calendarul evenimentelor pentru copii din Timișoara, Dumbrăvița și împrejurimi, cu surse publice verificate.")}</p></div>
+        <div><span className="eyebrow">KIDSCITY · ÎN ORAȘUL TĂU</span><Heading className={primary?"kc-primary":undefined} style={streamlined?{margin:"6px 0"}:undefined}>{compact ? <>Ce facem <span>cu cei mici?</span></> : <>{christmasOnly ? <>Magia <span>Crăciunului</span></> : cinemaOnly ? <>Cinema <span>pentru copii</span></> : <>Evenimente <span>în oraș</span></>}</>}</Heading><p style={streamlined?{margin:"6px 0 0",lineHeight:1.5,fontSize:14}:undefined}>{compact ? "Evenimente în oraș · Timișoara, Dumbrăvița și împrejurimi. Alege o zi și descoperă ce se întâmplă." : (cinemaOnly ? "Proiecții pentru copii în Timișoara și împrejurimi. Afișăm doar programările confirmate." : streamlined ? "Alege o zi și descoperă evenimentele pentru copii din Timișoara și împrejurimi." : "Calendarul evenimentelor pentru copii din Timișoara, Dumbrăvița și împrejurimi, cu surse publice verificate.")}</p></div>
         {compact && <Link className="text-link" href="/evenimente">Calendar complet <ArrowRight size={16}/></Link>}
       </div>
       {!streamlined && !cinemaOnly && !christmasOnly && <Link href="/evenimente-speciale" className="text-link">🎄 Evenimente speciale – Magia Crăciunului <ArrowRight size={16}/></Link>}
