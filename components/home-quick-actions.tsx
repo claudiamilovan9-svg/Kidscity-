@@ -54,7 +54,7 @@ export default function HomeQuickActions(){
   field?.blur();
   window.dispatchEvent(new CustomEvent("kidscity-search",{detail:term}));
 }}>
-  <input type="search" required maxLength={180} aria-label="Activitate, vârstă sau localitate" placeholder="Înot, 5 ani, Dumbrăvița…" />
+  <input id="kc-home-query" type="search" required maxLength={180} aria-label="Activitate, vârstă sau localitate" placeholder="Înot, 5 ani, Dumbrăvița…" />
   <button type="submit"><LocalText>Descoperă</LocalText></button>
 </form>
 <nav className="kc-plans" aria-label="Planifică o ieșire">
