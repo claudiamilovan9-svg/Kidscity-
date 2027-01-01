@@ -41,7 +41,7 @@ function variedFirst(hits:Hit[]){
  return [...first,...rest];
 }
 
-export default function BusolaResults({criteria:c}:{criteria:Criteria}){
+export default function BusolaResults({criteria:c,removeFilter,edit}:{criteria:Criteria;removeFilter:(field:string)=>void;edit:()=>void}){
 const [groups,setGroups]=useState<Group[]|null>(null);
 const [limits,setLimits]=useState<Record<string,number>>({});
 useEffect(()=>{let active=true;setGroups(null);setLimits({});const run=async()=>{
@@ -123,11 +123,24 @@ if(!wantsCinema&&!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.p
 if(active)setGroups((c.kind==="trip"?[out[3],out[1]]:c.kind==="events"?[out[1],out[2]]:c.kind==="play"?[out[0]]:wantsCinema?[out[2]]:isGeneral||c.period?[out[1],out[2],out[0],out[3]]:out).filter(g=>g.hits.length||g.error&&!(g.name===names[0]&&c.period)));
 };run().catch(()=>{if(active)setGroups([{name:"Căutare",hits:[],error:true}]);});return()=>{active=false;};},[c]);
 if(!groups)return <p role="status">Căutăm în KidsCity…</p>;
+const relax=[
+ ["town",c.town?"Toate localitățile":""],
+ ["price",c.free||c.budget?"Orice preț":""],
+ ["date",c.period?"Orice dată":""],
+ ["setting",c.setting?"Interior și exterior":""],
+ ["distance",c.distance?"Orice distanță":""]
+].filter(([,label])=>label);
+const noCourses=c.kind==="course"&&!groups.some(g=>g.name===names[0]);
 const total=groups.reduce((n,g)=>n+g.hits.length,0);
 return <div style={{display:"grid",gap:12,marginTop:12}}>
- {c.kind==="course"&&!groups.some(g=>g.name===names[0])&&total>0&&<p>Nu am găsit cursuri cu aceste filtre. Mai jos sunt alte propuneri.</p>}
  {total>0&&c.kind!=="course"&&<p style={{margin:0,fontWeight:750,color:"#493799"}}>{total} rezultate în catalog</p>}
- {!total&&!groups.some(g=>g.error)&&<div style={{background:"white",padding:12,borderRadius:12}}><strong>Nu am găsit rezultate cu aceste filtre.</strong><p>Încearcă o altă dată, localitate sau un termen mai general.</p><a href="/evenimente">Vezi calendarul complet →</a></div>}
+ {(!total||noCourses)&&!groups.some(g=>g.error)&&<div style={{background:"white",padding:14,borderRadius:12}}>
+ <strong>{noCourses?"Nu am găsit cursuri cu aceste criterii.":"Nu am găsit rezultate cu aceste criterii."}</strong>
+ {relax.length>0?<><p style={{margin:"6px 0"}}>Încearcă să schimbi un singur filtru.</p>
+ <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{relax.map(([field,label])=><button type="button" key={field} className="filter-reset" onClick={()=>removeFilter(field)}>{label}</button>)}</div></>:<p>Încearcă un termen mai general.</p>}
+ <button type="button" className="kc-search-action" onClick={edit}>Reformulează căutarea</button>
+ {c.links[0]&&<a href={c.links[0].href.split("?")[0]} style={{display:"block",color:"#493180",fontWeight:700}}>Explorează toate opțiunile din „{c.links[0].name}” →</a>}
+ </div>}
  {groups.map(g=>{
   const limit=limits[g.name]??pageSize;
   const firstUncertain=g.hits.findIndex(h=>h.uncertain);
