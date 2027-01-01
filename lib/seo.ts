@@ -45,6 +45,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/scoala/manuale",
   "/scoala/pregatitoare",
   "/scoala/programa",
+  "/restaurante",
   "/weekend",
 ] as const;
 
@@ -177,6 +178,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
     "Programa școlară și resurse oficiale | KidsCity",
     "Consultă informații despre programa școlară și surse oficiale utile părinților pentru orientarea în parcursul educațional."
   ],
+  "/restaurante": ["Restaurante pentru familii în Timișoara | KidsCity", "Găsește restaurante cu loc de joacă, meniu pentru copii și scaune de masă în Timișoara."],
   "/weekend": [
     "Weekend cu copiii – Excursii din Timișoara | KidsCity",
     "Descoperă destinații pentru excursii de familie cu plecare din Timișoara, în România, Ungaria și Serbia. Filtrează după tipul experienței."
