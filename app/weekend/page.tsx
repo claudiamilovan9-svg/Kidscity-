@@ -44,13 +44,13 @@ const all=[...extra,...places.map(p=>({...p,age:p.type.includes("Castele")||p.ty
  const [km,min]=roads[p.town]||[0,0];
  return {...p,km,min,price:tickets[p.name]||(p.type==="Plimbări"?"Plimbare în spațiu public, fără bilet":"Verifică tariful la destinație")};
 }).sort((a,b)=>(a.min||999)-(b.min||999));
-const options=[["country","Țară",["România","Serbia","Ungaria"]],["type","Experiență",Array.from(new Set(all.map(p=>p.type))).sort()],["time","Durata drumului",["60","90","120"]],["age","Vârsta copilului",["3","4","5","6","7","8"]]] as const;
+const options=[["country","Țară",["România","Serbia","Ungaria"]],["type","Experiență",Array.from(new Set(all.map(p=>p.type))).sort()],["time","Durata drumului",["60","90","120"]],["km","Distanță pe sens",["25","50","75","100"]],["age","Vârsta copilului",["3","4","5","6","7","8"]]] as const;
 export default async function WeekendPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const params=await searchParams;
  const q=typeof params.q==="string"?params.q.slice(0,80):"";
- const [country,type,time,age]=options.map(([key,,values])=>values.find(v=>v===params[key])||"");
+ const [country,type,time,km,age]=options.map(([key,,values])=>values.find(v=>v===params[key])||"");
  const words=norm(q).split(/\s+/).filter(w=>!["excursii","familie","weekend","de","o","zi"].includes(w));
- const list=all.filter(p=>(!country||country===p.country)&&(!type||type===p.type)&&(!time||p.min>0&&p.min<=Number(time))&&(!age||p.age<=Number(age))&&words.every(w=>norm([p.name,p.town,p.country,p.type,p.description].join(" ")).includes(w)));
+ const list=all.filter(p=>(!km||p.km>0&&p.km<=Number(km))&&(!country||country===p.country)&&(!type||type===p.type)&&(!time||p.min>0&&p.min<=Number(time))&&(!age||p.age<=Number(age))&&words.every(w=>norm([p.name,p.town,p.country,p.type,p.description].join(" ")).includes(w)));
  return <main className="kc-trips">
  <style>{`
  .kc-trips{max-width:1120px;padding:14px 14px 110px;margin:auto;color:#223448;line-height:1.45}
@@ -69,16 +69,17 @@ export default async function WeekendPage({searchParams}:{searchParams:Promise<R
  `}</style>
  <header><span>WEEKEND ÎN FAMILIE</span><h1>Excursii din Timișoara</h1>
  <p>Alege o plimbare scurtă sau combină mai multe opriri în același oraș.</p>
+ <Link href="/weekend?km=100#rezultate">Până la 100 km</Link> <Link href="/restaurante">La masă cu copiii</Link>
  <Link href="/weekend?time=60#rezultate">Sub o oră</Link>
  <Link href="/weekend?time=120#rezultate">Până la două ore</Link></header>
- <WeekendPlanner places={all}/>
+ <WeekendPlanner places={km?all.filter(p=>p.km>0&&p.km<=Number(km)):all}/>
  <h2>Caută în toate destinațiile</h2>
- <form key={JSON.stringify([q,country,type,time,age])} method="get" action="/weekend#rezultate">
+ <form key={JSON.stringify([q,country,type,time,km,age])} method="get" action="/weekend#rezultate">
  <label style={{gridColumn:"1/-1"}}>Destinație sau activitate<input type="search" name="q" maxLength={80} defaultValue={q} placeholder="Buziaș, safari, muzeu…"/></label>
- {options.map(([key,label,values])=><label key={key}>{label}<select name={key} defaultValue={values.find(v=>v===params[key])||""}><option value="">Toate</option>{values.map(v=><option key={v} value={v}>{key==="time"?"Max. "+v+" min":key==="age"?v+(v==="8"?"+":"")+" ani":v}</option>)}</select></label>)}
+ {options.map(([key,label,values])=><label key={key}>{label}<select name={key} defaultValue={values.find(v=>v===params[key])||""}><option value="">Toate</option>{values.map(v=><option key={v} value={v}>{key==="km"?"Max. "+v+" km":key==="time"?"Max. "+v+" min":key==="age"?v+(v==="8"?"+":"")+" ani":v}</option>)}</select></label>)}
  <button type="submit">Caută</button><Link href="/weekend">Șterge filtrele</Link></form>
- <details><summary>Despre drum, vârstă și costuri</summary><p>Estimări rutiere Rome2Rio până în localitate, pe sens, fără pauze sau așteptare la frontieră. Locurile fără estimare apar doar fără filtru de timp. Vârstele sunt sugestii KidsCity. Verifică regulile de acces, programul, tarifele, facilitățile și documentele de călătorie înainte de plecare. Transportul și masa se calculează separat.</p></details>
- <h2 id="rezultate" style={{scrollMarginTop:185}}>{list.length===1?"O destinație":list.length+" destinații"} · {new Set(list.map(p=>p.town)).size} {new Set(list.map(p=>p.town)).size===1?"localitate":"localități"}</h2>
+ <details><summary>Despre drum, vârstă și costuri</summary><p>Estimări rutiere Rome2Rio până în localitate, pe sens, fără pauze sau așteptare la frontieră. Locurile fără estimare apar doar fără filtre de timp sau distanță. Vârstele sunt sugestii KidsCity. Verifică regulile de acces, programul, tarifele, facilitățile și documentele de călătorie înainte de plecare. Transportul și masa se calculează separat.</p></details>
+ <h2 id="rezultate" style={{scrollMarginTop:185}}>{km?"Până la "+km+" km pe sens · ":""}{list.length===1?"O destinație":list.length+" destinații"} · {new Set(list.map(p=>p.town)).size} {new Set(list.map(p=>p.town)).size===1?"localitate":"localități"}</h2>
  {!list.length&&<p>Încearcă altă combinație. <Link href="/weekend">Vezi toate destinațiile</Link></p>}
  <section aria-label="Excursii">{list.map(p=><article key={p.name}>
  <small>{p.country} · {p.town} · {p.age}+ ani</small>
