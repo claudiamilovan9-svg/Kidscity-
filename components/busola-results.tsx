@@ -7,7 +7,7 @@ import {campPeriod} from "@/lib/event-period";
 import {catalogMatches,cleanCatalogTerm,bucharestDayKey,eventDetailHref,eventAgeMatch,eventWithinBudget,freeCatalogLabel,catalogBudgetFit,catalogAgeFit} from "@/lib/catalog-search";
 import {providerSlug} from "@/lib/provider-slug";
 
-type Criteria={term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
+type Criteria={kind?:string;term:string;town?:string;age?:string;budget?:string;free:boolean;period:string;links:{name:string;href:string}[]};
 type Hit={id:string;title:string;detail:string;href:string;external?:string;externalLabel?:string;rank:number;time?:number;group?:string;uncertain?:boolean};
 type Group={name:string;hits:Hit[];error:boolean};
 const safeUrl=(v:unknown)=>{try{const u=new URL(String(v??""));return ["https:","http:"].includes(u.protocol)?u.href:undefined;}catch{return undefined;}};
@@ -73,7 +73,7 @@ const ar=results[0].status==="fulfilled"?results[0].value:null;
 const er=results[1].status==="fulfilled"?results[1].value:null;
 const nameOf=(v:unknown)=>{const x=Array.isArray(v)?v[0]:v;return x&&typeof x==="object"&&"name" in x?String(x.name):"";};
 out[0].error=!ar||!!ar.error;out[1].error=!er||!!er.error;out[2].error=!er||!!er.error;
-if(!wantsCinema&&!c.period)for(const a of ar?.data??[]){
+if(c.kind!=="events"&&!wantsCinema&&!c.period)for(const a of ar?.data??[]){
  const loc=nameOf(a.location),category=nameOf(a.category);
  if(!matches([a.activity_title,a.description,a.provider_name,category].join(" "))||(c.town&&norm(loc)!==norm(c.town)))continue;
  const ageKnown=a.min_age_months!=null&&a.max_age_months!=null&&!(a.min_age_months===0&&a.max_age_months===216);
@@ -113,18 +113,19 @@ for(const i of [1,2])out[i].hits.sort((a,b)=>b.rank-a.rank||(a.time??0)-(b.time?
 if(!wantsCinema&&!c.town&&!c.free&&!c.budget&&c.age===undefined&&(!c.period||c.period==="weekend"))for(const p of places){
  if(matches([p.name,p.town,p.country,p.type,p.description].join(" "),["excursii","familie"]))out[3].hits.push({id:p.name,title:p.name,detail:p.town+" · "+p.country+" · Confirmă programul",href:groupHref(names[3]),external:safeUrl(p.booking)||safeUrl(p.url),externalLabel:"Informații / rezervare ↗",rank:0});
 }
-if(active)setGroups((wantsCinema?[out[2]]:isGeneral||c.period?[out[1],out[2],out[0],out[3]]:out).filter(g=>g.hits.length||g.error&&!(g.name===names[0]&&c.period)));
+if(active)setGroups((c.kind==="events"?[out[1],out[2]]:c.kind==="play"?[out[0]]:wantsCinema?[out[2]]:isGeneral||c.period?[out[1],out[2],out[0],out[3]]:out).filter(g=>g.hits.length||g.error&&!(g.name===names[0]&&c.period)));
 };run().catch(()=>{if(active)setGroups([{name:"Căutare",hits:[],error:true}]);});return()=>{active=false;};},[c]);
 if(!groups)return <p role="status">Căutăm în KidsCity…</p>;
 const total=groups.reduce((n,g)=>n+g.hits.length,0);
 return <div style={{display:"grid",gap:12,marginTop:12}}>
- {total>0&&<p style={{margin:0,fontWeight:750,color:"#493799"}}>{total} rezultate în catalog</p>}
+ {c.kind==="course"&&!groups.some(g=>g.name===names[0])&&total>0&&<p>Nu am găsit cursuri cu aceste filtre. Mai jos sunt alte propuneri.</p>}
+ {total>0&&c.kind!=="course"&&<p style={{margin:0,fontWeight:750,color:"#493799"}}>{total} rezultate în catalog</p>}
  {!total&&!groups.some(g=>g.error)&&<div style={{background:"white",padding:12,borderRadius:12}}><strong>Nu am găsit rezultate cu aceste filtre.</strong><p>Încearcă o altă dată, localitate sau un termen mai general.</p><a href="/evenimente">Vezi calendarul complet →</a></div>}
  {groups.map(g=>{
   const limit=limits[g.name]??pageSize;
   const firstUncertain=g.hits.findIndex(h=>h.uncertain);
   return <section key={g.name} style={{background:"white",borderRadius:14,padding:12,minWidth:0}}>
-   <h3 style={{margin:"0 0 4px",fontSize:17}}>{g.name} · {g.hits.length}</h3>
+   <h3 style={{margin:"0 0 4px",fontSize:17}}>{c.kind==="course"&&g.name===names[1]?"Evenimente conexe":g.name} · {g.hits.length}</h3>
    {g.hits.length>0&&<p style={{fontSize:12,color:"#62596e",margin:"0 0 8px"}}>{groupDescriptions[names.indexOf(g.name)]}</p>}
    {g.error&&<p role="status">O parte din rezultate nu a putut fi încărcată. <a href={c.links.find(l=>l.name===g.name)?.href??"/evenimente"}>Deschide catalogul →</a></p>}
    {g.hits.slice(0,limit).map((h,i)=><article key={h.id} style={{padding:"12px 0",borderTop:"1px solid #eee9ff"}}>
