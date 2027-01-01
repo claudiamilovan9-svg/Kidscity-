@@ -134,7 +134,7 @@ export default async function FamilyGuide({searchParams}:{searchParams:Promise<{
  .fg input{min-width:0;flex:1}
  .fg :focus-visible{outline:3px solid #5b38ad;outline-offset:3px}
  `}</style>
- <h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🌈 Ghidul familiei</h1>
+ <h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🌈 Ghidul familiei</h1><Link href="/ghid-familie/ianuarie" style={{display:"inline-block",padding:"12px 16px",borderRadius:18,background:"#e2f5ee",color:"#205849",fontWeight:750}}>Ianuarie 2027 · 7 idei pentru familii →</Link>
  <div className="fg">
  <Link href="/scoala/crese-gradinite" className="party-cta" style={{margin:"12px 0"}}><span aria-hidden="true">🧸</span><div><strong>Creșe și grădinițe</strong><small>Caută după localitate și program. Vezi contactele și actele de înscriere.</small></div><b aria-hidden="true">→</b></Link>
  <Link href="/scoala/crese-gradinite?compara=1#compara">⚖️ Compară 2 sau 3 creșe și grădinițe →</Link><br/>
