@@ -136,6 +136,7 @@ export default async function FamilyGuide({searchParams}:{searchParams:Promise<{
  `}</style>
  <h1 style={{fontSize:"clamp(26px,5vw,42px)",margin:"8px 0"}}>🌈 Ghidul familiei</h1>
  <div className="fg">
+ <Link href="/tabere-2027" className="party-cta" style={{margin:"12px 0"}}><span aria-hidden="true">🏕️</span><div><strong>Tabere 2027</strong><small>Februarie și vară · filtre după vârstă și plecare</small></div><b aria-hidden="true">→</b></Link>
  <Link href="/scoala/crese-gradinite" className="party-cta" style={{margin:"12px 0"}}><span aria-hidden="true">🧸</span><div><strong>Creșe și grădinițe</strong><small>Caută după localitate și program. Vezi contactele și actele de înscriere.</small></div><b aria-hidden="true">→</b></Link>
  <Link href="/scoala/crese-gradinite?compara=1#compara">⚖️ Compară 2 sau 3 creșe și grădinițe →</Link><br/>
  <a href="#idei">Activități, școală și timp liber ↓</a>
