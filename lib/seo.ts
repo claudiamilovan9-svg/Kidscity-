@@ -24,6 +24,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/evenimente-speciale",
   "/vacanta-de-iarna",
   "/furnizori",
+  "/ghid-familie/ianuarie",
   "/ghid-familie",
   "/ghid-familie/concursuri",
   "/ghid-familie/locuri",
@@ -93,6 +94,7 @@ const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> 
     "Furnizori de activități pentru copii în Timișoara | KidsCity",
     "Explorează furnizorii locali de cursuri, locuri de joacă, educație, sport și evenimente pentru copii. Descoperă informații și surse de contact."
   ],
+  "/ghid-familie/ianuarie": ["Ianuarie 2027 cu copiii în Timișoara | KidsCity", "Ghid pentru familii cu ateliere, înot, echitație, aniversări, servicii pentru copii și activități gratuite."],
   "/ghid-familie": [
     "Ghidul familiei – Idei și activități pentru copii | KidsCity",
     "Găsește idei de vacanță, activități la interior, locuri prietenoase cu familia și resurse educaționale pentru părinți și copii."
