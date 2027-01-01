@@ -13,7 +13,7 @@ const links = [
 ];
 
 const sections = [["Descoperă",[["/evenimente","Evenimente","📅"],["/cinema-pentru-copii","Cinema","🎬"],["/evenimente-speciale","Evenimente speciale","✨"],["/weekend","Weekend în familie","🌳"],["/gratuit","Gratuit","🎁"],["/harta","Hartă","📍"],["/activitati","Cursuri și activități","🎨"],["/locuri-de-joaca","Locuri de joacă","🛝"],["/#categorii","Categorii","🧭"]]],["În familie",[["/calendar-familie","Calendarul familiei","🗓️"],["/favorite","Favorite","❤️"],["/bucataria-kids","Bucătăria KidsCity","🍎"],["/activitati-acasa","Activități acasă","🏠"],["/scoala","Școală","🎒"],["/sanatate","Medici și sănătate","🩺"],["/ghid-familie","Ghidul familiei","📖"],["/aniversari","Aniversări","🎂"]]],["Despre KidsCity",[["/furnizori","Furnizori","📋"],["/pentru-furnizori","Pentru organizatori","🤝"],["/despre-noi","Despre noi","💜"],["mailto:contact@kidscityapp.ro","Contact","✉️"]]]] as const;
-export default function GlobalNavigation() {
+export default function GlobalNavigation({brand,account}:{brand:React.ReactNode;account:React.ReactNode}) {
   const pathname = usePathname();
   const [preferred,setLanguage] = useState("ro");
   const [suggestSr,setSuggestSr] = useState(false);
@@ -40,7 +40,8 @@ export default function GlobalNavigation() {
   },[pathname,hash]);
   const picker = (<div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,flexWrap:"wrap",padding:"0 12px 6px"}}><label style={{fontSize:12,color:"#5843a8"}}>🌐 <select aria-label="Language / Limbă" value={language} onChange={e=>choose(e.target.value)} style={{fontSize:12,border:"1px solid #e5dcef",borderRadius:8,padding:4}}>{languages.map((l,i)=><option key={l} value={l}>{["RO · Română","EN · English","DE · Deutsch","HU · Magyar","SR · Srpski"][i]}</option>)}</select></label>{pathname!=="/sr" && (language==="sr" || (pathname==="/" && suggestSr)) && <Link lang="sr-Latn" href="/sr" style={{fontWeight:700,color:"#493180"}}>Temišvar sa decom →</Link>}{pathname!=="/sr" && language!=="ro"&&<small lang={language} style={{fontSize:11,color:"#69758a"}}>{t("Traducere parțială (beta). Conținutul rămâne în română.")}</small>}</div>);
   return <>
-  <div className="kc-lang-top">{picker}</div><nav lang={language} className="kc-global-links" aria-label={t("Navigare principală")}>{links.filter(([href])=>!href.startsWith("/#")&&href!=="/furnizori").map(([href,label]) => {
+  <header className="site-header">{brand}<div className="kc-lang-top">{picker}</div>{account}</header>
+  <nav lang={language} className="kc-global-links" aria-label={t("Navigare principală")}>{links.filter(([href])=>!href.startsWith("/#")&&href!=="/furnizori").map(([href,label]) => {
     const active = href === "/" ? pathname === "/" && !links.some(([url]) => url === "/" + hash && url !== "/") :
       href.startsWith("/#") ? (pathname === "/" && href === "/" + hash) || (href === "/#furnizori" && pathname.startsWith("/pentru-furnizori")) :
       pathname === href || pathname.startsWith(href + "/") || (href === "/evenimente" && (pathname === "/cinema-pentru-copii" || pathname === "/evenimente-speciale"));

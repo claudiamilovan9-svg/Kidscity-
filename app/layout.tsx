@@ -25,7 +25,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <style>{`
           .kc-global-header {position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #eee9ff;}
           .kc-global-header .site-header {height:auto;min-height:64px;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;}
-          .kc-global-header .header-actions {margin-left:auto;gap:10px;}
+          .kc-global-header .kc-lang-top{margin-left:auto;min-width:0;flex:0 1 auto}
+          .kc-global-header .header-actions {margin-left:0;gap:10px;}
           .kc-global-links {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:1200px;margin:auto;padding:0 12px 8px;}
           .kc-global-links a {padding:8px 10px;border-radius:12px;background:#f5f2ff;color:#5843a8;font-size:12px;font-weight:800;}
           .kc-global-links a[aria-current] {background:#5940b5;color:#fff;box-shadow:inset 0 0 0 1px #49329d;}
@@ -63,11 +64,7 @@ html:has(.kc-sheet[open]){overflow:hidden}
 @media(max-width:360px){.kc-global-header .brand-mark{display:none}.kc-global-header .login-link{font-size:11px}}
         `}</style>
         <div className="kc-global-header">
-          <header className="site-header">
-            <Link className="brand" href="/"><span className="brand-mark">K</span><span>kids<span className="brand-city">city</span><small>CREȘTEM ÎMPREUNĂ</small></span></Link>
-            <HeaderAccount />
-          </header>
-          <GlobalNavigation />
+          <GlobalNavigation brand={<Link className="brand" href="/"><span className="brand-mark">K</span><span>kids<span className="brand-city">city</span><small>CREȘTEM ÎMPREUNĂ</small></span></Link>} account={<HeaderAccount />} />
         </div>
         {children}
         <footer aria-label="Informații juridice" style={{borderTop:'1px solid #eee9ff',padding:'24px 16px',display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'16px',fontSize:'13px',color:'#5843a8'}}><Link href="/confidentialitate">Confidențialitate (informare provizorie)</Link><Link href="/termeni-si-conditii">Termeni și condiții</Link><Link href="/cookies">Cookies</Link><a href="mailto:contact@kidscityapp.ro">Contact</a></footer>

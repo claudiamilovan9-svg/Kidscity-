@@ -51,7 +51,7 @@ export const PUBLIC_SITEMAP_PATHS = [
 const PAGE_SEO: Record<(typeof PUBLIC_SITEMAP_PATHS)[number], [string, string]> = {
   "/": [
     "Activități, locuri de joacă și evenimente pentru copii în Timișoara | KidsCity",
-    "Descoperă cursuri, locuri de joacă, evenimente, excursii și idei pentru copii în Timișoara și împrejurimi. Găsește activitatea potrivită familiei tale."
+    "Descoperă evenimente, cursuri, locuri de joacă și activități gratuite pentru copii în Timișoara și împrejurimi. Planifică timpul în familie cu KidsCity."
   ],
   "/locuri-de-joaca/interior": ["Locuri de joacă indoor în Timișoara | KidsCity", "Descoperă locuri de joacă la interior în Timișoara și împrejurimi: jocuri interactive, centre de aventură și spații pentru petreceri. Vezi profilurile."],
   "/locuri-de-joaca/exterior": ["Locuri de joacă în aer liber și parcuri | KidsCity Timișoara", "Explorează parcuri și spații de joacă în aer liber din Timișoara, Ghiroda, Moșnița și împrejurimi, cu informații despre acces și facilități."],
