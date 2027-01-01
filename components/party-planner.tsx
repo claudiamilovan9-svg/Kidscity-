@@ -112,22 +112,28 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
     {!plan.children?"Completează numărul de copii":!plan.place?"Alege locația":!plan.date||!plan.age?"Alege data și vârsta":!plan.children||!plan.limit?"Stabilește bugetul și grupul":!plan.place?"Alege locația":!plan.guests.length?"Adaugă invitați":"Verifică lista de sarcini"} →
    </a>
  </section>
- <section className="party-panel" id="detalii"><h2>🎈 Detalii despre petrecere</h2><p>Alege pachetul și introdu numărul de copii. Estimarea se actualizează pe loc.</p><div className="party-grid">
+ <section className="party-panel" id="detalii"><h2>🎈 Detalii despre petrecere</h2><p>Introdu numărul de copii pentru a vedea prețurile. Alege vârsta și data pentru o estimare mai precisă.</p><div className="party-grid">
 
  <label>Vârsta sărbătorită<select value={plan.age} onChange={e=>{update("age",e.target.value);setProviderLimit(8);}}><option value="">Alege vârsta</option>{Array.from({length:18},(_,i)=><option key={i} value={i+1}>{i+1} {i===0?"an":"ani"}</option>)}</select></label>
  <label>Data petrecerii<input type="date" value={plan.date} onChange={e=>update("date",e.target.value)}/></label>
  <label>Ora<input type="time" value={plan.time} onChange={e=>update("time",e.target.value)}/></label>
 <label>Copii (inclusiv sărbătoritul)<input type="number" inputMode="numeric" min="0" max="500" step="1" value={plan.children||""} onChange={e=>update("children",Math.round(amount(Number(e.target.value),500)))}/></label><label>Adulți estimați<input type="number" inputMode="numeric" min="0" max="500" step="1" value={plan.adults||""} onChange={e=>update("adults",Math.round(amount(Number(e.target.value),500)))}/></label></div>
- <label>Buget maxim pentru petrecere (lei)<input type="number" min="0" max="1000000" inputMode="decimal" step="0.01" placeholder="Ex. 1500" value={plan.limit||""} onChange={e=>update("limit",amount(Number(e.target.value)))}/></label>
- {plan.limit>0&&<section style={{background:"#e6f7ef",padding:14,borderRadius:18,margin:"12px 0"}} aria-label="Pachete în buget">
- <strong aria-live="polite">{!plan.children||!plan.age?"Completează vârsta și numărul de copii pentru recomandări.":fits.length?"În buget · "+fits.length+(fits.length===1?" pachet":" pachete"):ranked.length?"Cel mai mic total depășește bugetul cu "+money(ranked[0].total-plan.limit):"Nu avem pachete cu tarif pentru vârsta și grupul selectate."}</strong>
- {plan.children>0&&plan.age&&<>
- <p>{!plan.date&&(weekend?"Estimare pentru vineri–duminică. ":"Estimare pentru luni–joi. ")}Totalul include pachetul și {money(extras)} pentru alte cheltuieli estimate și tariful introdus pentru adulți. Verifică serviciile incluse la fiecare locație.</p>
- {fits.map(o=><div key={o.label} style={{padding:"10px 0",borderTop:"1px solid #bddcd0"}}>
- <strong>{o.label} · {money(o.total)}</strong><div>Pachet {money(o.cost)} · Rămân {money(plan.limit-o.total)}</div>
+ <label>Buget maxim pentru petrecere (lei, opțional)<input type="number" min="0" max="1000000" inputMode="decimal" step="0.01" placeholder="Ex. 1500" value={plan.limit||""} onChange={e=>update("limit",amount(Number(e.target.value)))}/></label>
+ {plan.children>0&&<section style={{background:"#e6f7ef",padding:14,borderRadius:18,margin:"12px 0"}} aria-label="Prețuri pentru grup">
+ <strong aria-live="polite">{ranked.length ? "Estimări pentru "+plan.children+(plan.children===1?" copil":" copii")+" · de la "+money(ranked[0].total) : "Nu avem pachete cu tarif pentru acest grup. Poți introduce un tarif propriu."}</strong>
+ {!plan.age&&<p>Alege vârsta pentru a exclude pachetele nepotrivite.</p>}
+ {plan.limit>0&&ranked.length>0&&<p>{fits.length ? "În buget · "+fits.length+" din "+ranked.length : "Cel mai mic total depășește bugetul cu "+money(ranked[0].total-plan.limit)}</p>}
+ {chosen?.reason&&<p role="status">{chosen.label} · {chosen.reason}. Alege un pachet compatibil.</p>}
+ {active&&<p role="status">În plan · {active.label} · {money(active.cost)} pentru pachet</p>}
+
+ <p>{plan.date?plan.date.split("-").reverse().join("."):weekend?"Vineri–duminică":"Luni–joi"} · {extras>0?"Totalurile includ "+money(extras)+" în plus față de pachet.":"Consumul adulților și alte cheltuieli se adaugă separat."} Confirmă tarifele cu locația.</p>
+ {ranked.slice().sort((a,b)=>chosen?.reason ? Number(b.place===chosen.place)-Number(a.place===chosen.place) : 0).map(o=><div key={o.label} style={{padding:"10px 0",borderTop:"1px solid #bddcd0"}}>
+ <strong>{o.label} · {money(o.total)}</strong>
+ {extras>0&&<div>Pachet · {money(o.cost)}</div>}
+ {plan.limit>0&&<div>{o.total<=plan.limit?"Rămân "+money(plan.limit-o.total):"Peste buget cu "+money(o.total-plan.limit)}</div>}
  <details><summary style={{cursor:"pointer",padding:"8px 0"}}>Ce include?</summary>{o.detail} <a href={o.url} target="_blank" rel="noopener noreferrer">Oferta locației ↗</a></details>
- <button type="button" className="party-chip" disabled={plan.offer===o.label} onClick={()=>choose(o.place,o.label)}>{plan.offer===o.label?"✓ În plan":"Alege pachetul"}</button></div>)}
- <a href="#buget">Modifică cheltuielile ↓</a></>}
+ <button type="button" aria-label={(plan.offer===o.label?"În plan · ":"Alege pachetul · ")+o.label} className="party-chip" disabled={plan.offer===o.label} onClick={()=>choose(o.place,o.label)}>{plan.offer===o.label?"✓ În plan":"Alege pachetul"}</button></div>)}
+ <a href="#buget">Modifică cheltuielile ↓</a>
  </section>}
  <label>Locație și pachet<select style={{width:"100%",maxWidth:"100%"}} value={chosen?.label||(!plan.place?"":venues.includes(plan.place)&&!matchPlace(plan.place).length?"v:"+plan.place:"custom")} onChange={e=>{
  const v=e.target.value;
@@ -136,7 +142,7 @@ function PartyEditor({initial,userId,loaded,providers}:{initial:Plan;userId:stri
  choose(item?.place??v.slice(2),item?.label);
  }}>
  <option value="">Alege un pachet sau scrie locația mai jos</option>
- <optgroup label="Cu estimare automată">{offers.map(o=><option key={o.label} value={o.label}>{o.label}{plan.children?" · "+(o.reason||money(o.cost)):""}</option>)}</optgroup>
+ <optgroup label="Cu estimare automată">{offers.map(o=><option disabled={!!o.reason && plan.children>0} key={o.label} value={o.label}>{o.label}{plan.children?" · "+(o.reason||money(o.cost)):""}</option>)}</optgroup>
  <optgroup label="Tarif la cerere">{venues.filter(n=>!matchPlace(n).length).map(n=><option key={n} value={"v:"+n}>{n}</option>)}</optgroup>
  <option value="custom">Altă locație / tarif propriu</option></select></label>
  {!chosen&&<label>Locație pentru invitație<input maxLength={120} value={plan.place} onChange={e=>{if(plan.kibo)update("kibo",false);update("place",e.target.value)}} onBlur={()=>{if(matchPlace(plan.place.trim()).length&&!plan.autoPrice&&!plan.budget[0].planned)choose(plan.place.trim())}} placeholder="Ex. acasă sau altă adresă"/></label>}
