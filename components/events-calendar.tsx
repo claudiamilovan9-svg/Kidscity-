@@ -1,5 +1,5 @@
 "use client";
-import {AddToCalendar} from "@/components/event-actions";
+import {AddToCalendar,SaveEvent} from "@/components/event-actions";
 import LocalText from "@/components/local-text";
 import { campPeriod } from "@/lib/event-period";
 
@@ -43,7 +43,7 @@ function FilmCards({items}:{items:EventItem[]}) {
  for(const event of screenings){const key=event.venue??event.organizer;venues.set(key,[...(venues.get(key)??[]),event]);}
  return <article key={title} style={{background:"white",border:"1px solid #e9e3ed",borderRadius:17,padding:16}}>
  <div style={{display:"flex",gap:16,alignItems:"flex-start"}}><FilmPoster title={title}/><div style={{minWidth:0}}><h3 style={{margin:"4px 0 8px"}}>{title}</h3><p>{Array.from(new Set(screenings.map(e=>e.age_label).filter(Boolean))).join(" · ")}</p>{approvedPosters[title]&&<small>{approvedPosters[title].credit}</small>}</div></div>
- {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id} id={"event-"+e.id} style={{scrollMarginTop:180}}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}><LocalText>Vezi bilete ↗</LocalText></a></section>)}
+ {Array.from(venues,([venue,shows])=><section key={venue} style={{borderTop:"1px solid #eee9ff",marginTop:14,paddingTop:12}}><strong>{venue}</strong><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>{shows.map(e=><div key={e.id} id={"event-"+e.id} style={{scrollMarginTop:180}}><a href={e.ticket_url??e.source_url} target="_blank" rel="noopener noreferrer" style={{background:"#f5f2ff",color:"#5843a8",borderRadius:9,padding:"8px 10px",fontSize:13,fontWeight:700}}>{localTime(e.starts_at)} · {e.description?.split(" · Program")[0]??"Verifică versiunea"}</a><SaveEvent event={e}/><AddToCalendar event={e}/></div>)}</div><a href={shows[0].ticket_url??shows[0].source_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:10,color:"#5843a8",fontWeight:700}}><LocalText>Vezi bilete ↗</LocalText></a></section>)}
  </article>})}</div>;
 }
 
@@ -269,7 +269,7 @@ function GroupedEventCard({group,focusEvent=""}:{group:EventGroup;focusEvent?:st
     {active.description&&<p>{active.description}</p>}
     {active.ticket_url&&<a href={active.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}
     <a href={active.source_url} target="_blank" rel="noopener noreferrer" style={{color:"#7356d5",fontWeight:700,display:"inline-flex",alignItems:"center",gap:5}}>Verifică la organizator <ExternalLink size={15}/></a>
-    <ShareEvent event={active}/><AddToCalendar key={active.id} event={active}/>
+    <ShareEvent event={active}/><SaveEvent event={active}/><AddToCalendar key={active.id} event={active}/>
   </article>;
 }
 
@@ -540,7 +540,7 @@ export default function EventsCalendar({ primary = false, compact = false, cinem
               <p style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={16}/>{event.venue ? `${event.venue}, ` : ""}{event.locality}</p>
               <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>
               {event.description && <p>{event.description}</p>}
-              {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7356d5", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>Verifică la organizator <ExternalLink size={15}/></a><ShareEvent event={event}/><AddToCalendar event={event}/>
+              {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7356d5", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>Verifică la organizator <ExternalLink size={15}/></a><ShareEvent event={event}/><SaveEvent event={event}/><AddToCalendar event={event}/>
             </article>)}
           </div>}
       </div>
@@ -554,7 +554,7 @@ export default function EventsCalendar({ primary = false, compact = false, cinem
               <p>{event.organizer} · {event.locality}{event.venue ? ` · ${event.venue}` : ""}</p>
               {event.description && <p>{event.description}</p>}
               {(event.age_label || event.price_label) && <p>{[event.age_label, event.price_label].filter(Boolean).join(" · ")}</p>}
-              {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}><LocalText>Sursa organizatorului ↗</LocalText></a><ShareEvent event={event}/><AddToCalendar event={event}/>
+              {event.ticket_url&&<a href={event.ticket_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",background:"#7356d5",color:"white",padding:"9px 12px",borderRadius:10,fontWeight:700,marginRight:12}}>Bilete / rezervare ↗</a>}<a href={event.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "#7456d8", fontWeight: 700 }}><LocalText>Sursa organizatorului ↗</LocalText></a><ShareEvent event={event}/><SaveEvent event={event}/><AddToCalendar event={event}/>
             </article>)}
           </div>}
       </div>}

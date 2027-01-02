@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useSyncExternalStore,useState} from "react";
+import {eventLink,parseSaved,type SavedEvent} from "@/lib/saved-events";
 import Link from "next/link";
 import {campPeriod} from "@/lib/event-period";
 
@@ -29,47 +30,43 @@ export function AddToCalendar({event}:{event:CalendarEvent}) {
 
 
 const key="kidscity.saved-events.v1";
-function read():CalendarEvent[]{
-  const rows=JSON.parse(localStorage.getItem(key)??"[]");
-  if(!Array.isArray(rows))throw Error();
-  return rows.filter(e=>e && typeof e.id==="string" && typeof e.title==="string" && Number.isFinite(Date.parse(e.starts_at)));
+const initial={events:[] as SavedEvent[],failed:false};
+let snapshot=initial;
+const listeners=new Set<()=>void>();
+function refresh(){
+ try{snapshot={events:parseSaved(localStorage.getItem(key)??"[]"),failed:false}}
+ catch{snapshot={events:snapshot.events,failed:true}}
+ listeners.forEach(fn=>fn());
+}
+function onStorage(e:StorageEvent){if(e.key===key||e.key===null)refresh()}
+function subscribe(fn:()=>void){
+ listeners.add(fn);
+ if(listeners.size===1){window.addEventListener("storage",onStorage);refresh()}
+ return ()=>{listeners.delete(fn);if(!listeners.size)window.removeEventListener("storage",onStorage)};
+}
+function toggle(event:SavedEvent){
+ try{
+   const current=parseSaved(localStorage.getItem(key)??"[]");
+   const next=current.some(e=>e.id===event.id)?current.filter(e=>e.id!==event.id):[event,...current];
+   localStorage.setItem(key,JSON.stringify(next));refresh();
+ }catch{snapshot={events:snapshot.events,failed:true};listeners.forEach(fn=>fn())}
 }
 function useSavedEvents(){
-  const [events,setEvents]=useState<CalendarEvent[]>([]);
-  const [failed,setFailed]=useState(false);
-  useEffect(()=>{
-    function refresh(){
-      try{setEvents(read());setFailed(false)}catch{setFailed(true)}
-    }
-    refresh();
-    window.addEventListener("storage",refresh);
-    window.addEventListener("kc-saved-events",refresh);
-    return ()=>{
-      window.removeEventListener("storage",refresh);
-      window.removeEventListener("kc-saved-events",refresh);
-    };
-  },[]);
-  function toggle(event:CalendarEvent){
-    try{
-      const current=read();
-      const next=current.some(e=>e.id===event.id)?current.filter(e=>e.id!==event.id):[event,...current];
-      localStorage.setItem(key,JSON.stringify(next));
-      window.dispatchEvent(new Event("kc-saved-events"));
-    }catch{setFailed(true)}
-  }
-  return {events,failed,toggle};
+ const state=useSyncExternalStore(subscribe,()=>snapshot,()=>initial);
+ return {...state,toggle};
 }
 export function SaveEvent({event}:{event:CalendarEvent}){
   const {events,failed,toggle}=useSavedEvents();
   const saved=events.some(e=>e.id===event.id);
   return <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:10,marginTop:8}}>
-    <button className="filter-reset" type="button" aria-pressed={saved} onClick={()=>toggle(event)}>{saved?"♥ Salvat pe dispozitiv":"♡ Salvează pe dispozitiv"}</button>
+    <button className="filter-reset" type="button" aria-pressed={saved} onClick={()=>toggle({id:String(event.id),title:event.title,starts_at:event.starts_at,locality:event.locality??""})}>{saved?"♥ Salvat pe dispozitiv":"♡ Salvează pe dispozitiv"}</button>
     {saved&&<Link className="text-link" href="/favorite">Vezi favoritele →</Link>}
     {failed&&<small role="alert">Salvarea locală nu este disponibilă.</small>}
   </div>;
 }
 export function SavedEvents(){
-  const {events,toggle}=useSavedEvents();
+  const {events,toggle,failed}=useSavedEvents();
+  if(failed)return <p role="status">Evenimentele salvate pe dispozitiv nu pot fi accesate momentan.</p>;
   if(!events.length)return null;
   return <section style={{maxWidth:1120,margin:"16px auto",padding:"0 16px"}}>
     <h2>Evenimente salvate pe acest dispozitiv</h2>
@@ -77,7 +74,7 @@ export function SavedEvents(){
     {events.map(e=><article key={e.id} style={{padding:14,marginBottom:10,border:"1px solid #ded5fa",borderRadius:14}}>
       <h3>{e.title}</h3>
       <p>{new Date(e.starts_at).toLocaleString("ro-RO",{timeZone:"Europe/Bucharest",dateStyle:"medium",timeStyle:"short"})} · {e.locality}</p>
-      <Link className="text-link" href={"/evenimente?date="+new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bucharest"}).format(new Date(e.starts_at))}>Vezi ziua în calendar →</Link>
+      <Link className="text-link" href={eventLink(e)}>Vezi evenimentul în calendar →</Link>
       <button type="button" className="filter-reset" style={{marginLeft:8}} onClick={()=>toggle(e)}>Elimină din favorite</button>
     </article>)}
   </section>;
